@@ -1,0 +1,31 @@
+# LEARN (lesson 13): nightly database backup. Supabase's free plan keeps no backups, so GitHub makes one.
+# The dump is encrypted with your passphrase BEFORE it's stored, so nobody who sees the repo can read it.
+# Needs two repository secrets: SUPABASE_DB_URL (Supabase → Connect → Session pooler connection string,
+# with your database password filled in) and BACKUP_PASSPHRASE (a long phrase you make up and keep safe).
+# Restore steps are in README.md.
+name: Backup
+on:
+  schedule:
+    - cron: '23 2 * * *' # 03:23 Abuja time
+  workflow_dispatch: {}
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install the Postgres tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Dump and encrypt
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$DB" && test -n "$PASS"
+          name="noskshade-$(date -u +%F)"
+          pg_dump "$DB" --schema=public --no-owner --no-privileges -Fc -f "$name.dump"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o "$name.dump.gpg" "$name.dump"
+          rm "$name.dump"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ env.NAME }}', path: '*.dump.gpg', retention-days: 30 }

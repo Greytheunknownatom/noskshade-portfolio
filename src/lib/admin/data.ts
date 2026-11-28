@@ -83,6 +83,13 @@ export async function setEnquiryStatus(s: Session, id: string, status: Enquiry['
   await writeLocal('enquiries.json', raw);
 }
 
+/** Permanently delete an enquiry (for "please delete my data" requests). */
+export async function deleteEnquiry(s: Session, id: string) {
+  if (supabaseOn) return void (await sb(s, `/rest/v1/enquiries?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }));
+  const raw = await readLocal<any[]>('enquiries.json', []);
+  await writeLocal('enquiries.json', raw.filter((d, i) => (d.id ?? `local-${raw.length - i}`) !== id));
+}
+
 // ---------- Images ----------
 /** Upload an image. Returns its public URL. */
 export async function uploadImage(s: Session, file: File): Promise<string> {

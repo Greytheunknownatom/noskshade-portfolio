@@ -90,7 +90,8 @@ create table if not exists public.enquiries (
 );
 alter table public.enquiries enable row level security;
 -- Anyone can send an enquiry; only admins can read or update them.
-create policy "public sends enquiries" on public.enquiries for insert with check (true);
+create policy "public sends enquiries" on public.enquiries for insert
+  with check (status = 'new' and jsonb_typeof(data) = 'object' and pg_column_size(data) < 20000);
 create policy "admins read enquiries" on public.enquiries for select using (public.is_admin());
 create policy "admins update enquiries" on public.enquiries for update using (public.is_admin());
 
@@ -101,6 +102,7 @@ grant usage on schema public to anon, authenticated;
 grant select on public.posts, public.case_studies, public.settings to anon, authenticated;
 grant insert, update, delete on public.posts, public.case_studies, public.settings to authenticated;
 grant select on public.admins to authenticated;
-grant insert on public.enquiries to anon, authenticated;
-grant select, update on public.enquiries to authenticated;
+-- The public may only fill in the brief itself, never status, date or id (see update-5-security.sql).
+grant insert (data) on public.enquiries to anon, authenticated;
 grant usage on sequence public.enquiries_id_seq to anon, authenticated;
+grant select, update on public.enquiries to authenticated;

@@ -1,0 +1,29 @@
+# LEARN (lesson 13): CI. On every push and pull request GitHub checks the code before Netlify ever sees it:
+# types, unit tests, a dependency audit, a full build, then smoke + SEO + accessibility tests in a real browser.
+# It runs on GitHub's free minutes, not Netlify credits. A red cross on a commit means: don't ship it yet.
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Dependency audit (fails on high or critical problems)
+        run: npm run audit
+      - name: Build
+        run: npm run build
+      - name: Smoke, SEO and accessibility tests
+        run: npx playwright install --with-deps chromium && npm run test:smoke
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: test-report, path: test-results, retention-days: 7 }

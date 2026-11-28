@@ -1,7 +1,8 @@
 import { Fragment } from 'react';
 import { requireSessionForPage } from '@/lib/admin/page';
 import { listEnquiries } from '@/lib/admin/data';
-import { enquiryStatusAction } from '../../actions';
+import { enquiryStatusAction, deleteEnquiryAction } from '../../actions';
+import DeleteButton from './DeleteButton';
 import StatusSelect from './StatusSelect';
 import CopyButton from './CopyButton';
 import Icon from '../Icon';
@@ -35,6 +36,7 @@ export default async function Enquiries() {
                   {wa && <a className={`${s.btn} ${s.ghost} ${s.small}`} href={`https://wa.me/${wa}`} target="_blank" rel="noopener"><Icon name="chat" size={15} />WhatsApp</a>}
                   <CopyButton text={d.email} />
                   <form action={enquiryStatusAction}><input type="hidden" name="id" value={String(e.id)} /><StatusSelect value={e.status} /></form>
+                  <form action={deleteEnquiryAction}><input type="hidden" name="id" value={String(e.id)} /><DeleteButton /></form>
                 </div>
               </div>
               <details className={s.details} style={{ marginTop: 12 }}>

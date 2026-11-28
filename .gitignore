@@ -42,3 +42,11 @@ next-env.d.ts
 
 # local env (Supabase keys live here, never in git)
 .env*.local
+
+# test output
+/test-results/
+/playwright-report/
+
+# update archives and old copies
+*.tgz
+old-*.html

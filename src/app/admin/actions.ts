@@ -86,7 +86,10 @@ export async function uploadImageAction(f: FormData): Promise<{ url?: string; er
 export async function saveServicesAction(_: ActionResult | null, f: FormData): Promise<ActionResult> {
   try {
     const s = await requireSession();
-    const v = JSON.parse(String(f.get('services') || '{}')) as ServicesData;
+    const raw = JSON.parse(String(f.get('services') || '{}'));
+    // Only the known parts of the Services settings are kept; anything extra in the request is dropped.
+    const KEYS = ['currencies', 'plans', 'consultation', 'processes', 'estimator', 'contact'] as const;
+    const v = Object.fromEntries(KEYS.filter((k) => raw && k in raw).map((k) => [k, raw[k]])) as unknown as ServicesData;
     if (!v.plans?.length || !v.estimator || !v.consultation) return { ok: false, message: 'Something is missing from the prices. Nothing was saved.' };
     await data.saveServices(s, v);
     updateTag('settings');
@@ -105,7 +108,9 @@ export async function enquiryStatusAction(f: FormData) {
 }
 
 // ---------- Case studies ----------
-import type { CaseStudy } from '@/lib/content/types';
+import { pickCase } from '@/lib/admin/sanitize';
+
+
 
 function refreshCases(slugs: string[]) {
   updateTag('cases');
@@ -117,7 +122,8 @@ function refreshCases(slugs: string[]) {
 export async function saveCaseAction(_: ActionResult | null, f: FormData): Promise<ActionResult> {
   try {
     const s = await requireSession();
-    const c = JSON.parse(String(f.get('case') || '{}')) as CaseStudy;
+    // Never save the request as it came in: rebuild the case study from the fields the editor is allowed to set.
+    const c = pickCase(JSON.parse(String(f.get('case') || '{}')));
     const custom = !!c.card?.custom;
     if (!c.title?.trim() && custom) return { ok: false, message: 'Add a title.' };
     const originalSlug = String(f.get('originalSlug') || '') || undefined;
@@ -157,4 +163,28 @@ export async function saveSiteAction(_: ActionResult | null, f: FormData): Promi
     revalidatePath('/work/[slug]', 'page');
     return { ok: true, message: 'Saved. Your homepage and links are updated.' };
   } catch (e) { return { ok: false, message: (e as Error).message }; }
+}
+
+// ---------- Password reset ----------
+// LEARN (lesson 13): Supabase emails a one-time link to /admin/reset. The answer is the same whether or not
+// the email has an account, so nobody can use this form to find out who the admin is.
+export async function forgotPasswordAction(_: ActionResult | null, f: FormData): Promise<ActionResult> {
+  const email = String(f.get('email') || '').trim().slice(0, 200);
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (base && key && /^\S+@\S+\.\S+$/.test(email)) {
+    const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://thenoskshade.netlify.app';
+    await fetch(`${base}/auth/v1/recover?redirect_to=${encodeURIComponent(site + '/admin/reset')}`, {
+      method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }), cache: 'no-store',
+    }).catch(() => {});
+  }
+  return { ok: true, message: 'If that email belongs to an admin, a reset link is on its way. It works once and expires within an hour.' };
+}
+
+export async function deleteEnquiryAction(f: FormData) {
+  const s = await requireSession();
+  const id = String(f.get('id') || '');
+  if (!/^[\w-]{1,40}$/.test(id)) return;
+  await data.deleteEnquiry(s, id);
+  revalidatePath('/admin/enquiries');
+  revalidatePath('/admin');
 }

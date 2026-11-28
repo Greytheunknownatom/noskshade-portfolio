@@ -19,7 +19,7 @@ create policy "public logs visits" on public.page_views for insert
 drop policy if exists "admins read visits" on public.page_views;
 create policy "admins read visits" on public.page_views for select using (public.is_admin());
 
-grant insert on public.page_views to anon, authenticated;
+grant insert (path, ref, device, country, sid) on public.page_views to anon, authenticated;
 grant select on public.page_views to authenticated;
 
 -- All the numbers for the admin's Visits page, worked out in the database.

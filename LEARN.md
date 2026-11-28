@@ -77,3 +77,26 @@ so the sums happen there and the admin never downloads every row. Setup: run `su
 When `RESEND_API_KEY` and `ENQUIRY_EMAIL_TO` are set in Netlify, every brief is emailed to you with
 "Reply in Gmail" and "Reply on WhatsApp" buttons. Resend's test sender (onboarding@resend.dev) can only send to
 the email you signed up with, which is exactly what we need.
+
+## Lesson 12: never trust what the browser sends ("mass assignment")
+The site's public database key is in every visitor's browser, so anyone can call the database directly and
+send extra fields, like `status: "won"` on an enquiry or a made-up date on a visit. Four rules stop that:
+1. **Save only allowed fields.** Server Actions rebuild every record from an allow-list (`pickCase` in
+   `admin/actions.ts`, the explicit `enquiry` object in `services/actions.ts`). Extra fields are dropped.
+2. **Roles live on the server.** Being an admin means a row in the `admins` table, which only you can add
+   from the SQL Editor. Nothing a request sends can change it. Also turn off public sign-ups in Supabase.
+3. **Fields the public can never set.** The database only lets visitors write `data` on enquiries and five
+   fields on page views (`supabase/update-5-security.sql`). Status, dates, ids and roles are filled in by the
+   database itself.
+4. **Test with an extra field.** `supabase/security-check.sql` tries each trick as a visitor and as a
+   signed-in non-admin, then rolls everything back. Every row should say PASS.
+
+## Lesson 14: redirects and sign-in links
+Logins hand out something valuable (a reset link, a login code), and they send it to a URL. Two rules keep it safe:
+1. **Exact redirect allow-list.** Supabase only sends reset emails that point to the URLs listed in
+   Authentication → URL Configuration. List the exact page (`/admin/reset`), no `*`.
+2. **Never redirect where the request says.** `/admin/refresh?next=...` uses `safeNext` in
+   `lib/admin/sanitize.ts`, which only allows our own `/admin` pages. A link like `?next=//evil.com` goes to
+   `/admin` instead. `tests/unit.test.ts` tries the tricks.
+If Google or GitHub sign-in is added later, the library's `state` check must stay on: it proves the person
+coming back from Google is the same person who started the login.

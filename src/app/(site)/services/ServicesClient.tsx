@@ -246,6 +246,7 @@ export default function ServicesClient({ d }: { d: ServicesData }) {
                 <button type="submit" className={s.btn} style={{ marginTop: 24, width: '100%' }} disabled={pending || (kind === 'project' && !type)}>
                   {pending ? 'Sending…' : kind === 'project' && !type ? 'Pick what we’re making first' : 'Send my brief →'}
                 </button>
+                <p style={{ margin: '10px 0 0', fontSize: 12, color: '#64748b', textAlign: 'center' }}>I only use your details to reply. See the <a href="/privacy" style={{ color: '#0369a1' }}>privacy policy</a>.</p>
               </div>
 
               {/* Live estimate */}
