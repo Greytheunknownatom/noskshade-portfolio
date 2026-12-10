@@ -112,7 +112,7 @@ export default async function PostPage({ params }: Props) {
         {v.post.tagList.map((t, tI) => (<React.Fragment key={tI}><span style={{ padding: '6px 13px', borderRadius: '50px', border: '1px solid rgba(0,0,0,0.1)', background: 'rgba(255,255,255,0.7)', fontSize: '11px', fontWeight: 700, color: '#374151' }}>#{t.t}</span></React.Fragment>))}
       </div>
 
-      <ShareBar url={url} title={cur.title} liText={social?.linkedin ?? ''} />
+      <ShareBar url={url} title={cur.title} liText={social?.linkedin ?? ''} slug={cur.slug} social={social ?? null} />
       <ProjectCta title="Building something like this?" />
       {/* Author card */}
       <div style={{ marginTop: '36px', position: 'relative', overflow: 'hidden', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '22px', padding: '28px 30px', borderRadius: '24px', background: 'radial-gradient(ellipse 80% 70% at 80% 0%, #1d3f7a 0%, #0c1d3d 55%, #070f22 100%)', boxShadow: '0 20px 50px rgba(7,15,34,0.22)' }}>
