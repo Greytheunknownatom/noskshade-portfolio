@@ -36,7 +36,7 @@ export interface CaseFlowItem { img: string; t: string; b?: string }
 export interface CaseSection { h: string; p: string; img?: string; cap?: string }
 export interface CaseStudy {
   slug: string; title: string; kind: string; sort_order: number; status: 'draft' | 'published';
-  card: { custom?: boolean; hidden?: boolean; intro?: string; desc?: string; cover?: string; flow?: CaseFlowItem[] };
+  card: { custom?: boolean; hidden?: boolean; intro?: string; desc?: string; cover?: string; flow?: CaseFlowItem[]; flowTitle?: string };
   brief: { problem?: string; did?: string; result?: string; trade?: string; next?: string };
   sections: CaseSection[];
 }

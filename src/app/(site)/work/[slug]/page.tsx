@@ -73,7 +73,7 @@ export default async function CasePage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <Page ov={{ card: c?.card, brief: c?.brief, links }} />
-      <CaseFlow flow={c?.card.flow} />
+      <CaseFlow flow={c?.card.flow} title={c?.card.flowTitle} />
     </>
   );
 }

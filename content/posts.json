@@ -175,6 +175,229 @@
   ]
  },
  {
+  "slug": "designing-nnoo",
+  "title": "Designing Nnọọ: a hotel stay that lives on your phone",
+  "excerpt": "How I designed a guest app where a guide called Onye Ozi books your room, and the same app becomes your key, room service, rides and bill.",
+  "category": "uiux",
+  "publishedAt": "2026-12-10",
+  "readMinutes": 3,
+  "cover": "/assets/nnoo/post-cover.webp",
+  "coverAlt": "Nnọọ guest app on three phones: room picks, Onye Ozi and the food menu",
+  "tags": [
+   "nnoo",
+   "hospitality",
+   "product design",
+   "conversational ui",
+   "prototype"
+  ],
+  "featured": false,
+  "status": "published",
+  "blocks": [
+   [
+    "p",
+    "Think about the last time you stayed in a hotel. You booked on one website, maybe called to confirm, collected a key at the front desk, read a paper menu to order food and saved a number for a driver. Every part of the stay lived somewhere different, and you introduced yourself again at each one."
+   ],
+   [
+    "p",
+    "Nnọọ (Igbo for “welcome”) is my attempt to put all of that in one app for hotels, apartments and resorts in Nigeria. This is how I designed it, and where it is today."
+   ],
+   [
+    "h",
+    "A guide, not a search box"
+   ],
+   [
+    "p",
+    "Most booking apps open on a search form and a long list. I wanted Nnọọ to feel like being met at the door, so it opens with Onye Ozi, “the messenger”. It asks three things, one tap each: which city, what kind of stay and who is travelling. Then it comes back with three rooms and marks its favourite."
+   ],
+   [
+    "img",
+    "/assets/nnoo/03-picks.webp",
+    "Onye Ozi suggesting three rooms in Lagos",
+    "Three picks, with Onye Ozi's favourite first.",
+    "420px"
+   ],
+   [
+    "p",
+    "The trade-off is that a chat can feel slower if you already know exactly what you want. So every answer is a single tap, and you can always browse other cities directly instead."
+   ],
+   [
+    "h",
+    "Remembering the guest"
+   ],
+   [
+    "p",
+    "A returning guest shouldn't be treated like a stranger. When you come back, Onye Ozi greets you by name and offers to start from where you stayed last time. Your history stays after checkout, and the room features lock until your next booking."
+   ],
+   [
+    "img",
+    "/assets/nnoo/02-ozi-welcome.webp",
+    "Onye Ozi welcoming back a returning guest by name",
+    "“Nnọọ, welcome back.”",
+    "420px"
+   ],
+   [
+    "h",
+    "Feeling the room before you pay"
+   ],
+   [
+    "p",
+    "Lobby photos don't tell you what your room is like. Every room in Nnọọ has its own 360° photo you can drag around, with the price, features and bed size right under it."
+   ],
+   [
+    "img",
+    "/assets/nnoo/04-room-360.webp",
+    "A 360° view of a hotel room with its price and features",
+    "Drag in any direction to look around the room.",
+    "420px"
+   ],
+   [
+    "h",
+    "Three steps to booked"
+   ],
+   [
+    "p",
+    "Details, payment, done. Taxes and fees appear before you pay, and you can pay by card, bank transfer or USSD through Paystack. The confirmation screen has one next step, “I have arrived”, instead of an email full of links."
+   ],
+   [
+    "h",
+    "Then the app becomes your room"
+   ],
+   [
+    "p",
+    "After you arrive, the same app holds your key, the room moods and temperature, casting to the TV, do not disturb and the WiFi password. Food, spa and gym bookings, rides with pickup already set to your room, and a running bill are one tap away at the bottom."
+   ],
+   [
+    "img",
+    "/assets/nnoo/08-room-controls.webp",
+    "The Nnọọ room screen with the key and room controls",
+    "Your key and room controls after check-in.",
+    "420px"
+   ],
+   [
+    "p",
+    "Not every property has smart locks, so the key is one part of the room screen rather than the whole stay. Nnọọ has to work for a small apartment as well as a resort."
+   ],
+   [
+    "h",
+    "Where it is today"
+   ],
+   [
+    "p",
+    "Nnọọ is a working prototype. You can click through the whole guest journey on your phone, but payments run in Paystack test mode and no property is connected yet. Next I'm building the other side: dashboards for staff, for property owners and for running the platform."
+   ],
+   [
+    "q",
+    "Every part of the stay in one place, and a guide that remembers you."
+   ],
+   [
+    "cta",
+    "Run a hotel, apartment or resort? I can build this for your property.",
+    "/services",
+    "Get an estimate →",
+    "",
+    "blue"
+   ]
+  ]
+ },
+ {
+  "slug": "heatbud-1-5",
+  "title": "HeatBud 1.5: real photos, the places you have been, and a map you can join",
+  "excerpt": "What changed in my heat-safety app: real city photos instead of drawings, a private record of places you have really been, an opt-in community map, and the security and testing behind it.",
+  "category": "code",
+  "publishedAt": "2026-12-10",
+  "readMinutes": 3,
+  "cover": "/assets/hb15/cover.webp",
+  "coverAlt": "HeatBud 1.5 on three phones: places, home and the community map",
+  "tags": [
+   "heatbud",
+   "design engineering",
+   "pwa",
+   "privacy",
+   "testing"
+  ],
+  "featured": false,
+  "status": "published",
+  "blocks": [
+   [
+    "p",
+    "HeatBud started as an app for me: a nudge to drink water before the afternoon headache, and a plain answer to “is it safe to go out right now?”. It's live at heatbud.netlify.app and I keep improving it. Version 1.5 is the biggest update so far."
+   ],
+   [
+    "h",
+    "Real photos instead of drawings"
+   ],
+   [
+    "p",
+    "The first version had an illustrated Abuja scene at the top of the home screen. It was fun to make, but drawn landmarks never quite looked like home. Now HeatBud shows a real photo picked for your region, with the weather laid over it, so the city on screen is one you recognise."
+   ],
+   [
+    "img",
+    "/assets/hb15/home.webp",
+    "HeatBud home screen with a real photo of Abuja behind the temperature",
+    "The home screen now opens on a real photo of your city.",
+    "420px"
+   ],
+   [
+    "h",
+    "The places you have really been"
+   ],
+   [
+    "p",
+    "Searching a city never adds it. With location set to GPS, HeatBud quietly checks where you are at most every 20 minutes and records a place only when you have actually been there. Places within about 5 km count as one, and each keeps 90 days of how the days felt: highs, lows, humidity, UV, rain and wind."
+   ],
+   [
+    "p",
+    "All of it stays on your phone. Nothing about your places is sent to a server, and removing a place deletes its records."
+   ],
+   [
+    "img",
+    "/assets/hb15/places.webp",
+    "The Places screen comparing today with earlier days",
+    "Places: how today compares with a week, two weeks and a month ago.",
+    "420px"
+   ],
+   [
+    "h",
+    "A map you have to opt into"
+   ],
+   [
+    "p",
+    "The community map shows how the weather feels where other HeatBud users are. It's off until you tap Join the map, and joining shares only a nickname and your area rounded to about 10 km. Messages are four quick taps (“How is the weather there?”, “Stay cool”, “Drink water” and a reply), so there's no way to send anything unkind. You can block or report anyone, and leaving deletes your pin and inbox."
+   ],
+   [
+    "img",
+    "/assets/hb15/community.webp",
+    "The join screen for the HeatBud community map",
+    "Exactly what is shared, and what never is, before you join.",
+    "420px"
+   ],
+   [
+    "h",
+    "Built to my own security rules"
+   ],
+   [
+    "p",
+    "Anything that saves to the server rebuilds the record from a short list of allowed fields, with type and length limits, so extra fields in a request are simply dropped. There are rate limits per address and per day, and tests that send fake privileged fields to every endpoint and fail if one gets through. I wrote about these rules in “I tried to break my own site”."
+   ],
+   [
+    "h",
+    "Tested on every screen"
+   ],
+   [
+    "p",
+    "A script opens all ten screens at five widths, from a small phone to a laptop, in light and dark mode, and fails if anything spills off the screen, gets cut off or hides under the tab bar. Every screenshot in this post comes from that real app."
+   ],
+   [
+    "cta",
+    "Try HeatBud on your phone and add it to your home screen.",
+    "https://heatbud.netlify.app",
+    "Open HeatBud →",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
   "slug": "i-tried-to-break-my-own-site",
   "title": "I tried to break my own site. Three things worked.",
   "excerpt": "A designer’s security check: the three holes I found in my own portfolio, how I closed them, and the tests and launch checklist I now use for every build.",

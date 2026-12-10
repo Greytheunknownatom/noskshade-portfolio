@@ -20,6 +20,7 @@ export function pickCase(raw: any): CaseStudy {
     card: {
       custom: card.custom === true, hidden: card.hidden === true,
       intro: str(card.intro, 1200), desc: str(card.desc, 300), cover: safeUrl(card.cover),
+      ...(card.flowTitle ? { flowTitle: str(card.flowTitle, 80) } : {}),
       flow: (Array.isArray(card.flow) ? card.flow : []).slice(0, 40).map((x: any) => ({ img: safeUrl(x?.img), t: str(x?.t, 120), b: str(x?.b, 600) })),
     },
     brief: Object.fromEntries((['problem', 'did', 'result', 'trade', 'next'] as const).map((k) => [k, str(brief[k], 1500)])),

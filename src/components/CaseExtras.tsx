@@ -58,10 +58,11 @@ export function CustomCase({ c }: { c: CaseStudy }) {
         <section key={i} style={{ ...wrap, marginTop: 56 }}>
           {s.h && <h2 style={{ margin: 0, fontSize: 'clamp(24px, 3vw, 34px)', fontWeight: 800, letterSpacing: '-0.02em', color: '#0c1d3d' }}>{s.h}</h2>}
           {s.p && s.p.split(/\n{2,}/).map((para, j) => <p key={j} style={{ margin: '14px 0 0', maxWidth: 720, fontSize: 16.5, lineHeight: 1.75, color: '#334155' }}>{para}</p>)}
-          {s.img && <figure style={{ margin: '24px 0 0' }}><div style={{ ...glass, padding: 12 }}><img src={s.img} alt={s.cap || s.h} loading="lazy" style={{ display: 'block', width: '100%', borderRadius: 14 }} /></div>{s.cap && <figcaption style={{ marginTop: 10, fontSize: 13, color: '#64748b' }}>{s.cap}</figcaption>}</figure>}
+          {/* Wide images fill the column; tall ones (phone screens) stop at a comfortable height. */}
+          {s.img && <figure style={{ margin: '24px 0 0', width: 'fit-content', maxWidth: '100%' }}><div style={{ ...glass, padding: 12 }}><img src={s.img} alt={s.cap || s.h} loading="lazy" style={{ display: 'block', width: 'auto', maxWidth: '100%', maxHeight: 'min(78vh, 720px)', borderRadius: 14 }} /></div>{s.cap && <figcaption style={{ marginTop: 10, fontSize: 13, color: '#64748b' }}>{s.cap}</figcaption>}</figure>}
         </section>
       ))}
-      <CaseFlow flow={c.card.flow} />
+      <CaseFlow flow={c.card.flow} title={c.card.flowTitle} />
       <div style={wrap}><ProjectCta /></div>
     </article>
   );

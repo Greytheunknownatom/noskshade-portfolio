@@ -93,5 +93,166 @@
     "img": "/assets/rebuild/lessons.webp"
    }
   ]
+ },
+ {
+  "slug": "nnoo",
+  "title": "Nnọọ: a hotel stay that lives on your phone",
+  "kind": "Hospitality · Guest app prototype",
+  "sort_order": 1,
+  "status": "published",
+  "card": {
+   "custom": true,
+   "cover": "/assets/nnoo/cover.webp",
+   "intro": "Nnọọ means welcome in Igbo. It's a guest app for hotels, apartments and resorts in Nigeria: a guide called Onye Ozi helps you choose and book a room, then the same app opens your room, orders food, books services and rides, and shows your bill.",
+   "desc": "Case study: Nnọọ, a hospitality guest app prototype by Philip Nosike. Chat-guided booking, 360° room previews, a phone key, in-room controls, food, rides and the bill in one app.",
+   "flowTitle": "The guest journey, step by step",
+   "flow": [
+    {
+     "img": "/assets/nnoo/01-signin.webp",
+     "t": "Sign in",
+     "b": "Google, Apple or a login link by email. Your phone number is asked for only when you book."
+    },
+    {
+     "img": "/assets/nnoo/02-ozi-welcome.webp",
+     "t": "Onye Ozi says welcome back",
+     "b": "Returning guests are recognised and can start from where they stayed last time, or pick a new city."
+    },
+    {
+     "img": "/assets/nnoo/03-picks.webp",
+     "t": "Three picks, not three hundred",
+     "b": "City, type of stay and who is travelling, each one tap. Onye Ozi answers with three rooms and marks a favourite."
+    },
+    {
+     "img": "/assets/nnoo/04-room-360.webp",
+     "t": "Look around the room",
+     "b": "Drag in any direction to look around a 360° photo of the room before you reserve it."
+    },
+    {
+     "img": "/assets/nnoo/05-details.webp",
+     "t": "Your details",
+     "b": "Step 1 of 3: name, phone and number of nights."
+    },
+    {
+     "img": "/assets/nnoo/06-payment.webp",
+     "t": "Payment",
+     "b": "Step 2 of 3: card, bank transfer or USSD through Paystack, with taxes shown before you pay. This build uses Paystack test mode."
+    },
+    {
+     "img": "/assets/nnoo/07-confirmed.webp",
+     "t": "Booked",
+     "b": "A booking code and one clear next step: I have arrived."
+    },
+    {
+     "img": "/assets/nnoo/08-room-controls.webp",
+     "t": "Your room",
+     "b": "Your key, room moods, temperature, casting to the TV, do not disturb and the WiFi password on one screen."
+    },
+    {
+     "img": "/assets/nnoo/09-food.webp",
+     "t": "Food to your room",
+     "b": "Nigerian mains, breakfast and light bites with real photos, ordered with plus and minus."
+    },
+    {
+     "img": "/assets/nnoo/10-services.webp",
+     "t": "Services",
+     "b": "Spa, gym, pool and restaurant bookings in five short steps."
+    },
+    {
+     "img": "/assets/nnoo/11-rides.webp",
+     "t": "Rides",
+     "b": "Pickup is already set to your room. Choose a place or one of the popular spots in the city."
+    },
+    {
+     "img": "/assets/nnoo/12-bill.webp",
+     "t": "Your bill",
+     "b": "Everything charged so far, extend a night or check out, and a record of your stay."
+    }
+   ]
+  },
+  "brief": {
+   "problem": "A hotel stay is spread across too many places: a website to book, a call to confirm, a front desk for the key, a paper menu for food and a phone number for a driver. Guests repeat themselves at every step.",
+   "did": "I designed and built the guest app prototype myself: the Onye Ozi guide, the booking flow, 360° room previews, and the room, food, services, rides and bill screens, using real photos throughout.",
+   "result": "A working guest journey from sign-in to checkout that anyone can click through on their phone. It's a test build: payments run in Paystack test mode and no property is connected yet.",
+   "trade": "A guided chat can feel slower than a search form for someone who already knows what they want, so every answer is a single tap and you can still browse other cities directly.",
+   "next": "Dashboards for property staff and owners, a platform admin, a real backend, and a first hotel to test it with. Hotels first, then apartments, then resorts."
+  },
+  "sections": [
+   {
+    "h": "Why a guide instead of a search page",
+    "p": "Most booking apps start with a search box and a long list. I wanted Nnọọ to feel like being met at the door. Onye Ozi, “the messenger”, asks three quick questions and comes back with three rooms. When you return, it remembers where you stayed and offers to start from there.",
+    "img": "/assets/nnoo/02-ozi-welcome.webp",
+    "cap": "Onye Ozi greets a returning guest by name."
+   },
+   {
+    "h": "See the room before you pay",
+    "p": "Photos of a hotel lobby don't tell you what your room feels like. Each room has its own 360° photo you can drag around, with the price, the features and the bed size right under it.",
+    "img": "/assets/nnoo/04-room-360.webp",
+    "cap": "The room view: drag to look around, then reserve."
+   },
+   {
+    "h": "Booked in three steps",
+    "p": "Details, payment, done. Taxes are shown before you pay, and the confirmation gives you one next step instead of an email full of links.",
+    "img": "/assets/nnoo/06-payment.webp",
+    "cap": "Payment through Paystack (test mode in this build)."
+   },
+   {
+    "h": "The stay, not just the booking",
+    "p": "After you arrive, the same app becomes your room: the key, lights and temperature, food, spa and gym bookings, rides and your running bill. Not every property has smart locks, so the key is one part of the room screen rather than the whole stay.",
+    "img": "/assets/nnoo/08-room-controls.webp",
+    "cap": "The room screen after check-in."
+   },
+   {
+    "h": "Where it goes next",
+    "p": "Nnọọ is a working prototype, not a live service yet. Next come the tools for the people who run the property: staff dashboards, an owner dashboard and a platform admin. If you run a hotel, apartment or resort, I can build a version for your property, or you'll be able to list it on Nnọọ.",
+    "img": "/assets/nnoo/cover.webp",
+    "cap": ""
+   }
+  ]
+ },
+ {
+  "slug": "heatbud",
+  "title": "HeatBud",
+  "kind": "Health & climate · PWA",
+  "sort_order": 50,
+  "status": "published",
+  "card": {
+   "custom": false,
+   "flowTitle": "New in version 1.5",
+   "desc": "Live and installable at heatbud.netlify.app: feels-like heat, a seven-day forecast, a personal water plan, reminders, a record of places you have been and an opt-in community weather map.",
+   "flow": [
+    {
+     "img": "/assets/hb15/home.webp",
+     "t": "A real photo of your city",
+     "b": "The drawn Abuja scene is gone. HeatBud now shows a real photo picked for your region, with the weather laid over it."
+    },
+    {
+     "img": "/assets/hb15/places.webp",
+     "t": "Places you have really been",
+     "b": "With GPS on, a place is added only when you have actually been there. Each one keeps 90 days of how the days felt, stored on your phone only."
+    },
+    {
+     "img": "/assets/hb15/community.webp",
+     "t": "A community map you opt into",
+     "b": "Join with a nickname and your area rounded to about 10 km. No exact location, no typed messages: four quick taps, and you can block, report or leave at any time."
+    },
+    {
+     "img": "/assets/hb15/forecast.webp",
+     "t": "Seven days, hour by hour",
+     "b": "Each day coloured Safe, Caution, High risk or Dangerous, with the best time to go out pinned at the top."
+    },
+    {
+     "img": "/assets/hb15/water.webp",
+     "t": "Water that follows the heat",
+     "b": "Your daily target and schedule change with the forecast, with the hottest hours marked do not skip."
+    },
+    {
+     "img": "/assets/hb15/safety.webp",
+     "t": "A safety guide in plain words",
+     "b": "Heat exhaustion, heat stroke, who needs extra care and fluid limits for medical conditions, one tap away."
+    }
+   ]
+  },
+  "brief": {},
+  "sections": []
  }
 ]
