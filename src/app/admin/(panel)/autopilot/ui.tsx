@@ -84,11 +84,18 @@ export function SectionForm({ action, section, children, saveLabel = 'Save chang
   const [result, save] = useActionState(action, null);
   const [changedAt, setChangedAt] = useState(0);
   const dirty = changedAt > (result?.ok ? result.at : 0); // a change made after the last successful save
+  const [scrolling, setScrolling] = useState(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const onScroll = () => { setScrolling(true); clearTimeout(t); t = setTimeout(() => setScrolling(false), 500); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); clearTimeout(t); };
+  }, []);
   return (
     <form action={save} className={u.secForm} onChange={() => setChangedAt(Date.now())}>
       <input type="hidden" name="section" value={section} />
       {children}
-      <div className={`${u.saveBar} ${dirty ? u.saveDirty : ''}`}>
+      <div className={`${u.saveBar} ${dirty ? u.saveDirty : ''} ${scrolling ? u.saveFaded : ''}`}>
         <span className={u.saveMsg} role="status">
           {dirty ? 'You have changes that aren’t saved yet.' : result ? (result.ok ? '✓ Saved. Autopilot uses this from now on.' : result.message) : 'Changes apply after you save.'}
         </span>
