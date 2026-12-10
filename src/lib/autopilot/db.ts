@@ -47,6 +47,18 @@ export const db = {
   async get(a: Auth, table: string, id: string) { return (await rest(a, table + qs({ id }, { limit: 1 })))[0] || null; },
   async insert(a: Auth, table: string, row: Row) { return (await rest(a, table, { method: 'POST', body: JSON.stringify(row) }))[0]; },
   async update(a: Auth, table: string, id: string, patch: Row) { return (await rest(a, `${table}?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }))[0] || null; },
+  /** Many rows in one request (one round trip instead of one per row). */
+  // Rows are grouped by their columns (the database expects every row in one request to have the same ones).
+  // With `skipDupOn`, a row whose value in that column already exists is skipped instead of failing the batch.
+  async insertMany(a: Auth, table: string, rows: Row[], skipDupOn?: string) {
+    const groups = new Map<string, Row[]>();
+    for (const r of rows) { const k = Object.keys(r).sort().join(','); groups.set(k, [...(groups.get(k) || []), r]); }
+    await Promise.all([...groups.values()].map((g) => rest(a, table + (skipDupOn ? `?on_conflict=${skipDupOn}` : ''), {
+      method: 'POST', headers: { Prefer: `return=minimal${skipDupOn ? ',resolution=ignore-duplicates' : ''}` }, body: JSON.stringify(g),
+    })));
+  },
+  /** The values of one column that already exist, to skip duplicates without asking row by row. */
+  async existing(a: Auth, table: string, col: string) { return new Set((await rest(a, `${table}?select=${col}&limit=2000`)).map((r) => String(r[col]))); },
   async insertIfNew(a: Auth, table: string, col: string, row: Row) {
     const found = (await rest(a, table + qs({ [col]: row[col] }, { limit: 1 })))[0];
     if (found) return { row: found, created: false };

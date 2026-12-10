@@ -16,9 +16,24 @@ const int = (f: FormData, k: string, max: number) => Math.min(max, Math.max(0, M
 const done = () => revalidatePath(PATH);
 const log = (a: Auth, s: string) => db.log(a, s).catch(() => {});
 
-export async function generateAction() { const a = await auth(); await engine.generate(a, { note: 'you asked' }); done(); }
+export type RunResult = { ok: boolean; message: string; at: number } | null;
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+// The two big buttons report back what happened, so the page can show it.
+export async function generateAction(_: RunResult): Promise<RunResult> {
+  try {
+    const a = await auth(); const r = await engine.generate(a, { note: 'you asked' }); done();
+    return { ok: true, at: Date.now(), message: r.created ? `Done: ${plural(r.created, 'draft')} written. They're in Posts, waiting for your OK.` : r.reason || 'Nothing new to draft.' };
+  } catch (e) { return { ok: false, at: Date.now(), message: `Couldn't draft posts: ${(e as Error).message.slice(0, 160)}` }; }
+}
 export async function generateForAction(f: FormData) { const a = await auth(); await engine.generate(a, { itemKey: String(f.get('key') || ''), note: 'you picked it' }); done(); }
-export async function scanAction() { const a = await auth(); await engine.scan(a); done(); }
+export async function scanAction(_: RunResult): Promise<RunResult> {
+  try {
+    const a = await auth(); const r = await engine.scan(a); done();
+    const found = r.jobs || r.leads ? `Done: found ${plural(r.leads, 'client')} and ${plural(r.jobs, 'job')}.` : 'Done: nothing new this time.';
+    const hint = r.sources === 0 ? ' Add a jobs or clients feed in Settings → Sources to find more.' : r.errors ? ` ${plural(r.errors, 'feed')} couldn't be read.` : '';
+    return { ok: true, at: Date.now(), message: found + hint };
+  } catch (e) { return { ok: false, at: Date.now(), message: `Couldn't search: ${(e as Error).message.slice(0, 160)}` }; }
+}
 
 export async function approvePostAction(f: FormData) { const a = await auth(); await engine.approvePost(a, id(f)); await log(a, 'You approved a post'); done(); }
 export async function rejectPostAction(f: FormData) { const a = await auth(); await engine.rejectPost(a, id(f)); done(); }
@@ -54,24 +69,32 @@ export async function addSourceAction(f: FormData) {
 }
 export async function removeSourceAction(f: FormData) { const a = await auth(); await db.remove(a, 'ap_sources', id(f)); done(); }
 
-export async function saveSettingsAction(f: FormData) {
-  const a = await auth();
-  const cur = await engine.getSettings(a);
-  const n: APSettings = mergeSettings({
-    ...cur,
-    tone: int(f, 'tone', 3), avoid: String(f.get('avoid') || '').slice(0, 300),
-    perWeek: Math.min(7, Math.max(1, Number(f.get('perWeek')) || 3)),
-    days: Object.fromEntries(DAYS.map((d) => [d, f.get('day_' + d) === 'on'])),
-    postTime: /^\d{2}:\d{2}$/.test(String(f.get('postTime'))) ? String(f.get('postTime')) : cur.postTime,
-    platforms: Object.fromEntries(PLATFORMS.map((p) => [p, f.get('plat_' + p) === 'on'])),
-    autonomy: { publish: int(f, 'a_publish', 3), outreach: int(f, 'a_outreach', 3), jobs: int(f, 'a_jobs', 3) },
-    pitchFmt: int(f, 'pitchFmt', 2), pitchChan: int(f, 'pitchChan', 2),
-    skills: String(f.get('skills') || '').split(',').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 40),
-    minMatch: Math.min(95, Math.max(30, Number(f.get('minMatch')) || 60)),
-    signature: String(f.get('signature') || '').slice(0, 120),
-    privacy: Object.fromEntries([...f.entries()].filter(([k]) => k.startsWith('priv_')).map(([k, v]) => [k.slice(5), (['share', 'blur', 'never'].includes(String(v)) ? v : 'share') as 'share'])),
-  });
-  await engine.saveSettings(a, n);
-  await log(a, 'Settings saved');
-  done();
+// Settings are saved one section at a time: only the fields of that section change, the rest stay as they were.
+export async function saveSettingsAction(_: RunResult, f: FormData): Promise<RunResult> {
+  try {
+    const a = await auth();
+    const cur = await engine.getSettings(a);
+    const sec = String(f.get('section') || '');
+    const n: APSettings = { ...cur };
+    if (sec === 'schedule') {
+      n.tone = int(f, 'tone', 3); n.avoid = String(f.get('avoid') || '').slice(0, 300);
+      n.perWeek = Math.min(7, Math.max(1, Number(f.get('perWeek')) || 3));
+      n.days = Object.fromEntries(DAYS.map((d) => [d, f.get('day_' + d) === 'on']));
+      n.postTime = /^\d{2}:\d{2}$/.test(String(f.get('postTime'))) ? String(f.get('postTime')) : cur.postTime;
+      n.platforms = Object.fromEntries(PLATFORMS.map((p) => [p, f.get('plat_' + p) === 'on']));
+    } else if (sec === 'permissions') {
+      n.autonomy = { ...cur.autonomy, publish: int(f, 'a_publish', 3) }; // messages and applications are always sent by you
+      n.pitchFmt = int(f, 'pitchFmt', 2); n.pitchChan = int(f, 'pitchChan', 2);
+    } else if (sec === 'jobs') {
+      n.skills = String(f.get('skills') || '').split(',').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 40);
+      n.minMatch = Math.min(95, Math.max(30, Number(f.get('minMatch')) || 60));
+      n.signature = String(f.get('signature') || '').slice(0, 120);
+    } else if (sec === 'privacy') {
+      n.privacy = Object.fromEntries([...f.entries()].filter(([k]) => k.startsWith('priv_')).map(([k, v]) => [k.slice(5, 200), (['share', 'blur', 'never'].includes(String(v)) ? v : 'share') as 'share']));
+    } else return { ok: false, at: Date.now(), message: 'Unknown section.' };
+    await engine.saveSettings(a, mergeSettings(n));
+    await log(a, 'Settings saved');
+    done();
+    return { ok: true, at: Date.now(), message: 'Saved.' };
+  } catch (e) { return { ok: false, at: Date.now(), message: `Couldn't save: ${(e as Error).message.slice(0, 160)}` }; }
 }

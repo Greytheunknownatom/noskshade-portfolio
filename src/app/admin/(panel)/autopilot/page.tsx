@@ -5,234 +5,305 @@ import { getSettings } from '@/lib/autopilot/engine';
 import { loadItems } from '@/lib/autopilot/content';
 import { aiProvider } from '@/lib/autopilot/ai';
 import { canPublish } from '@/lib/autopilot/platforms';
-import { PLATFORMS, TONES, LEVELS, FORMATS, CHANNELS, DAYS, LIMITS } from '@/lib/autopilot/defaults';
+import { PLATFORMS, TONES, LEVELS, FORMATS, CHANNELS, DAYS, LIMITS, type APSettings } from '@/lib/autopilot/defaults';
 import * as A from './actions';
+import { Submit, RunPanel, SectionForm } from './ui';
 import CopyButton from '../enquiries/CopyButton';
 import Icon from '../Icon';
-import s from '../../admin.module.css';
+import u from './autopilot.module.css';
 
-const TABS = [['posts', 'Posts'], ['leads', 'Clients'], ['jobs', 'Jobs'], ['settings', 'Settings']] as const;
+// LEARN (Autopilot page): one screen, four tabs. Everything a button does is in actions.ts;
+// the spinners, step list and "Saved" messages are the small client parts in ui.tsx.
+
 const when = (d?: string) => (d ? new Date(d).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' }) : '');
-const STATUS: Record<string, string> = { pending: 'Needs your OK', scheduled: 'Scheduled', prepared: 'Ready to post', published: 'Posted', rejected: 'Rejected', failed: 'Failed', new: 'New', approved: 'Approved', skipped: 'Skipped', sent: 'Sent', applied: 'Applied' };
-const COLOR: Record<string, string> = { pending: '#b45309', scheduled: '#0369a1', prepared: '#6d28d9', published: '#15803d', failed: '#b91c1c', approved: '#0369a1', sent: '#15803d', applied: '#15803d' };
-const Pill = ({ v }: { v: string }) => <span className={s.pill} style={{ background: (COLOR[v] || '#6b7280') + '1f', color: COLOR[v] || '#4b5563' }}>{STATUS[v] || v}</span>;
-const Btn = ({ children, ghost, danger }: { children: React.ReactNode; ghost?: boolean; danger?: boolean }) => <button className={`${s.btn} ${ghost ? s.ghost : ''} ${danger ? s.danger : ''} ${s.small}`}>{children}</button>;
+const STATUS: Record<string, [string, string]> = {
+  pending: ['Needs your OK', '#c2410c'], scheduled: ['Scheduled', '#0369a1'], prepared: ['Ready for you to post', '#6d28d9'], published: ['Posted', '#15803d'],
+  rejected: ['Rejected', '#64748b'], failed: ['Didn’t post', '#b91c1c'], new: ['New', '#c2410c'], approved: ['Approved', '#0369a1'], skipped: ['Skipped', '#64748b'], sent: ['Sent', '#15803d'], applied: ['Applied', '#15803d'],
+};
+const Pill = ({ v }: { v: string }) => { const [t, c] = STATUS[v] || [v, '#64748b']; return <span className={u.pill} style={{ background: c + '1a', color: c }}>{t}</span>; };
+const PLAT: Record<string, { c: string; t: string }> = {
+  LinkedIn: { c: '#0a66c2', t: 'in' }, Instagram: { c: 'linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af)', t: 'IG' }, X: { c: '#111111', t: 'X' },
+  TikTok: { c: 'linear-gradient(135deg,#111 60%,#fe2c55)', t: 'TT' }, Behance: { c: '#1769ff', t: 'Bē' }, Dribbble: { c: '#ea4c89', t: 'Dr' },
+};
+const Plat = ({ p }: { p: string }) => <span className={u.plat} style={{ background: PLAT[p]?.c || '#64748b' }}>{PLAT[p]?.t || p.slice(0, 2)}</span>;
+const Hidden = ({ id, op }: { id: string; op?: string }) => <><input type="hidden" name="id" value={id} />{op && <input type="hidden" name="op" value={op} />}</>;
+const TONE_HINT = ['Friendly and personal', 'Short and to the point', 'Light, a bit of fun', 'Polished and professional'];
+const LEVEL_HINT = ['Autopilot writes nothing.', 'Writes drafts. After you approve, you copy and post them yourself.', 'Writes drafts. After you approve, it posts at the planned time where it’s connected (others you copy).', 'Writes and schedules without asking, and posts where it’s connected.'];
+const SECTIONS = [['schedule', 'Schedule', 'calendar'], ['permissions', 'What it may do', 'shield'], ['jobs', 'Jobs', 'briefcase'], ['privacy', 'What it may share', 'lock'], ['sources', 'Where it looks', 'rss'], ['connections', 'Connections', 'plug']] as const;
 
-export default async function Autopilot({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function Autopilot({ searchParams }: { searchParams: Promise<{ tab?: string; sec?: string }> }) {
   const session = await requireSessionForPage();
-  const tab = (await searchParams).tab || 'posts';
-  if (!autopilotReady) return (<><div className={s.head}><div><h1 className={s.h1}>Autopilot</h1></div></div><div className={`${s.card} ${s.pad}`}><p>Autopilot stores its drafts in Supabase, so it needs your Supabase connection. Add the Supabase keys to this site first, then reload.</p></div></>);
+  const sp = await searchParams;
+  const tab = ['posts', 'leads', 'jobs', 'settings'].includes(sp.tab || '') ? sp.tab! : 'posts';
+  if (!autopilotReady) return <div className={u.empty}><b>Autopilot needs your Supabase connection</b><p>Add the Supabase settings to your host (see AUTOPILOT.md), then deploy again.</p></div>;
   const a = { token: session.token };
-  let setupError = '';
-  let posts: Row[] = [], leads: Row[] = [], jobs: Row[] = [], sources: Row[] = [], activity: Row[] = [];
+  let posts: Row[] = [], leads: Row[] = [], jobs: Row[] = [], sources: Row[] = [], activity: Row[] = [], st: APSettings;
   try {
-    [posts, leads, jobs, sources, activity] = await Promise.all([
+    // Everything the page needs, fetched at the same time.
+    [posts, leads, jobs, sources, activity, st] = await Promise.all([
       db.list(a, 'ap_posts', {}, { order: 'scheduled_for.asc', limit: 80 }), db.list(a, 'ap_leads', {}, { order: 'created_at.desc', limit: 60 }),
-      db.list(a, 'ap_jobs', {}, { order: 'match.desc', limit: 60 }), db.list(a, 'ap_sources', {}), db.list(a, 'ap_activity', {}, { order: 'at.desc', limit: 8 }),
+      db.list(a, 'ap_jobs', {}, { order: 'match.desc', limit: 60 }), db.list(a, 'ap_sources', {}), db.list(a, 'ap_activity', {}, { order: 'at.desc', limit: 6 }),
+      getSettings(a),
     ]);
-  } catch (e: any) { setupError = String(e.message || e); }
-  if (setupError) return (<><div className={s.head}><div><h1 className={s.h1}>Autopilot</h1></div></div><div className={`${s.card} ${s.pad}`}><b>One step left.</b><p className={s.muted}>The Autopilot tables are not in your database yet. In Supabase open SQL Editor, paste the file <code>supabase/update-4-autopilot.sql</code> from your project and press Run. Then reload this page.</p><p className={s.muted} style={{ fontSize: 12 }}>{setupError.slice(0, 160)}</p></div></>);
+  } catch (e) {
+    return <div className={u.empty}><b>One step left</b><p>The Autopilot tables aren’t in your database yet. In Supabase open SQL Editor, paste supabase/update-4-autopilot.sql and press Run. ({String((e as Error).message || e).slice(0, 120)})</p></div>;
+  }
 
-  const st = await getSettings(a);
-  const waiting = posts.filter((p) => p.status === 'pending').length + leads.filter((l) => l.status === 'new').length + jobs.filter((j) => j.status === 'new').length;
+  const pending = posts.filter((p) => p.status === 'pending');
+  const queued = posts.filter((p) => ['scheduled', 'prepared', 'failed'].includes(p.status));
+  const done = posts.filter((p) => p.status === 'published').slice(-6).reverse();
+  const newLeads = leads.filter((l) => l.status === 'new').length, newJobs = jobs.filter((j) => j.status === 'new').length;
   const link = (t: string) => `/admin/autopilot?tab=${t}`;
+  const TABS: [string, string, string, number][] = [['posts', 'Posts', 'pen', pending.length], ['leads', 'Clients', 'users', newLeads], ['jobs', 'Jobs', 'briefcase', newJobs], ['settings', 'Settings', 'shield', 0]];
 
   return (
     <>
-      <div className={s.head}>
-        <div><h1 className={s.h1}>Autopilot</h1><p className={s.muted}>Turns your posts and case studies into ready-to-post content, and finds clients and jobs. Nothing goes out without your say, unless you switch a feature to automatic.</p></div>
-        <div className={s.row}>
-          <form action={A.generateAction}><button className={s.btn}><Icon name="spark" size={16} />Draft posts now</button></form>
-          <form action={A.scanAction}><button className={`${s.btn} ${s.ghost}`}>Find clients and jobs</button></form>
+      <section className={u.hero}>
+        <div>
+          <div className={u.heroIcon}><Icon name="spark" size={26} /></div>
+          <h1>Autopilot</h1>
+          <p>Turns your journal posts and case studies into social posts, and finds clients and jobs that match your skills. You stay in charge: drafts wait for your OK.</p>
+          <span className={u.safe}><Icon name="shield" size={14} />Posting: {LEVELS[st.autonomy.publish]} · messages are always sent by you</span>
         </div>
+        <RunPanel draft={A.generateAction} scan={A.scanAction} sparkIcon={<Icon name="spark" size={17} />} searchIcon={<Icon name="search" size={17} />} />
+      </section>
+
+      <div className={u.stats}>
+        <Link href={link('posts')} className={u.stat}><span className={`${u.statIco} ${u.g1}`}><Icon name="pen" size={19} /></span><span><b>{pending.length}</b><small>Posts waiting for your OK</small></span></Link>
+        <Link href={link('posts')} className={u.stat}><span className={`${u.statIco} ${u.g2}`}><Icon name="calendar" size={19} /></span><span><b>{queued.length}</b><small>Scheduled or ready</small></span></Link>
+        <Link href={link('leads')} className={u.stat}><span className={`${u.statIco} ${u.g3}`}><Icon name="users" size={19} /></span><span><b>{newLeads}</b><small>New clients to look at</small></span></Link>
+        <Link href={link('jobs')} className={u.stat}><span className={`${u.statIco} ${u.g4}`}><Icon name="briefcase" size={19} /></span><span><b>{newJobs}</b><small>New matching jobs</small></span></Link>
       </div>
 
-      <div className={s.row} style={{ marginBottom: 14, flexWrap: 'wrap' }}>
-        {TABS.map(([k, l]) => <Link key={k} href={link(k)} className={`${s.btn} ${tab === k ? '' : s.ghost} ${s.small}`}>{l}{k === 'posts' && posts.filter((p) => p.status === 'pending').length ? ` · ${posts.filter((p) => p.status === 'pending').length}` : ''}{k === 'leads' && leads.filter((l2) => l2.status === 'new').length ? ` · ${leads.filter((l2) => l2.status === 'new').length}` : ''}{k === 'jobs' && jobs.filter((j) => j.status === 'new').length ? ` · ${jobs.filter((j) => j.status === 'new').length}` : ''}</Link>)}
-        {waiting > 0 && <span className={s.muted} style={{ alignSelf: 'center' }}>{waiting} waiting for you</span>}
-      </div>
+      <nav className={u.tabs} aria-label="Autopilot sections">
+        {TABS.map(([k, l, ic, n]) => <Link key={k} href={link(k)} className={`${u.tab} ${tab === k ? u.tabOn : ''}`} aria-current={tab === k ? 'page' : undefined}><Icon name={ic} size={16} />{l}{n > 0 && <span className={u.count}>{n}</span>}</Link>)}
+      </nav>
 
       {tab === 'posts' && (
-        <div className={s.stack}>
-          {posts.filter((p) => !['rejected'].includes(p.status)).length === 0 && <div className={`${s.card} ${s.pad}`}><p className={s.muted}>No posts yet. Press “Draft posts now” and Autopilot will write drafts from your published journal posts and case studies.</p></div>}
-          {posts.filter((p) => p.status !== 'rejected').sort((x, y) => (x.status === 'pending' ? -1 : 0) - (y.status === 'pending' ? -1 : 0)).map((p) => {
-            const over = p.text.length > (LIMITS[p.platform] || 9999);
-            return (
-              <div key={p.id} className={`${s.card} ${s.pad}`}>
-                <div className={s.row} style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <div><b>{p.platform}</b> <span className={s.muted}>· {when(p.scheduled_for)}</span></div><Pill v={p.status} />
-                </div>
-                <p style={{ whiteSpace: 'pre-wrap', margin: '10px 0', lineHeight: 1.55, fontSize: 14 }}>{p.text}</p>
-                {p.art_url && /\.(png|jpe?g|webp)/i.test(p.art_url) && <img src={p.art_url} alt="" style={{ width: 120, height: 80, objectFit: 'cover', borderRadius: 10, marginBottom: 8 }} />}
-                <p className={s.muted} style={{ fontSize: 12 }}>{p.why}{over ? ' Over the platform limit: shorten it before posting.' : ''}{p.error ? ` Error: ${p.error}` : ''}</p>
-                <div className={s.row} style={{ flexWrap: 'wrap', gap: 8 }}>
-                  {p.status === 'pending' && <form action={A.approvePostAction}><input type="hidden" name="id" value={p.id} /><Btn>Approve</Btn></form>}
-                  {['prepared', 'failed'].includes(p.status) && <><CopyButton text={p.text} label="Copy text" /><form action={A.postedAction}><input type="hidden" name="id" value={p.id} /><Btn ghost>I posted it</Btn></form></>}
-                  {p.status === 'failed' && <form action={A.approvePostAction}><input type="hidden" name="id" value={p.id} /><Btn ghost>Try again</Btn></form>}
-                  {['pending', 'scheduled', 'prepared'].includes(p.status) && <form action={A.rejectPostAction}><input type="hidden" name="id" value={p.id} /><Btn ghost danger>Reject</Btn></form>}
-                  {p.external_url && <a className={`${s.btn} ${s.ghost} ${s.small}`} href={p.external_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Open</a>}
-                </div>
-                {['pending', 'scheduled', 'prepared'].includes(p.status) && (
-                  <details className={s.details} style={{ marginTop: 10 }}><summary>Edit text</summary>
-                    <form action={A.editPostAction} className={s.stack}><input type="hidden" name="id" value={p.id} /><textarea className={s.input} name="text" defaultValue={p.text} rows={6} /><div><Btn>Save changes</Btn></div></form>
-                  </details>
-                )}
-              </div>
-            );
-          })}
-          {activity.length > 0 && <div className={`${s.card} ${s.pad}`}><b>Recent activity</b>{activity.map((x) => <div key={x.id} className={s.muted} style={{ fontSize: 13, marginTop: 6 }}>{when(x.at)} · {x.text}</div>)}</div>}
-        </div>
+        <>
+          {posts.filter((p) => p.status !== 'rejected').length === 0 && <div className={u.empty}><b>No posts yet</b><p>Press “Draft posts now”. Autopilot writes a post for each platform you picked in Settings, from your published journal posts and case studies, and plans them across your posting days.</p></div>}
+          {pending.length > 0 && <PostGroup title="Waiting for your OK" note="Approve to keep, edit the text, or reject." list={pending} />}
+          {queued.length > 0 && <PostGroup title="Scheduled and ready" note="Ready ones are for you to copy and post." list={queued} />}
+          {done.length > 0 && <PostGroup title="Recently posted" note="" list={done} />}
+          {activity.length > 0 && <div className={u.activity}><b>Recent activity</b>{activity.map((x) => <div key={x.id}>{when(x.at)} · {x.text}</div>)}</div>}
+        </>
       )}
 
-      {tab === 'leads' && (
-        <div className={s.stack}>
-          {leads.length === 0 && <div className={`${s.card} ${s.pad}`}><p className={s.muted}>No clients yet. Briefs from your Services page appear here automatically. Add a feed under Settings to find more.</p></div>}
-          {leads.map((l) => {
-            const fmt = l.fmt ?? st.pitchFmt, chan = l.chan ?? st.pitchChan;
-            return (
-              <div key={l.id} className={`${s.card} ${s.pad}`}>
-                <div className={s.row} style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <div><b>{l.name}</b><div className={s.muted}>{l.kind} · fit {l.fit}% · {l.source}</div></div><Pill v={l.status} />
-                </div>
-                {l.signal && <p className={s.muted} style={{ fontSize: 13, marginTop: 8 }}>{l.signal}</p>}
-                {l.why && <p style={{ fontSize: 13.5, margin: '8px 0' }}><b>Why:</b> {l.why}<br /><b>Approach:</b> {l.approach}</p>}
-                {l.msg ? (
-                  <form action={A.leadAction} className={s.stack}>
-                    <input type="hidden" name="id" value={l.id} /><input type="hidden" name="op" value="save" />
-                    <label className={s.field}>Message<textarea className={s.input} name="msg" defaultValue={l.msg} rows={5} /></label>
-                    <div className={s.grid2}>
-                      <label className={s.field}>Pitch format<select className={s.input} name="fmt" defaultValue={fmt}>{FORMATS.map((f, i) => <option key={f.name} value={i}>{f.name}</option>)}</select></label>
-                      <label className={s.field}>How to reach out<select className={s.input} name="chan" defaultValue={chan}>{CHANNELS.map((c, i) => <option key={c.name} value={i}>{c.name}</option>)}</select></label>
-                    </div>
-                    <p className={s.muted} style={{ fontSize: 12.5 }}>{CHANNELS[chan]?.note}{l.contact ? ` Contact: ${l.contact}.` : ''}</p>
-                    <label className={s.field}>Your notes<input className={s.input} name="notes" defaultValue={l.notes || ''} /></label>
-                    <div className={s.row} style={{ flexWrap: 'wrap', gap: 8 }}><Btn>Save</Btn><CopyButton text={l.msg} label="Copy message" /></div>
-                  </form>
-                ) : <p className={s.muted} style={{ fontSize: 13 }}>No message yet.</p>}
-                <div className={s.row} style={{ flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-                  <form action={A.leadAction}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="op" value="prepare" /><Btn ghost>{l.msg ? 'Redraft approach' : 'Draft approach'}</Btn></form>
-                  {l.status === 'new' && l.msg && <form action={A.leadAction}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="op" value="approve" /><Btn>Approve</Btn></form>}
-                  {l.status === 'approved' && <form action={A.leadAction}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="op" value="sent" /><Btn>I sent it</Btn></form>}
-                  {['new', 'approved'].includes(l.status) && <form action={A.leadAction}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="op" value="skip" /><Btn ghost danger>Skip</Btn></form>}
-                  {l.source_url?.startsWith('http') && <a className={`${s.btn} ${s.ghost} ${s.small}`} href={l.source_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Source</a>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {tab === 'leads' && (leads.length === 0
+        ? <div className={u.empty}><b>No clients yet</b><p>Briefs from your Services page show up here when you press “Find clients & jobs”. Add a clients feed in Settings → Where it looks to find more.</p></div>
+        : <div className={u.list}>{leads.map((l) => <LeadCard key={l.id} l={l} st={st} />)}</div>)}
 
-      {tab === 'jobs' && (
-        <div className={s.stack}>
-          {jobs.length === 0 && <div className={`${s.card} ${s.pad}`}><p className={s.muted}>No jobs yet. Add a public jobs feed under Settings, then press “Find clients and jobs”.</p></div>}
-          {jobs.map((j) => (
-            <div key={j.id} className={`${s.card} ${s.pad}`}>
-              <div className={s.row} style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                <div><b>{j.title}</b><div className={s.muted}>{j.company || 'Company not listed'} · match {j.match}% · {j.source}</div></div><Pill v={j.status} />
-              </div>
-              {j.cover ? (
-                <form action={A.jobAction} className={s.stack}>
-                  <input type="hidden" name="id" value={j.id} /><input type="hidden" name="op" value="save" />
-                  <label className={s.field}>Subject<input className={s.input} name="subject" defaultValue={j.subject} /></label>
-                  <label className={s.field}>Cover note<textarea className={s.input} name="cover" defaultValue={j.cover} rows={8} /></label>
-                  <div className={s.row} style={{ flexWrap: 'wrap', gap: 8 }}><Btn>Save</Btn><CopyButton text={j.cover} label="Copy note" /></div>
-                </form>
-              ) : <p className={s.muted} style={{ fontSize: 13, marginTop: 8 }}>{String(j.description || '').slice(0, 220)}</p>}
-              <div className={s.row} style={{ flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-                <form action={A.jobAction}><input type="hidden" name="id" value={j.id} /><input type="hidden" name="op" value="prepare" /><Btn ghost>{j.cover ? 'Redraft cover note' : 'Draft cover note'}</Btn></form>
-                {j.status === 'new' && j.cover && <form action={A.jobAction}><input type="hidden" name="id" value={j.id} /><input type="hidden" name="op" value="approve" /><Btn>Approve</Btn></form>}
-                {j.status === 'approved' && <form action={A.jobAction}><input type="hidden" name="id" value={j.id} /><input type="hidden" name="op" value="applied" /><Btn>I applied</Btn></form>}
-                {['new', 'approved'].includes(j.status) && <form action={A.jobAction}><input type="hidden" name="id" value={j.id} /><input type="hidden" name="op" value="skip" /><Btn ghost danger>Skip</Btn></form>}
-                {j.source_url && <a className={`${s.btn} ${s.ghost} ${s.small}`} href={j.source_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Open listing</a>}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      {tab === 'jobs' && (jobs.length === 0
+        ? <div className={u.empty}><b>No jobs yet</b><p>Add a public jobs feed in Settings → Where it looks, then press “Find clients & jobs”. Only jobs that match your skills are kept.</p></div>
+        : <div className={u.list}>{jobs.map((j) => <JobCard key={j.id} j={j} />)}</div>)}
 
-      {tab === 'settings' && <Settings st={st} sources={sources} a={a} />}
+      {tab === 'settings' && <Settings st={st} sources={sources} a={a} sec={SECTIONS.some(([k]) => k === sp.sec) ? sp.sec! : 'schedule'} />}
     </>
   );
 }
 
-async function Settings({ st, sources, a }: { st: Awaited<ReturnType<typeof getSettings>>; sources: Row[]; a: { token: string } }) {
-  const items = await loadItems(a).catch(() => []);
-  const ready = (ok: boolean) => <span className={s.pill} style={{ background: ok ? '#15803d1f' : '#6b72801f', color: ok ? '#15803d' : '#4b5563' }}>{ok ? 'Connected' : 'Not connected'}</span>;
+function PostGroup({ title, note, list }: { title: string; note: string; list: Row[] }) {
   return (
-    <div className={s.stack}>
-      <form action={A.saveSettingsAction} className={s.stack}>
-        <div className={`${s.card} ${s.pad} ${s.stack}`}>
-          <h2 className={s.h2}>Posting</h2>
-          <div className={s.grid2}>
-            <label className={s.field}>Tone<select className={s.input} name="tone" defaultValue={st.tone}>{TONES.map((t, i) => <option key={t} value={i}>{t}</option>)}</select></label>
-            <label className={s.field}>Posts per week<input className={s.input} type="number" min={1} max={7} name="perWeek" defaultValue={st.perWeek} /></label>
-          </div>
-          <div className={s.grid2}>
-            <label className={s.field}>Post time (Abuja)<input className={s.input} type="time" name="postTime" defaultValue={st.postTime} /></label>
-            <label className={s.field}>Words to avoid<input className={s.input} name="avoid" defaultValue={st.avoid} /></label>
-          </div>
-          <b style={{ fontSize: 13 }}>Days</b>
-          <div className={s.row} style={{ flexWrap: 'wrap', gap: 14 }}>{DAYS.map((d) => <label key={d} className={s.check}><input type="checkbox" name={'day_' + d} defaultChecked={st.days[d]} />{d}</label>)}</div>
-          <b style={{ fontSize: 13 }}>Platforms</b>
-          <div className={s.row} style={{ flexWrap: 'wrap', gap: 14 }}>{PLATFORMS.map((p) => <label key={p} className={s.check}><input type="checkbox" name={'plat_' + p} defaultChecked={st.platforms[p]} />{p}</label>)}</div>
-        </div>
+    <>
+      <div className={u.group}><h2>{title}</h2><span>{list.length}{note ? ` · ${note}` : ''}</span></div>
+      <div className={u.list}>{list.map((p) => <PostCard key={p.id} p={p} />)}</div>
+    </>
+  );
+}
 
-        <div className={`${s.card} ${s.pad} ${s.stack}`}>
-          <h2 className={s.h2}>How much Autopilot may do</h2>
-          <p className={s.muted} style={{ fontSize: 13 }}>Off does nothing. Draft only writes it and waits. Ask first posts only what you approve. Automatic posts on schedule where an official connection exists.</p>
-          <div className={s.grid3}>
-            <label className={s.field}>Posting<select className={s.input} name="a_publish" defaultValue={st.autonomy.publish}>{LEVELS.map((l, i) => <option key={l} value={i}>{l}</option>)}</select></label>
-            <label className={s.field}>Reaching out<select className={s.input} name="a_outreach" defaultValue={st.autonomy.outreach}>{LEVELS.slice(0, 3).map((l, i) => <option key={l} value={i}>{l}</option>)}</select></label>
-            <label className={s.field}>Job applications<select className={s.input} name="a_jobs" defaultValue={st.autonomy.jobs}>{LEVELS.slice(0, 3).map((l, i) => <option key={l} value={i}>{l}</option>)}</select></label>
-          </div>
-          <div className={s.grid2}>
-            <label className={s.field}>Default pitch format<select className={s.input} name="pitchFmt" defaultValue={st.pitchFmt}>{FORMATS.map((f, i) => <option key={f.name} value={i}>{f.name}</option>)}</select></label>
-            <label className={s.field}>Default way to reach out<select className={s.input} name="pitchChan" defaultValue={st.pitchChan}>{CHANNELS.map((c, i) => <option key={c.name} value={i}>{c.name}</option>)}</select></label>
-          </div>
-        </div>
-
-        <div className={`${s.card} ${s.pad} ${s.stack}`}>
-          <h2 className={s.h2}>Jobs</h2>
-          <label className={s.field}>Skills to match (comma separated)<textarea className={s.input} name="skills" rows={3} defaultValue={st.skills.join(', ')} /></label>
-          <div className={s.grid2}>
-            <label className={s.field}>Minimum match %<input className={s.input} type="number" name="minMatch" min={30} max={95} defaultValue={st.minMatch} /></label>
-            <label className={s.field}>Sign-off<input className={s.input} name="signature" defaultValue={st.signature} /></label>
-          </div>
-        </div>
-
-        <div className={`${s.card} ${s.pad} ${s.stack}`}>
-          <h2 className={s.h2}>What may be shared</h2>
-          <p className={s.muted} style={{ fontSize: 13 }}>Share uses the title, text and image. Blur leaves the image out. Never skips it completely. Use Never for client work under NDA.</p>
-          {items.length === 0 && <p className={s.muted}>Nothing published yet.</p>}
-          {items.map((i) => <label key={i.key} className={s.field} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><span style={{ flex: 1, minWidth: 0 }}>{i.title}<span className={s.muted}> · {i.kind === 'work' ? 'case study' : 'journal'}</span></span><select className={s.input} style={{ width: 120 }} name={'priv_' + i.key} defaultValue={st.privacy[i.key] || 'share'}><option value="share">Share</option><option value="blur">Blur</option><option value="never">Never</option></select></label>)}
-        </div>
-        <div><button className={s.btn}>Save settings</button></div>
-      </form>
-
-      <div className={`${s.card} ${s.pad} ${s.stack}`}>
-        <h2 className={s.h2}>Where Autopilot looks for clients and jobs</h2>
-        <p className={s.muted} style={{ fontSize: 13 }}>Public RSS or Atom feeds only (job boards, company blogs, hiring posts that publish a feed). No scraping, no logins. Your own Services briefs come in automatically.</p>
-        {sources.map((x) => <div key={x.id} className={s.row} style={{ justifyContent: 'space-between', gap: 10 }}><span style={{ minWidth: 0, wordBreak: 'break-all', fontSize: 13 }}><b>{x.kind === 'jobs' ? 'Jobs' : 'Clients'}</b> · {x.label || x.url}</span><form action={A.removeSourceAction}><input type="hidden" name="id" value={x.id} /><Btn ghost danger>Remove</Btn></form></div>)}
-        <form action={A.addSourceAction} className={s.stack}>
-          <div className={s.grid3}>
-            <label className={s.field}>Type<select className={s.input} name="kind"><option value="jobs">Jobs</option><option value="leads">Clients</option></select></label>
-            <label className={s.field}>Name<input className={s.input} name="label" placeholder="e.g. Remote design jobs" /></label>
-            <label className={s.field}>Feed link<input className={s.input} name="url" type="url" placeholder="https://…" required /></label>
-          </div>
-          <div><Btn ghost>Add source</Btn></div>
-        </form>
+function PostCard({ p }: { p: Row }) {
+  const over = p.text.length > (LIMITS[p.platform] || 9999);
+  const open = ['pending', 'scheduled', 'prepared'].includes(p.status);
+  return (
+    <article className={u.item}>
+      <div className={u.itemTop}><Plat p={p.platform} /><div className={u.itemTitle}><b>{p.platform}</b><small>{when(p.scheduled_for)}</small></div><Pill v={p.status} /></div>
+      <div className={u.textBox}><p className={u.text}>{p.text}</p></div>
+      <div className={u.media}>
+        {p.art_url && /\.(png|jpe?g|webp)/i.test(p.art_url) && <img src={p.art_url} alt="" loading="lazy" />}
+        <p className={u.why}>{p.why}{over && <span className={u.warn}> Too long for {p.platform}: shorten it before posting.</span>}{p.error && <span className={u.warn}> {p.error}</span>}</p>
       </div>
-
-      <div className={`${s.card} ${s.pad}`}>
-        <h2 className={s.h2}>Connections</h2>
-        <p className={s.muted} style={{ fontSize: 13 }}>These are set once as secret settings on your host, never in the page. Where one is missing, Autopilot still writes the post and you copy it.</p>
-        <div className={s.stack} style={{ gap: 8 }}>
-          <div className={s.row} style={{ justifyContent: 'space-between' }}><span>Scheduled runs (3 times a day)</span>{ready(!!process.env.SUPABASE_SERVICE_ROLE_KEY && !!process.env.CRON_SECRET)}</div>
-          <div className={s.row} style={{ justifyContent: 'space-between' }}><span>AI writing ({aiProvider()})</span>{ready(aiProvider() !== 'none')}</div>
-          {(['LinkedIn', 'X', 'Instagram'] as const).map((p) => <div key={p} className={s.row} style={{ justifyContent: 'space-between' }}><span>{p} posting</span>{ready(canPublish(p))}</div>)}
-          <div className={s.row} style={{ justifyContent: 'space-between' }}><span>TikTok, Behance, Dribbble</span><span className={s.muted}>Copy and post yourself</span></div>
-        </div>
+      <div className={u.actions}>
+        {p.status === 'pending' && <form action={A.approvePostAction}><Hidden id={p.id} /><Submit small pending="Approving…" icon={<Icon name="check" size={15} />}>Approve</Submit></form>}
+        {['prepared', 'failed'].includes(p.status) && <><CopyButton text={p.text} label="Copy text" /><form action={A.postedAction}><Hidden id={p.id} /><Submit small kind="ghost" pending="Saving…">I posted it</Submit></form></>}
+        {p.status === 'failed' && <form action={A.approvePostAction}><Hidden id={p.id} /><Submit small kind="ghost" pending="Retrying…">Try again</Submit></form>}
+        {open && <form action={A.rejectPostAction}><Hidden id={p.id} /><Submit small kind="danger" pending="Rejecting…">Reject</Submit></form>}
+        {p.external_url && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={p.external_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Open</a>}
       </div>
+      {open && (
+        <details className={u.more}><summary>Edit the text</summary>
+          <form action={A.editPostAction} className={u.secForm}><Hidden id={p.id} /><textarea className={u.input} name="text" defaultValue={p.text} rows={7} /><div><Submit small pending="Saving…">Save text</Submit></div></form>
+        </details>
+      )}
+    </article>
+  );
+}
+
+function LeadCard({ l, st }: { l: Row; st: APSettings }) {
+  const fmt = l.fmt ?? st.pitchFmt, chan = l.chan ?? st.pitchChan;
+  return (
+    <article className={u.item}>
+      <div className={u.itemTop}><span className={`${u.plat} ${u.g3}`}><Icon name="users" size={17} /></span><div className={u.itemTitle}><b>{l.name}</b><small>{l.kind} · from {l.source}</small></div><Pill v={l.status} /></div>
+      <div><small style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Fit {l.fit}%</small><div className={u.meter}><i style={{ width: `${Math.min(100, l.fit)}%` }} /></div></div>
+      {l.signal && <p className={u.why}>{l.signal}</p>}
+      {l.why && <p className={u.why}><b>Why them:</b> {l.why}<br /><b>How to approach:</b> {l.approach}</p>}
+      {l.msg && <div className={u.textBox}><p className={u.text}>{l.msg}</p></div>}
+      <div className={u.actions}>
+        <form action={A.leadAction}><Hidden id={l.id} op="prepare" /><Submit small kind={l.msg ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="spark" size={14} />}>{l.msg ? 'Rewrite message' : 'Write a message'}</Submit></form>
+        {l.msg && <CopyButton text={l.msg} label="Copy message" />}
+        {l.status === 'new' && l.msg && <form action={A.leadAction}><Hidden id={l.id} op="approve" /><Submit small pending="Saving…">Approve</Submit></form>}
+        {l.status === 'approved' && <form action={A.leadAction}><Hidden id={l.id} op="sent" /><Submit small pending="Saving…">I sent it</Submit></form>}
+        {['new', 'approved'].includes(l.status) && <form action={A.leadAction}><Hidden id={l.id} op="skip" /><Submit small kind="danger" pending="Skipping…">Skip</Submit></form>}
+        {l.source_url?.startsWith('http') && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={l.source_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Source</a>}
+      </div>
+      {l.msg && (
+        <details className={u.more}><summary>Edit message and how to send it</summary>
+          <form action={A.leadAction} className={u.secForm}>
+            <Hidden id={l.id} op="save" />
+            <textarea className={u.input} name="msg" defaultValue={l.msg} rows={6} />
+            <div className={u.q}><b>Pitch format</b><div className={u.chips}>{FORMATS.map((f, i) => <label key={f.name} className={u.chip}><input type="radio" name="fmt" value={i} defaultChecked={fmt === i} />{f.short}</label>)}</div></div>
+            <div className={u.q}><b>How to reach them</b><div className={u.chips}>{CHANNELS.map((c, i) => <label key={c.name} className={u.chip}><input type="radio" name="chan" value={i} defaultChecked={chan === i} />{c.short}</label>)}</div><small>{CHANNELS[chan]?.note}{l.contact ? ` Contact: ${l.contact}.` : ''}</small></div>
+            <input className={u.input} name="notes" defaultValue={l.notes || ''} placeholder="Your notes (only you see these)" />
+            <div><Submit small pending="Saving…">Save</Submit></div>
+          </form>
+        </details>
+      )}
+    </article>
+  );
+}
+
+function JobCard({ j }: { j: Row }) {
+  return (
+    <article className={u.item}>
+      <div className={u.itemTop}><span className={`${u.plat} ${u.g4}`}><Icon name="briefcase" size={17} /></span><div className={u.itemTitle}><b>{j.title}</b><small>{j.company || 'Company not listed'} · {j.source}</small></div><Pill v={j.status} /></div>
+      <div><small style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Matches your skills {j.match}%</small><div className={u.meter}><i style={{ width: `${Math.min(100, j.match)}%` }} /></div></div>
+      {j.cover ? <div className={u.textBox}><p className={u.text}>{j.cover}</p></div> : <p className={u.why}>{String(j.description || '').slice(0, 220)}</p>}
+      <div className={u.actions}>
+        <form action={A.jobAction}><Hidden id={j.id} op="prepare" /><Submit small kind={j.cover ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="spark" size={14} />}>{j.cover ? 'Rewrite cover note' : 'Write a cover note'}</Submit></form>
+        {j.cover && <CopyButton text={j.cover} label="Copy note" />}
+        {j.status === 'new' && j.cover && <form action={A.jobAction}><Hidden id={j.id} op="approve" /><Submit small pending="Saving…">Approve</Submit></form>}
+        {j.status === 'approved' && <form action={A.jobAction}><Hidden id={j.id} op="applied" /><Submit small pending="Saving…">I applied</Submit></form>}
+        {['new', 'approved'].includes(j.status) && <form action={A.jobAction}><Hidden id={j.id} op="skip" /><Submit small kind="danger" pending="Skipping…">Skip</Submit></form>}
+        {j.source_url && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={j.source_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Open listing</a>}
+      </div>
+      {j.cover && (
+        <details className={u.more}><summary>Edit subject and cover note</summary>
+          <form action={A.jobAction} className={u.secForm}><Hidden id={j.id} op="save" /><input className={u.input} style={{ maxWidth: 'none' }} name="subject" defaultValue={j.subject} /><textarea className={u.input} name="cover" defaultValue={j.cover} rows={8} /><div><Submit small pending="Saving…">Save</Submit></div></form>
+        </details>
+      )}
+    </article>
+  );
+}
+
+async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[]; a: { token: string }; sec: string }) {
+  const days = DAYS.filter((d) => st.days[d]);
+  const plats = PLATFORMS.filter((p) => st.platforms[p]);
+  return (
+    <div className={u.setWrap}>
+      <nav className={u.subnav} aria-label="Settings sections">
+        {SECTIONS.map(([k, l, ic]) => <Link key={k} href={`/admin/autopilot?tab=settings&sec=${k}`} className={`${u.sub} ${sec === k ? u.subOn : ''}`} aria-current={sec === k ? 'page' : undefined}><Icon name={ic} size={16} />{l}</Link>)}
+      </nav>
+      <div className={u.panel}>
+        {sec === 'schedule' && (<>
+          <Head icon="calendar" title="Schedule" text="When Autopilot plans your posts, how many, where, and in what voice." />
+          <SectionForm action={A.saveSettingsAction} section="schedule">
+            <div className={u.now}>Right now: {st.perWeek} post{st.perWeek === 1 ? '' : 's'} a week on {days.join(', ') || 'no days'} at {st.postTime} (Abuja time), for {plats.length ? plats.join(', ') : 'no platforms'}.</div>
+            <div className={u.q}><b>Posts per week</b><small>How many of your journal posts and case studies to turn into posts each week.</small>
+              <div className={u.chips}>{[1, 2, 3, 4, 5, 6, 7].map((n) => <label key={n} className={`${u.chip} ${u.num}`}><input type="radio" name="perWeek" value={n} defaultChecked={st.perWeek === n} />{n}</label>)}</div></div>
+            <div className={u.q}><b>Which days</b>
+              <div className={u.chips}>{DAYS.map((d) => <label key={d} className={u.chip}><input type="checkbox" name={'day_' + d} defaultChecked={st.days[d]} />{d}</label>)}</div></div>
+            <div className={u.two}>
+              <label className={u.q}><b>Time (Abuja)</b><input className={u.input} type="time" name="postTime" defaultValue={st.postTime} /></label>
+              <label className={u.q}><b>Words never to use</b><input className={u.input} name="avoid" defaultValue={st.avoid} placeholder="e.g. game-changer, unlock" /></label>
+            </div>
+            <div className={u.q}><b>Platforms</b><small>LinkedIn, X and Instagram can post for you once connected. The rest are written for you to copy.</small>
+              <div className={u.chips}>{PLATFORMS.map((p) => <label key={p} className={`${u.chip} ${u.pchip}`}><input type="checkbox" name={'plat_' + p} defaultChecked={st.platforms[p]} /><i style={{ background: PLAT[p].c }} />{p}</label>)}</div></div>
+            <div className={u.q}><b>Voice</b>
+              <div className={u.opts}>{TONES.map((t, i) => <label key={t} className={u.opt}><input type="radio" name="tone" value={i} defaultChecked={st.tone === i} /><b>{t}</b><span>{TONE_HINT[i]}</span></label>)}</div></div>
+          </SectionForm>
+        </>)}
+
+        {sec === 'permissions' && (<>
+          <Head icon="shield" title="What Autopilot may do" text="How far it goes on its own. Messages to clients and job applications are never sent for you: you always copy and send them." />
+          <SectionForm action={A.saveSettingsAction} section="permissions">
+            <div className={u.q}><b>Posting</b>
+              <div className={u.opts}>{LEVELS.map((l, i) => <label key={l} className={u.opt}><input type="radio" name="a_publish" value={i} defaultChecked={st.autonomy.publish === i} /><b>{l}</b><span>{LEVEL_HINT[i]}</span></label>)}</div></div>
+            <div className={u.q}><b>Default pitch for new clients</b>
+              <div className={u.opts}>{FORMATS.map((f, i) => <label key={f.name} className={u.opt}><input type="radio" name="pitchFmt" value={i} defaultChecked={st.pitchFmt === i} /><b>{f.short}</b><span>{f.desc}</span></label>)}</div></div>
+            <div className={u.q}><b>Default way to reach them</b>
+              <div className={u.opts}>{CHANNELS.map((c, i) => <label key={c.name} className={u.opt}><input type="radio" name="pitchChan" value={i} defaultChecked={st.pitchChan === i} /><b>{c.name}</b><span>{c.note}</span></label>)}</div></div>
+          </SectionForm>
+        </>)}
+
+        {sec === 'jobs' && (<>
+          <Head icon="briefcase" title="Jobs" text="Which jobs count as a match, and how your cover notes are signed." />
+          <SectionForm action={A.saveSettingsAction} section="jobs">
+            <label className={u.q}><b>Your skills</b><small>Separate with commas. A job is scored by how many of these it mentions.</small><textarea className={u.input} name="skills" rows={3} defaultValue={st.skills.join(', ')} /></label>
+            <div className={u.q}><b>Only keep jobs that match at least</b>
+              <div className={u.chips}>{[40, 50, 60, 70, 80].map((n) => <label key={n} className={`${u.chip} ${u.num}`}><input type="radio" name="minMatch" value={n} defaultChecked={st.minMatch === n || (n === 60 && ![40, 50, 60, 70, 80].includes(st.minMatch))} />{n}%</label>)}</div></div>
+            <label className={u.q}><b>Sign-off</b><input className={u.input} name="signature" defaultValue={st.signature} /></label>
+          </SectionForm>
+        </>)}
+
+        {sec === 'privacy' && <Privacy st={st} a={a} />}
+
+        {sec === 'sources' && (<>
+          <Head icon="rss" title="Where Autopilot looks" text="Public job boards and blogs that publish a feed (RSS or Atom). No scraping and no logins. Briefs from your Services page are always included." />
+          <div className={u.secForm}>
+            {sources.length === 0 && <div className={u.now}>No feeds yet. Add one below, for example a remote design jobs board’s RSS link.</div>}
+            {sources.map((x) => <div key={x.id} className={u.srcRow}><span className={u.pill} style={{ background: x.kind === 'jobs' ? '#16a34a1a' : '#6366f11a', color: x.kind === 'jobs' ? '#15803d' : '#4f46e5' }}>{x.kind === 'jobs' ? 'Jobs' : 'Clients'}</span><span title={x.url}>{x.label || x.url}</span><form action={A.removeSourceAction}><Hidden id={x.id} /><Submit small kind="danger" pending="Removing…">Remove</Submit></form></div>)}
+            <form action={A.addSourceAction} className={u.secForm}>
+              <div className={u.q}><b>Add a feed</b>
+                <div className={u.chips}><label className={u.chip}><input type="radio" name="kind" value="jobs" defaultChecked />Jobs</label><label className={u.chip}><input type="radio" name="kind" value="leads" />Clients</label></div></div>
+              <div className={u.two}>
+                <input className={u.input} name="label" placeholder="Name, e.g. Remote design jobs" />
+                <input className={u.input} name="url" type="url" placeholder="Feed link, https://…" required pattern="https://.*" />
+              </div>
+              <div><Submit pending="Adding…" icon={<Icon name="plus" size={16} />}>Add feed</Submit></div>
+            </form>
+          </div>
+        </>)}
+
+        {sec === 'connections' && (<>
+          <Head icon="plug" title="Connections" text="Set once as secret settings in Netlify, never on this page. Where one is missing, Autopilot still writes the post and you copy it." />
+          <div>
+            <Conn icon="clock" title="Runs by itself 3 times a day" note="Needs SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET in Netlify, and AUTOPILOT_URL and CRON_SECRET in GitHub." on={!!process.env.SUPABASE_SERVICE_ROLE_KEY && !!process.env.CRON_SECRET} />
+            <Conn icon="spark" title={`AI writing${aiProvider() !== 'none' ? ` (${aiProvider()})` : ''}`} note="Without it, posts use your own captions and simple templates." on={aiProvider() !== 'none'} />
+            {(['LinkedIn', 'X', 'Instagram'] as const).map((p) => <Conn key={p} plat={p} title={`${p} posting`} note="Lets approved posts go out by themselves at the planned time." on={canPublish(p)} />)}
+            <Conn icon="copy" title="TikTok, Behance, Dribbble" note="These don’t allow posting from other apps. Autopilot writes the post; you copy it." on={null} />
+          </div>
+        </>)}
+      </div>
+    </div>
+  );
+}
+
+async function Privacy({ st, a }: { st: APSettings; a: { token: string } }) {
+  const items = await loadItems(a).catch(() => []);
+  return (<>
+    <Head icon="lock" title="What Autopilot may share" text="Share uses the title, text and image. Blur leaves the image out. Never skips it completely: use it for client work under NDA." />
+    <SectionForm action={A.saveSettingsAction} section="privacy">
+      <div>
+        {items.length === 0 && <div className={u.now}>Nothing published yet.</div>}
+        {items.map((i) => { const v = st.privacy[i.key] || 'share'; return (
+          <div key={i.key} className={u.privRow}>
+            <div style={{ minWidth: 0 }}><b>{i.title}</b><small>{i.kind === 'work' ? 'Case study' : 'Journal post'}</small></div>
+            <div className={u.seg} role="radiogroup" aria-label={i.title}>{(['share', 'blur', 'never'] as const).map((o) => <label key={o} className={o === 'never' ? u.never : ''}><input type="radio" name={'priv_' + i.key} value={o} defaultChecked={v === o} />{o[0].toUpperCase() + o.slice(1)}</label>)}</div>
+          </div>
+        ); })}
+      </div>
+    </SectionForm>
+  </>);
+}
+
+function Head({ icon, title, text }: { icon: string; title: string; text: string }) {
+  return <div className={u.secHead}><span className={`${u.statIco} ${u.g2}`}><Icon name={icon} size={19} /></span><div><h2>{title}</h2><p>{text}</p></div></div>;
+}
+function Conn({ icon, plat, title, note, on }: { icon?: string; plat?: string; title: string; note: string; on: boolean | null }) {
+  return (
+    <div className={u.conn}>
+      {plat ? <Plat p={plat} /> : <span className={u.connIco}><Icon name={icon || 'plug'} size={17} /></span>}
+      <div><b>{title}</b><small>{note}</small></div>
+      <span className={`${u.pill} ${on === null ? u.off : on ? u.on : u.off}`}>{on === null ? 'Copy & post' : on ? 'Connected' : 'Not set up'}</span>
     </div>
   );
 }

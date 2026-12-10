@@ -14,6 +14,12 @@ import { SITE_URL } from '../site';
 export const getSettings = async (a: Auth): Promise<APSettings> => mergeSettings((await db.getSettingsRaw(a)) as Partial<APSettings>);
 export const saveSettings = async (a: Auth, s: APSettings) => db.saveSettingsRaw(a, s as unknown as Row);
 
+// LEARN (speed): run up to `n` jobs at the same time instead of one after another.
+async function pool<T, R>(items: T[], n: number, fn: (x: T, i: number) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } }));
+  return out;
+}
 const hist = (h: any, text: string) => [...(Array.isArray(h) ? h : []), { at: new Date().toISOString(), text }];
 const hasKey = (k: string | undefined) => !!k;
 
@@ -49,27 +55,25 @@ export async function generate(a: Auth, opts: { itemKey?: string; note?: string 
     const need = Math.max(0, s.perWeek - Math.ceil(openCount / Math.max(1, Object.values(s.platforms).filter(Boolean).length)));
     chosen = [...items].sort((x, y) => (usedCount.get(x.key) || 0) - (usedCount.get(y.key) || 0) || y.published.localeCompare(x.published)).slice(0, need);
   }
+  if (!chosen.length) return { created: 0, reason: 'This week is already planned. Approve or reject the drafts waiting, or raise Posts per week.' };
   const slots = opts.itemKey ? [new Date(Date.now() + 3600_000)] : planSlots(s);
   const platforms = Object.entries(s.platforms).filter(([, on]) => on).map(([p]) => p);
-  let created = 0;
-  for (let i = 0; i < chosen.length; i++) {
-    const item = chosen[i]; const slot = slots[i] || slots[slots.length - 1] || new Date(Date.now() + 86400_000);
-    for (let k = 0; k < platforms.length; k++) {
-      const platform = platforms[k];
-      const { text, by } = await draftPost({ platform, item, settings: s, pick: (usedCount.get(item.key) || 0) + k });
-      const blur = s.privacy[item.key] === 'blur';
-      const when = new Date(slot.getTime() + k * 30 * 60_000);
-      await db.insert(a, 'ap_posts', {
-        item_key: item.key, platform, text, link: item.url, source_label: item.title,
-        art_url: blur ? '' : item.art || item.image || '',
-        status: s.autonomy.publish >= 3 ? 'scheduled' : 'pending',
-        scheduled_for: when.toISOString(),
-        why: `From ${item.kind === 'work' ? 'your case study' : 'your journal post'} “${item.title}”. Written by ${by}.${blur ? ' Image left out because this item is set to Blur.' : ''}`,
-        history: hist([], `Drafted for ${platform} (${by})${opts.note ? ' · ' + opts.note : ''}`),
-      });
-      created++;
-    }
-  }
+  // Every item × platform is drafted at the same time (6 at once), then saved in ONE request.
+  const jobs = chosen.flatMap((item, i) => platforms.map((platform, k) => ({ item, platform, k, slot: slots[i] || slots[slots.length - 1] || new Date(Date.now() + 86400_000) })));
+  const rows = await pool(jobs, 6, async ({ item, platform, k, slot }) => {
+    const { text, by } = await draftPost({ platform, item, settings: s, pick: (usedCount.get(item.key) || 0) + k });
+    const blur = s.privacy[item.key] === 'blur';
+    return {
+      item_key: item.key, platform, text, link: item.url, source_label: item.title,
+      art_url: blur ? '' : item.art || item.image || '',
+      status: s.autonomy.publish >= 3 ? 'scheduled' : 'pending',
+      scheduled_for: new Date(slot.getTime() + k * 30 * 60_000).toISOString(),
+      why: `From ${item.kind === 'work' ? 'your case study' : 'your journal post'} “${item.title}”. Written by ${by}.${blur ? ' Image left out because this item is set to Blur.' : ''}`,
+      history: hist([], `Drafted for ${platform} (${by})${opts.note ? ' · ' + opts.note : ''}`),
+    };
+  });
+  await db.insertMany(a, 'ap_posts', rows);
+  const created = rows.length;
   if (created) await db.log(a, `Drafted ${created} post${created === 1 ? '' : 's'}`);
   return { created };
 }
@@ -128,38 +132,45 @@ const score = (text: string, skills: string[]) => {
 };
 
 export async function scan(a: Auth) {
-  const s = await getSettings(a);
-  const sources = await db.list(a, 'ap_sources', { enabled: true });
-  let jobs = 0, leads = 0, errors = 0;
-  for (const src of sources) {
+  // Settings, feeds and what we already have, all fetched at the same time.
+  const [s, sources, haveJobs, haveLeads] = await Promise.all([
+    getSettings(a), db.list(a, 'ap_sources', { enabled: true }), db.existing(a, 'ap_jobs', 'source_url'), db.existing(a, 'ap_leads', 'source_url'),
+  ]);
+  const newJobs: Row[] = [], newLeads: Row[] = [];
+  let errors = 0;
+  // Every feed is read at the same time (10 seconds each at most).
+  await Promise.all(sources.map(async (src) => {
     try {
       const res = await fetch(src.url, { headers: { 'User-Agent': 'NoskshadeAutopilot/1.0 (+' + SITE_URL + ')' }, signal: AbortSignal.timeout(10_000) });
       if (!res.ok) throw new Error(String(res.status));
+      const label = src.label || new URL(src.url).hostname;
       for (const f of parseFeed(await res.text()).slice(0, 30)) {
         const m = score(f.title + ' ' + f.desc, s.skills);
         if (m < s.minMatch) continue;
         if (src.kind === 'jobs') {
+          if (haveJobs.has(f.link)) continue; haveJobs.add(f.link);
           const [title, company = ''] = f.title.split(/\s+(?:at|@|–|-|\|)\s+/);
-          const r = await db.insertIfNew(a, 'ap_jobs', 'source_url', { title, company, match: m, source_url: f.link, source: src.label || new URL(src.url).hostname, description: f.desc, history: hist([], 'Found') });
-          if (r.created) jobs++;
+          newJobs.push({ title, company, match: m, source_url: f.link, source: label, description: f.desc, history: hist([], 'Found') });
         } else {
-          const r = await db.insertIfNew(a, 'ap_leads', 'source_url', { name: f.title.slice(0, 80), kind: 'Possible client', fit: m, signal: f.desc.slice(0, 200), source: src.label || new URL(src.url).hostname, source_url: f.link, history: hist([], 'Found') });
-          if (r.created) leads++;
+          if (haveLeads.has(f.link)) continue; haveLeads.add(f.link);
+          newLeads.push({ name: f.title.slice(0, 80), kind: 'Possible client', fit: m, signal: f.desc.slice(0, 200), source: label, source_url: f.link, history: hist([], 'Found') });
         }
       }
     } catch { errors++; }
-  }
+  }));
   // Your own Services briefs are the warmest leads.
   try {
     const enq = await db.rawPublic(a, 'enquiries?select=id,data,created_at&order=created_at.desc&limit=30');
     for (const e of enq) {
       const d = e.data || {}; if (!d.name) continue;
-      const r = await db.insertIfNew(a, 'ap_leads', 'source_url', { name: d.company ? `${d.name} · ${d.company}` : d.name, kind: 'Brief from your site', fit: 95, signal: String(d.message || '').slice(0, 200), source: 'Services form', source_url: `enquiry:${e.id}`, contact: d.email || '', ...replyToBrief(d), history: hist([], 'Came in through your Services page') });
-      if (r.created) leads++;
+      const key = `enquiry:${e.id}`; if (haveLeads.has(key)) continue; haveLeads.add(key);
+      newLeads.push({ name: d.company ? `${d.name} · ${d.company}` : d.name, kind: 'Brief from your site', fit: 95, signal: String(d.message || '').slice(0, 200), source: 'Services form', source_url: key, contact: d.email || '', ...replyToBrief(d), history: hist([], 'Came in through your Services page') });
     }
-  } catch { /* enquiries not reachable by the service key: skip */ }
+  } catch { /* enquiries not reachable: skip */ }
+  await Promise.all([db.insertMany(a, 'ap_jobs', newJobs, 'source_url'), db.insertMany(a, 'ap_leads', newLeads, 'source_url')]);
+  const jobs = newJobs.length, leads = newLeads.length;
   if (jobs || leads) await db.log(a, `Found ${jobs} job${jobs === 1 ? '' : 's'} and ${leads} lead${leads === 1 ? '' : 's'}`);
-  return { jobs, leads, errors };
+  return { jobs, leads, errors, sources: sources.length };
 }
 
 export async function prepareLead(a: Auth, id: string) {
