@@ -52,7 +52,7 @@ function Run({ action, steps, label, busy, kind, icon, onState }: { action: Act;
   );
 }
 
-export function RunPanel({ draft, scan, sparkIcon, searchIcon }: { draft: Act; scan: Act; sparkIcon: React.ReactNode; searchIcon: React.ReactNode }) {
+export function RunPanel({ draft, scan, draftIcon, searchIcon }: { draft: Act; scan: Act; draftIcon: React.ReactNode; searchIcon: React.ReactNode }) {
   const [st, setSt] = useState<{ running: boolean; steps: string[]; result: RunResult; who: string } | null>(null);
   const [shown, setShown] = useState(true);
   const track = (who: string) => (s: { running: boolean; steps: string[]; result: RunResult }) => {
@@ -62,7 +62,7 @@ export function RunPanel({ draft, scan, sparkIcon, searchIcon }: { draft: Act; s
   return (
     <div className={u.run}>
       <div className={u.runBtns}>
-        <Run action={draft} steps={STEPS.draft} label="Draft posts now" busy="Drafting…" kind="primary" icon={sparkIcon} onState={track('draft')} />
+        <Run action={draft} steps={STEPS.draft} label="Draft posts now" busy="Drafting…" kind="primary" icon={draftIcon} onState={track('draft')} />
         <Run action={scan} steps={STEPS.scan} label="Find clients & jobs" busy="Searching…" kind="ghost" icon={searchIcon} onState={track('scan')} />
       </div>
       {st && shown && (st.running || st.result) && (

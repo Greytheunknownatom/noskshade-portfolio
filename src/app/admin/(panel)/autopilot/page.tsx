@@ -60,12 +60,11 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
     <>
       <section className={u.hero}>
         <div>
-          <div className={u.heroIcon}><Icon name="spark" size={26} /></div>
           <h1>Autopilot</h1>
           <p>Turns your journal posts and case studies into social posts, and finds clients and jobs that match your skills. You stay in charge: drafts wait for your OK.</p>
           <span className={u.safe}><Icon name="shield" size={14} />Posting: {LEVELS[st.autonomy.publish]} · messages are always sent by you</span>
         </div>
-        <RunPanel draft={A.generateAction} scan={A.scanAction} sparkIcon={<Icon name="spark" size={17} />} searchIcon={<Icon name="search" size={17} />} />
+        <RunPanel draft={A.generateAction} scan={A.scanAction} draftIcon={<Icon name="pen" size={17} />} searchIcon={<Icon name="search" size={17} />} />
       </section>
 
       <div className={u.stats}>
@@ -148,7 +147,7 @@ function LeadCard({ l, st }: { l: Row; st: APSettings }) {
       {l.why && <p className={u.why}><b>Why them:</b> {l.why}<br /><b>How to approach:</b> {l.approach}</p>}
       {l.msg && <div className={u.textBox}><p className={u.text}>{l.msg}</p></div>}
       <div className={u.actions}>
-        <form action={A.leadAction}><Hidden id={l.id} op="prepare" /><Submit small kind={l.msg ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="spark" size={14} />}>{l.msg ? 'Rewrite message' : 'Write a message'}</Submit></form>
+        <form action={A.leadAction}><Hidden id={l.id} op="prepare" /><Submit small kind={l.msg ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="pen" size={14} />}>{l.msg ? 'Rewrite message' : 'Write a message'}</Submit></form>
         {l.msg && <CopyButton text={l.msg} label="Copy message" />}
         {l.status === 'new' && l.msg && <form action={A.leadAction}><Hidden id={l.id} op="approve" /><Submit small pending="Saving…">Approve</Submit></form>}
         {l.status === 'approved' && <form action={A.leadAction}><Hidden id={l.id} op="sent" /><Submit small pending="Saving…">I sent it</Submit></form>}
@@ -178,7 +177,7 @@ function JobCard({ j }: { j: Row }) {
       <div><small style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Matches your skills {j.match}%</small><div className={u.meter}><i style={{ width: `${Math.min(100, j.match)}%` }} /></div></div>
       {j.cover ? <div className={u.textBox}><p className={u.text}>{j.cover}</p></div> : <p className={u.why}>{String(j.description || '').slice(0, 220)}</p>}
       <div className={u.actions}>
-        <form action={A.jobAction}><Hidden id={j.id} op="prepare" /><Submit small kind={j.cover ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="spark" size={14} />}>{j.cover ? 'Rewrite cover note' : 'Write a cover note'}</Submit></form>
+        <form action={A.jobAction}><Hidden id={j.id} op="prepare" /><Submit small kind={j.cover ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="pen" size={14} />}>{j.cover ? 'Rewrite cover note' : 'Write a cover note'}</Submit></form>
         {j.cover && <CopyButton text={j.cover} label="Copy note" />}
         {j.status === 'new' && j.cover && <form action={A.jobAction}><Hidden id={j.id} op="approve" /><Submit small pending="Saving…">Approve</Submit></form>}
         {j.status === 'approved' && <form action={A.jobAction}><Hidden id={j.id} op="applied" /><Submit small pending="Saving…">I applied</Submit></form>}
@@ -267,7 +266,7 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
           <Head icon="plug" title="Connections" text="Set once as secret settings in Netlify, never on this page. Where one is missing, Autopilot still writes the post and you copy it." />
           <div>
             <Conn icon="clock" title="Runs by itself 3 times a day" note="Needs SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET in Netlify, and AUTOPILOT_URL and CRON_SECRET in GitHub." on={!!process.env.SUPABASE_SERVICE_ROLE_KEY && !!process.env.CRON_SECRET} />
-            <Conn icon="spark" title={`AI writing${aiProvider() !== 'none' ? ` (${aiProvider()})` : ''}`} note="Without it, posts use your own captions and simple templates." on={aiProvider() !== 'none'} />
+            <Conn icon="plug" title={`AI writing${aiProvider() !== 'none' ? ` (${aiProvider()})` : ''}`} note="Without it, posts use your own captions and simple templates." on={aiProvider() !== 'none'} />
             {(['LinkedIn', 'X', 'Instagram'] as const).map((p) => <Conn key={p} plat={p} title={`${p} posting`} note="Lets approved posts go out by themselves at the planned time." on={canPublish(p)} />)}
             <Conn icon="copy" title="TikTok, Behance, Dribbble" note="These don’t allow posting from other apps. Autopilot writes the post; you copy it." on={null} />
           </div>
