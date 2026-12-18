@@ -4,7 +4,9 @@
 // LEARN (lesson 15): Instagram and TikTok don't accept posts from a website, so each post has ready-made files
 // (carousel slides, a vertical video, a LinkedIn PDF) in /assets/social/<slug>/. The panel saves them to the phone
 // (or opens the phone's share menu with them), copies the caption, and opens the app. Ported from the old site.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useTransition } from 'react';
+import { ownerStatus } from './owner';
+import { postToLinkedInAction } from '@/app/admin/actions';
 
 export interface XThread { images: string[]; thread: string[] }
 export interface SocialEntry { slides: string[]; video: string; seconds: number; instagram: string; tiktok: string; url: string; pdf?: string; linkedin?: string; x?: XThread }
@@ -28,6 +30,13 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
   const [msg, setMsg] = useState('');
   const [capCopied, setCapCopied] = useState(false);
   const [xCopied, setXCopied] = useState(-1);
+  // When you (the owner) are signed in, LinkedIn can be posted straight from here, carousel included.
+  const [owner, setOwner] = useState<{ owner: boolean; linkedin: boolean }>({ owner: false, linkedin: false });
+  const [liBusy, startLi] = useTransition();
+  const [liDone, setLiDone] = useState<{ ok: boolean; message?: string } | null>(null);
+  // Asked only when the LinkedIn panel opens, so ordinary page visits cost no server calls.
+  const asked = useRef(false);
+  useEffect(() => { if (kind === 'li' && !asked.current) { asked.current = true; ownerStatus().then(setOwner).catch(() => {}); } }, [kind]);
   const cache = useRef<Record<string, File[] | null>>({});
 
   const fmt: Fmt = kind === 'li' ? liFmt : '';
@@ -161,6 +170,18 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
               </div>
               <button data-blogbtn="1" type="button" aria-label="Close" onClick={close} style={{ flex: '0 0 auto', cursor: 'pointer', width: '40px', height: '40px', borderRadius: '50%', border: '1.5px solid rgba(0,0,0,0.1)', background: '#ffffff', fontSize: '18px', fontWeight: 700, color: '#111111' }}>✕</button>
             </div>
+
+            {li && owner.owner && (
+              <div style={{ marginTop: '18px', padding: '16px', borderRadius: '16px', background: 'rgba(10,102,194,0.08)', border: '1.5px solid rgba(10,102,194,0.25)' }}>
+                <div style={{ fontSize: '14px', fontWeight: 800, color: '#0a3d73' }}>Post it on your LinkedIn now</div>
+                <p style={{ margin: '4px 0 12px', fontSize: '13px', lineHeight: 1.6, color: '#334155' }}>{owner.linkedin ? 'One tap: the post text and the swipeable PDF carousel go straight to your LinkedIn. Only you see this.' : 'LinkedIn isn’t connected yet (LINKEDIN_TOKEN in Netlify). Until then this saves the post in Autopilot, ready to copy.'}</p>
+                <button data-blogbtn="1" type="button" disabled={liBusy} onClick={() => { if (!confirm('Post this on your LinkedIn now?')) return; startLi(async () => setLiDone(await postToLinkedInAction(slug))); }}
+                  style={{ cursor: liBusy ? 'wait' : 'pointer', height: '44px', padding: '0 20px', borderRadius: '50px', border: 'none', background: '#0a66c2', color: '#ffffff', fontSize: '14px', fontWeight: 800 }}>
+                  {liBusy ? 'Posting…' : owner.linkedin ? 'Post to LinkedIn with the carousel' : 'Save it in Autopilot'}
+                </button>
+                {liDone && <p role="status" style={{ margin: '10px 0 0', fontSize: '13px', fontWeight: 700, color: liDone.ok ? '#15803d' : '#b91c1c' }}>{liDone.message}</p>}
+              </div>
+            )}
 
             {li && (
               <div role="group" aria-label="What to post" style={{ marginTop: '18px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
