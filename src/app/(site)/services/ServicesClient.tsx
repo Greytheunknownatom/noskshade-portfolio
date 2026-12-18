@@ -5,9 +5,9 @@ import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { submitEnquiry, type EnquiryResult } from './actions';
 import { estimate, money, moneyRange, type Currency, type ServicesData } from '@/lib/services';
 import s from './services.module.css';
+import PlanIcon from './PlanIcon';
 
 type Kind = 'project' | 'consultation';
-const ICONS: Record<string, string> = { spark: '✦', build: '◆', scale: '▲' };
 
 export default function ServicesClient({ d }: { d: ServicesData }) {
   const [cur, setCur] = useState<Currency>('NGN');
@@ -105,7 +105,7 @@ export default function ServicesClient({ d }: { d: ServicesData }) {
             {d.plans.map((p) => (
               <article key={p.id} className={`${s.plan} ${s.glass} ${p.popular ? s.planPopular : ''}`}>
                 {p.popular && <span className={s.badge}>Most chosen</span>}
-                <div className={s.planName}><span className={s.planIcon} style={{ background: p.accent }} aria-hidden="true">{ICONS[p.id] ?? '●'}</span>{p.name}</div>
+                <div className={s.planName}><PlanIcon id={p.id} accent={p.accent} />{p.name}</div>
                 <div className={s.planTag}>{p.tagline}</div>
                 <div className={s.price}><span className={s.priceNum}>{fmtR(p.priceRange)}</span></div>
                 <span className={s.weeks}>⏱ {p.weeks}</span>

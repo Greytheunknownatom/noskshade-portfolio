@@ -33,7 +33,36 @@
 .planPopular { border: 2px solid #0ea5e9; box-shadow: 0 18px 44px rgba(14,165,233,0.18); }
 .badge { position: absolute; top: 18px; right: 18px; padding: 6px 12px; border-radius: 50px; background: #111; color: #fff; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; }
 .planName { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; color: #111; }
-.planIcon { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 16px; }
+.planIcon { position: relative; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center;
+  background: radial-gradient(120% 90% at 30% 15%, rgba(255,255,255,.55), rgba(255,255,255,0) 55%), linear-gradient(155deg, color-mix(in srgb, var(--acc) 70%, #fff), var(--acc) 55%, color-mix(in srgb, var(--acc) 70%, #000));
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), inset 0 -3px 6px rgba(0,0,0,.18), 0 8px 18px color-mix(in srgb, var(--acc) 45%, transparent);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease; }
+.piSvg { width: 36px; height: 36px; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
+.piSvg * { transform-box: fill-box; }
+.piDot { width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.plan:hover .planIcon, .plan:focus-within .planIcon, .plan:active .planIcon { transform: translateY(-2px) rotate(-6deg) scale(1.06); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), inset 0 -3px 6px rgba(0,0,0,.18), 0 14px 26px color-mix(in srgb, var(--acc) 55%, transparent); }
+/* Spark: the bulb switches on */
+.piRays { opacity: 0; transform-origin: center; transform: scale(.6); transition: opacity .3s ease, transform .4s cubic-bezier(.34,1.56,.64,1); }
+.piBulb { transform-origin: 50% 90%; transition: transform .4s ease; }
+.piFilament { transition: stroke .3s ease; }
+.plan:hover .piRays, .plan:focus-within .piRays, .plan:active .piRays { opacity: 1; transform: scale(1); }
+.plan:hover .piBulb, .plan:focus-within .piBulb, .plan:active .piBulb { animation: piWiggle .6s ease; filter: drop-shadow(0 0 6px #fff7cc); }
+.plan:hover .piFilament, .plan:focus-within .piFilament, .plan:active .piFilament { stroke: #fff7ed; }
+@keyframes piWiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 60% { transform: rotate(7deg); } }
+/* Build: the layers lift apart */
+.piL1, .piL2, .piL3 { transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+.plan:hover .piL3, .plan:focus-within .piL3, .plan:active .piL3 { transform: translateY(-5px); }
+.plan:hover .piL2, .plan:focus-within .piL2, .plan:active .piL2 { transform: translateY(-2px); transition-delay: .05s; }
+.plan:hover .piL1, .plan:focus-within .piL1, .plan:active .piL1 { transform: translateY(1.5px); }
+/* Scale: the rocket lifts off */
+.piRocket { transform-origin: center; transition: transform .5s cubic-bezier(.34,1.56,.64,1); }
+.piFlame { transform-origin: 50% 0; transform: scaleY(.55); opacity: .75; transition: transform .3s ease, opacity .3s ease; }
+.plan:hover .piRocket, .plan:focus-within .piRocket, .plan:active .piRocket { transform: translate(2px,-5px) rotate(12deg); }
+.plan:hover .piFlame, .plan:focus-within .piFlame, .plan:active .piFlame { opacity: 1; animation: piFlicker .18s ease-in-out infinite alternate; }
+@keyframes piFlicker { from { transform: scaleY(1); } to { transform: scaleY(1.25) scaleX(.85); } }
+@media (prefers-reduced-motion: reduce) {
+  .planIcon, .piRays, .piBulb, .piL1, .piL2, .piL3, .piRocket, .piFlame { transition: none !important; animation: none !important; }
+}
 .planTag { font-size: 14px; font-weight: 600; color: #4b5563; }
 .price { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
 .priceFrom { font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .08em; }
