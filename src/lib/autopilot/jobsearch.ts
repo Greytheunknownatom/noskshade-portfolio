@@ -21,6 +21,8 @@ export const BOARDS = [
   { id: 'jobicy', label: 'Jobicy', note: 'Remote design jobs, worldwide ones kept.', site: 'https://jobicy.com' },
   { id: 'remoteok', label: 'Remote OK', note: 'Remote design jobs, worldwide ones kept.', site: 'https://remoteok.com' },
   { id: 'wwr', label: 'We Work Remotely', note: 'Design and front-end feeds.', site: 'https://weworkremotely.com' },
+  { id: 'dribbble', label: 'Dribbble', note: 'Dribbble’s design job board feed.', site: 'https://dribbble.com/jobs' },
+  { id: 'jobspresso', label: 'Jobspresso', note: 'Searched for each of your roles.', site: 'https://jobspresso.co' },
   { id: 'remotive', label: 'Remotive', note: 'Read at most every 6 hours, as Remotive asks. Jobs appear 24 hours late.', site: 'https://remotive.com' },
 ] as const;
 export type BoardId = (typeof BOARDS)[number]['id'];
@@ -140,6 +142,31 @@ async function remotive(): Promise<FoundJob[]> {
     type: String(j.job_type || '').replace(/_/g, ' '), salary: String(j.salary || ''), posted: secs(j.publication_date), text: j.description || '' }));
 }
 
+// Reads <tag>…</tag> from one RSS item (CDATA and HTML stripped later).
+const pickTag = (b: string, tag: string) => (b.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'i')) || [])[1] || '';
+const rssItems = (xml: string) => xml.match(/<item[\s>][\s\S]*?<\/item>/g) || [];
+async function dribbble(): Promise<FoundJob[]> {
+  // Titles read “Acme is hiring for a position of Product Designer in Remote”.
+  const xml = String(await get('https://dribbble.com/jobs.rss', 'text'));
+  return rssItems(xml).map((b) => {
+    const full = strip(pickTag(b, 'title'));
+    const m = full.match(/^(.*?) is hiring for a position of (.*?)(?: in (.*))?$/);
+    return make({ title: m ? m[2] : full, company: m ? m[1] : strip(pickTag(b, 'dc:creator')), url: strip(pickTag(b, 'link')), board: 'Dribbble',
+      location: m?.[3] || '', type: '', salary: '', posted: secs(strip(pickTag(b, 'pubDate'))), text: pickTag(b, 'description') });
+  });
+}
+async function jobspresso(roles: RoleId[]): Promise<FoundJob[]> {
+  // Its feed returns 10 jobs per search, so search once per phrase for the roles you picked.
+  const qs = [...new Set(roles.flatMap((r) => QUERIES[r]))];
+  const out: FoundJob[] = [];
+  for (const q of qs) {
+    const xml = String(await get(`https://jobspresso.co/?feed=job_feed&search_keywords=${encodeURIComponent(q)}`, 'text'));
+    for (const b of rssItems(xml)) out.push(make({ title: pickTag(b, 'title'), company: strip(pickTag(b, 'job_listing:company')), url: strip(pickTag(b, 'link')), board: 'Jobspresso',
+      location: strip(pickTag(b, 'job_listing:location')), type: strip(pickTag(b, 'job_listing:job_category')), salary: '', posted: secs(strip(pickTag(b, 'pubDate'))), text: pickTag(b, 'description') }));
+  }
+  return out;
+}
+
 // ---------- Company career boards you add (Greenhouse, Lever, Ashby) ----------
 /** Turns a careers page link into the company's public job-board API, or null if it isn't one we can read. */
 export function companyBoard(url: string): { kind: 'greenhouse' | 'lever' | 'ashby'; slug: string; api: string } | null {
@@ -169,8 +196,8 @@ export function companyJobOpen(location: string): boolean {
   return /\bremote\b/.test(l) && !/\b(us|usa|united states|canada|uk|united kingdom|europe|eu|germany|france|spain|india|latam|apac|australia|americas?|north america|est|pst|cet)\b/.test(l);
 }
 
-export const READERS: Record<BoardId, (roles: RoleId[]) => Promise<FoundJob[]>> = { himalayas, jobicy: () => jobicy(), remoteok: () => remoteok(), wwr: () => wwr(), remotive: () => remotive() };
-export const MIN_GAP_HOURS: Record<BoardId, number> = { himalayas: 1, jobicy: 1, remoteok: 1, wwr: 1, remotive: 6 };
+export const READERS: Record<BoardId, (roles: RoleId[]) => Promise<FoundJob[]>> = { himalayas, jobicy: () => jobicy(), remoteok: () => remoteok(), wwr: () => wwr(), remotive: () => remotive(), dribbble: () => dribbble(), jobspresso };
+export const MIN_GAP_HOURS: Record<BoardId, number> = { himalayas: 1, jobicy: 1, remoteok: 1, wwr: 1, remotive: 6, dribbble: 3, jobspresso: 3 };
 export const MAX_AGE_DAYS = 30;
 
 /** One line under each job: who can apply, type, pay, level. */

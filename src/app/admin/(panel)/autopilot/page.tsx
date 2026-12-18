@@ -94,7 +94,7 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
         : <div className={u.list}>{leads.map((l) => <LeadCard key={l.id} l={l} st={st} />)}</div>)}
 
       {tab === 'jobs' && (jobs.length === 0
-        ? <div className={u.empty}><b>No jobs yet</b><p>Press “Find clients & jobs”. Autopilot searches five remote job boards for design roles open to Nigeria. Choose roles and boards in Settings → Jobs.</p></div>
+        ? <div className={u.empty}><b>No jobs yet</b><p>Press “Find clients & jobs”. Autopilot searches seven remote job boards for design roles open to Nigeria. Choose roles and boards in Settings → Jobs.</p></div>
         : <div className={u.list}>{jobs.map((j) => <JobCard key={j.id} j={j} />)}</div>)}
 
       {tab === 'settings' && <Settings st={st} sources={sources} a={a} sec={SECTIONS.some(([k]) => k === sp.sec) ? sp.sec! : 'schedule'} />}
@@ -254,7 +254,7 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
         {sec === 'privacy' && <Privacy st={st} a={a} />}
 
         {sec === 'sources' && (<>
-          <Head icon="rss" title="Where Autopilot looks" text="Five job boards are already built in (Settings → Jobs). Add more here: a company’s careers page on Greenhouse, Lever or Ashby (e.g. https://jobs.lever.co/company), or any RSS or Atom feed. No scraping and no logins. Briefs from your Services page are always included." />
+          <Head icon="rss" title="Where Autopilot looks" text="Seven job boards are already built in and searched automatically (Settings → Jobs). Add more here: a company’s careers page on Greenhouse, Lever or Ashby (e.g. https://jobs.lever.co/company), or any RSS or Atom feed. No scraping and no logins. Briefs from your Services page are always included." />
           <div className={u.secForm}>
             {sources.length === 0 && <div className={u.now}>Nothing added yet. Paste a company’s careers page (Greenhouse, Lever or Ashby) or an RSS feed below.</div>}
             {sources.map((x) => <div key={x.id} className={u.srcRow}><span className={u.pill} style={{ background: x.kind === 'jobs' ? '#16a34a1a' : '#6366f11a', color: x.kind === 'jobs' ? '#15803d' : '#4f46e5' }}>{x.kind === 'jobs' ? 'Jobs' : 'Clients'}</span><span title={x.url}>{x.label || x.url}</span><form action={A.removeSourceAction}><Hidden id={x.id} /><Submit small kind="danger" pending="Removing…">Remove</Submit></form></div>)}
