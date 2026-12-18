@@ -21,6 +21,8 @@ export function pickCase(raw: any): CaseStudy {
       custom: card.custom === true, hidden: card.hidden === true,
       intro: str(card.intro, 1200), desc: str(card.desc, 300), cover: safeUrl(card.cover),
       ...(card.flowTitle ? { flowTitle: str(card.flowTitle, 80) } : {}),
+      // The live product link must be a full https address (no site-relative paths, no javascript:).
+      ...(/^https:\/\/[^\s"'<>]+$/.test(str(card.live, 300).trim()) ? { live: str(card.live, 300).trim() } : {}),
       flow: (Array.isArray(card.flow) ? card.flow : []).slice(0, 40).map((x: any) => ({ img: safeUrl(x?.img), t: str(x?.t, 120), b: str(x?.b, 600) })),
     },
     brief: Object.fromEntries((['problem', 'did', 'result', 'trade', 'next'] as const).map((k) => [k, str(brief[k], 1500)])),

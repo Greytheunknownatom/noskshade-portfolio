@@ -1,5 +1,175 @@
 [
  {
+  "slug": "designing-eatfootball",
+  "title": "Designing EatFootball: four products, one football app, and a fantasy league brought to life",
+  "excerpt": "How I designed EatFootball as its only product designer, from a mobile MVP to the web app, the admin and fantasy football, and what the developers pushed back on.",
+  "category": "uiux",
+  "publishedAt": "2026-12-18",
+  "readMinutes": 3,
+  "cover": "/assets/eatfootball/cover.webp",
+  "coverAlt": "EatFootball on mobile and the web: today’s predictions, the fantasy league and top tier games",
+  "tags": [
+   "eatfootball",
+   "sports",
+   "product design",
+   "admin dashboard",
+   "fantasy football"
+  ],
+  "featured": false,
+  "status": "published",
+  "blocks": [
+   [
+    "p",
+    "Football fans in Nigeria don’t just watch matches. We predict them, argue about them, screenshot bet codes and share them in group chats. EatFootball brings all of that into one product: expert AI previews and predictions, premium picks, tipsters you can follow, and a fantasy league."
+   ],
+   [
+    "p",
+    "I was the only product designer on it. In three to six months we went from a mobile MVP to a live product with four parts: the mobile app, the web app, the admin dashboard and fantasy football. This is how it was designed, stage by stage, including the part that fought back."
+   ],
+   [
+    "h",
+    "Stage 1: a mobile MVP"
+   ],
+   [
+    "p",
+    "We started on mobile, because that’s where people check matches. The first screen sets the tone: “Tired of guessing? Let us do the thinking.” Inside, today’s matches come first, each card with the main tip, its odds and the full 1X2 line, and your EF token balance always at the top."
+   ],
+   [
+    "img",
+    "/assets/eatfootball/p-tiers.webp",
+    "EatFootball top tier games and the bet code reveal on mobile",
+    "Premium picks in tiers, then a bet code you can copy.",
+    "560px"
+   ],
+   [
+    "p",
+    "Premium predictions became tiers instead of a price list: today’s bronze, silver and gold, each showing how many matches it holds and what it costs to unlock. Unlock one, and the picks turn into a bet code you copy straight into your bookmaker. No screenshots, no retyping."
+   ],
+   [
+    "h",
+    "Stage 2: the web app"
+   ],
+   [
+    "p",
+    "The web app came next. It keeps the same cards, colours and tiers as mobile, with more room: matches on the left, tipsters on the right. If you’ve used one, you already know the other."
+   ],
+   [
+    "img",
+    "/assets/eatfootball/p-mobile-web.webp",
+    "EatFootball home on mobile next to the web app",
+    "The same home on mobile and on the web.",
+    "560px"
+   ],
+   [
+    "img",
+    "/assets/eatfootball/p-tokens.webp",
+    "EatFootball tokens screen and prediction stats on mobile",
+    "Tokens with every purchase’s status, and how the predictions have performed.",
+    "560px"
+   ],
+   [
+    "h",
+    "Stage 3: the admin, and the part that fought back"
+   ],
+   [
+    "p",
+    "Every prediction users see is created by someone in the admin, so this was the hardest flow to get right. A prediction has a match, a category, what exactly is being predicted, how confident the team is, and the odds. Put all of that on one form and mistakes get published."
+   ],
+   [
+    "p",
+    "So I split it into four steps: select the match, choose the category, set the forecast, then review and publish. The forecast step is one question at a time: pick what’s predicted (home to score, over 2.5, both teams to score, correct score…), set the confidence level, enter the odds. Nothing goes live without a review screen first."
+   ],
+   [
+    "img",
+    "/assets/eatfootball/a-forecast.webp",
+    "The EatFootball admin create-prediction flow, step 3 of 4: define the forecast",
+    "Step 3 of 4: what’s predicted, how confident, and the odds.",
+    "560px"
+   ],
+   [
+    "p",
+    "Around the predictions sits the rest of the business: fixtures with their odds breakdown, referrals, ads (advertisers, campaigns and slots), and tokens and transactions with wallets, refunds and payment gateways. An overview pulls it together on one screen."
+   ],
+   [
+    "h",
+    "Working with the developers"
+   ],
+   [
+    "p",
+    "Handoff was smooth, and that came from the rhythm more than the files. We reviewed every week, and each week I adjusted designs to what could be built. When something didn’t fit, we simplified it together."
+   ],
+   [
+    "p",
+    "The biggest pushback was animation. Animations were cut back, and that forced a good discipline: every screen had to read clearly standing still. The depth comes from glass cards, stadium light and a clear colour for every state (locked, live, pending, failed), not from things moving around."
+   ],
+   [
+    "h",
+    "Stage 4: fantasy football"
+   ],
+   [
+    "p",
+    "The fantasy league was the company’s idea. My job was to imagine what it should feel like and bring it to life, on the web and on mobile."
+   ],
+   [
+    "img",
+    "/assets/eatfootball/p-fantasy.webp",
+    "EatFootball fantasy league home and team squads on mobile",
+    "The league home, and any team’s squad on a pitch.",
+    "560px"
+   ],
+   [
+    "l",
+    [
+     "A league home with the gameweek, a link to join, the leader, members and the highest gameweek score.",
+     "Standings for every gameweek.",
+     "Player performance.",
+     "Every team’s squad on a pitch, with points, rank, transfers and the bench.",
+     "Head to head: two teams side by side, with results match by match."
+    ]
+   ],
+   [
+    "img",
+    "/assets/eatfootball/p-h2h.webp",
+    "EatFootball fantasy head to head and league standings on mobile",
+    "Head to head and the standings.",
+    "560px"
+   ],
+   [
+    "h",
+    "What I took from it"
+   ],
+   [
+    "l",
+    [
+     "Design the admin as seriously as the app. Users only ever see what the admin lets through.",
+     "Split risky forms into steps, with a review before anything goes live.",
+     "Weekly reviews beat perfect files. Most problems were solved in a conversation.",
+     "If motion might be cut, make sure every screen works without it."
+    ]
+   ],
+   [
+    "q",
+    "Every prediction people see started in a flow nobody sees. That’s the one I designed hardest."
+   ],
+   [
+    "cta",
+    "EatFootball is live. See it for yourself.",
+    "https://web.eatfootball.club",
+    "Open EatFootball ↗",
+    "",
+    "blue"
+   ],
+   [
+    "cta",
+    "Want the full breakdown of every screen?",
+    "/work/eatfootball",
+    "Read the case study →",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
   "slug": "designing-blissbill",
   "title": "Designing BlissBill: a bill payment app that talks like its users",
   "excerpt": "How I redesigned a Nigerian bill payment app: balance first, sign-up one question at a time, a selfie check that explains itself, and a full dark mode.",

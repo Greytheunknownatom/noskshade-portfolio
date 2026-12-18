@@ -210,6 +210,116 @@
   ]
  },
  {
+  "slug": "eatfootball",
+  "title": "EatFootball: AI football predictions, tipsters and fantasy football",
+  "kind": "Sports · Mobile, web, admin & fantasy",
+  "sort_order": 2,
+  "status": "published",
+  "card": {
+   "custom": true,
+   "cover": "/assets/eatfootball/cover.webp",
+   "live": "https://web.eatfootball.club",
+   "intro": "EatFootball gives football fans expert AI previews and predictions, free and premium games, tipsters to follow and a fantasy league, on mobile and the web. I was the sole product designer: the mobile app, the web app, the admin dashboard and the fantasy football section. It’s live.",
+   "desc": "Case study: EatFootball, a live football predictions platform designed by Philip Nosike. Mobile app, web app, admin dashboard and fantasy football, from MVP to launch in a few months.",
+   "flowTitle": "The app, screen by screen",
+   "flow": [
+    {
+     "img": "/assets/eatfootball/m-onboarding.webp",
+     "t": "Welcome",
+     "b": "“Tired of guessing? Let us do the thinking.” Sign in with Google, Apple or X, or with your details."
+    },
+    {
+     "img": "/assets/eatfootball/m-home.webp",
+     "t": "Today’s predictions",
+     "b": "Live and upcoming matches, the main tip with its odds, and the full 1X2 line, with your EF token balance always at the top."
+    },
+    {
+     "img": "/assets/eatfootball/m-topgames.webp",
+     "t": "Top tier games",
+     "b": "Today’s bronze, silver and gold picks, each showing how many matches it holds and what it costs to unlock."
+    },
+    {
+     "img": "/assets/eatfootball/m-betcode.webp",
+     "t": "Your bet code",
+     "b": "Turn the picks into a booking code for your bookmaker and copy it in one tap."
+    },
+    {
+     "img": "/assets/eatfootball/m-tokens.webp",
+     "t": "Tokens",
+     "b": "Your EF balance, a plus button to top up, and every purchase marked successful, pending or failed."
+    },
+    {
+     "img": "/assets/eatfootball/m-stats.webp",
+     "t": "Your stats",
+     "b": "How the predictions have performed: accuracy, free predictions and premium predictions, today and over time."
+    },
+    {
+     "img": "/assets/eatfootball/m-tipstars.webp",
+     "t": "Tipstars",
+     "b": "Search tipsters, see their followers, and follow the ones you trust."
+    },
+    {
+     "img": "/assets/eatfootball/m-fpl-home.webp",
+     "t": "Fantasy league home",
+     "b": "The EatFootball fantasy league: the gameweek, a link to join, the leader, members and the highest gameweek score."
+    },
+    {
+     "img": "/assets/eatfootball/m-fpl-league.webp",
+     "t": "League standings",
+     "b": "The gameweek leaderboard with each team, its manager and total points."
+    },
+    {
+     "img": "/assets/eatfootball/m-fpl-squad.webp",
+     "t": "Team squads",
+     "b": "Any team’s squad on a pitch for any gameweek, with points, rank, transfers and bench."
+    },
+    {
+     "img": "/assets/eatfootball/m-fpl-h2h.webp",
+     "t": "Head to head",
+     "b": "Two teams side by side, season points, and their results match by match."
+    }
+   ]
+  },
+  "brief": {
+   "problem": "Football tips are scattered: group chats, screenshots of bet codes, and no easy way to see which predictions have actually worked. EatFootball brings AI previews and predictions, premium picks, tipsters and a fantasy league into one place, run from an admin the team manages every day.",
+   "did": "As the sole product designer, I designed the mobile MVP first, then the web app, then the admin dashboard, and finally the fantasy football section, for web and mobile.",
+   "result": "A live product with four parts that share one look: the mobile app, the web app, the admin dashboard and fantasy football. It went from the first designs to live in three to six months.",
+   "trade": "The developers pushed back on animations, so the designs had to work without motion: depth comes from glass cards, stadium light and clear colour for each state instead."
+  },
+  "sections": [
+   {
+    "h": "One app, then the web",
+    "p": "We started with a mobile MVP, because that’s where people check matches. The home puts today’s matches first, with the main tip and its odds on every card, and your token balance always in reach. The web app came next and keeps the same cards, so nothing has to be learned twice.",
+    "img": "/assets/eatfootball/w-home.webp",
+    "cap": "The web app: matches on the left, tipsters on the right."
+   },
+   {
+    "h": "Free, bronze, silver, gold",
+    "p": "Premium predictions are grouped into tiers instead of a long price list. Each tier shows how many matches it holds and what it costs in EF tokens. Unlock it, and the picks turn into a bet code you can copy straight into your bookmaker.",
+    "img": "/assets/eatfootball/w-betcode.webp",
+    "cap": "The bet code, ready to copy."
+   },
+   {
+    "h": "The admin behind every prediction",
+    "p": "The hardest part to design was the admin’s prediction flow, because every prediction users see starts here. It became four steps: select the match, choose the category, set the forecast, then review and publish. The forecast step asks for what is being predicted (home to score, over 2.5, both teams to score, correct score and more), a confidence level and the match odds.",
+    "img": "/assets/eatfootball/a-forecast.webp",
+    "cap": "Step 3 of 4: define the forecast."
+   },
+   {
+    "h": "Everything the team runs, in one place",
+    "p": "Around the predictions sit the rest of the business: fixtures with their odds breakdown, referrals, ads with advertisers, campaigns and slots, and tokens and transactions with wallets, refunds and payment gateways. An overview brings users, premium unlocks and token sales together on one screen.",
+    "img": "/assets/eatfootball/a-overview.webp",
+    "cap": "The admin overview."
+   },
+   {
+    "h": "Fantasy football: their idea, brought to life",
+    "p": "The fantasy league started as the company’s idea. My job was to imagine what it should feel like and bring it to life: a league home with the leader, members and the best gameweek score; standings; player performance; every team’s squad on a pitch; and head-to-head, with results match by match. It works on the web and on mobile.",
+    "img": "/assets/eatfootball/w-fpl-squad.webp",
+    "cap": "Team squads on the web."
+   }
+  ]
+ },
+ {
   "slug": "heatbud",
   "title": "HeatBud",
   "kind": "Health & climate · PWA",

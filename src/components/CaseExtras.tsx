@@ -44,6 +44,7 @@ export function CustomCase({ c }: { c: CaseStudy }) {
         <div style={eyebrow}>{dot}Case study{c.kind ? ` · ${c.kind}` : ''}</div>
         <h1 style={{ margin: '14px 0 0', fontSize: 'clamp(36px, 5.4vw, 64px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05, color: '#0c1d3d', textWrap: 'balance' }}>{c.title}</h1>
         {c.card.intro && <p style={{ margin: '18px 0 0', maxWidth: 680, fontSize: 18, lineHeight: 1.65, color: '#334155' }}>{c.card.intro}</p>}
+        {c.card.live && <a href={c.card.live} target="_blank" rel="noopener" style={{ marginTop: 20, display: 'inline-flex', alignItems: 'center', gap: 8, height: 46, padding: '0 22px', borderRadius: 50, background: 'linear-gradient(135deg,#0ea5e9,#0284c7)', color: '#fff', fontSize: 14, fontWeight: 800, textDecoration: 'none', boxShadow: '0 10px 24px rgba(14,165,233,0.3)' }}>Visit the live product ↗</a>}
         {c.card.cover && <div style={{ ...glass, marginTop: 34, padding: 12 }}><img src={c.card.cover} alt={c.title} style={{ display: 'block', width: '100%', borderRadius: 16 }} /></div>}
       </header>
       <div style={{ ...wrap, marginTop: 34, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>

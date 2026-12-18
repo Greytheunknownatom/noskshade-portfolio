@@ -344,5 +344,41 @@
     "7 flows, 33 key screens, 2 themes, 1 design system.\n\nNext I'd test whether the Pidgin still feels friendly when a payment fails.\n\nFull story:\nhttps://thenoskshade.netlify.app/blog/designing-blissbill"
    ]
   }
+ },
+ "designing-eatfootball": {
+  "slides": [
+   "slide-01.jpg",
+   "slide-02.jpg",
+   "slide-03.jpg",
+   "slide-04.jpg",
+   "slide-05.jpg",
+   "slide-06.jpg",
+   "slide-07.jpg",
+   "slide-08.jpg",
+   "slide-09.jpg",
+   "slide-10.jpg"
+  ],
+  "video": "tiktok.mp4",
+  "seconds": 28,
+  "instagram": "EatFootball: AI football predictions, tipsters and fantasy football ⚽📱\n\nI designed all four parts on my own: mobile, web, the admin and the fantasy league. Now live.\n\nSwipe for the story, the hardest flow, and what the devs pushed back on →\n\nFull story (link in bio):\nhttps://thenoskshade.netlify.app/blog/designing-eatfootball/\n\n#productdesign #uxdesign #football #fantasyfootball #appdesign #nigeria #noskshade",
+  "tiktok": "I was the only designer on a football predictions app: mobile, web, admin and fantasy football. Here's how it went from MVP to live. #productdesign #football #appdesign #uxdesign #fantasyfootball #designtok",
+  "url": "https://thenoskshade.netlify.app/blog/designing-eatfootball/",
+  "pdf": "linkedin-carousel.pdf",
+  "linkedin": "I was the only product designer on EatFootball, a football predictions platform that's now live.\n\nIn three to six months we went from a mobile MVP to four products:\n→ The mobile app: today's matches, premium picks in bronze, silver and gold tiers, and bet codes you copy in one tap\n→ The web app: the same cards with more room\n→ The admin: where every prediction is created\n→ Fantasy football: the company's idea, which I got to bring to life\n\nThe hardest part wasn't anything users see. It was the admin's prediction flow. One long form meant mistakes got published, so it became four steps: match, category, forecast, then review and publish.\n\nThe developers and I reviewed every week. They pushed back on animations, so every screen had to read clearly standing still.\n\nLive: https://web.eatfootball.club\nFull story 👉 https://thenoskshade.netlify.app/blog/designing-eatfootball/\n\n#ProductDesign #UXDesign #Football #AdminDashboard #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-03.jpg",
+    "slide-06.jpg",
+    "slide-08.jpg"
+   ],
+   "thread": [
+    "I was the only product designer on EatFootball, a football predictions platform that's now live.\n\nMobile app, web app, admin and fantasy football, from MVP to live in three to six months. Here's how 🧵",
+    "Stage 1, mobile: today's matches first, the main tip and odds on every card.\n\nPremium picks became tiers (bronze, silver, gold) instead of a price list. Unlock one and copy your bet code in one tap.",
+    "The hardest flow wasn't in the app. It was the admin's prediction flow, where every prediction starts.\n\nOne long form meant mistakes got published. So: match → category → forecast → review and publish.",
+    "We reviewed with the developers every week. They pushed back on animations, so every screen had to read clearly standing still: glass cards, stadium light, a colour for every state.",
+    "Last came fantasy football, the company's idea that I got to bring to life: league home, squads on a pitch, standings and head to head.\n\nLive: https://web.eatfootball.club\n\nThe story:\nhttps://thenoskshade.netlify.app/blog/designing-eatfootball"
+   ]
+  }
  }
 }

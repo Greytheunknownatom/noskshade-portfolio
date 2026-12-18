@@ -68,3 +68,14 @@ describe('redirects only go to our own admin pages (open redirect)', () => {
       expect(safeNext(bad)).toBe('/admin');
   });
 });
+
+describe('case study live link', () => {
+  it('keeps only full https links and drops privileged extras', async () => {
+    const { pickCase } = await import('../src/lib/admin/sanitize');
+    expect(pickCase({ card: { live: 'https://web.eatfootball.club' } }).card.live).toBe('https://web.eatfootball.club');
+    for (const bad of ['javascript:alert(1)', '/work/x', 'http://insecure.test', '//evil.test', 'https://a.test/"onload="x'])
+      expect(pickCase({ card: { live: bad } }).card.live).toBeUndefined();
+    const c = pickCase({ role: 'admin', isAdmin: true, owner_id: 'x', card: { live: 'https://ok.test', role: 'admin' } }) as unknown as Record<string, any>;
+    expect(c.role).toBeUndefined(); expect(c.isAdmin).toBeUndefined(); expect(c.owner_id).toBeUndefined(); expect(c.card.role).toBeUndefined();
+  });
+});

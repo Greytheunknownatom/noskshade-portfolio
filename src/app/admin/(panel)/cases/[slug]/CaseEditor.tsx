@@ -63,6 +63,7 @@ export default function CaseEditor({ c, isNew = false, designed }: { c: CaseStud
         <div className={s.stack}>
           <div className={`${s.card} ${s.pad} ${s.stack}`}>
             <label className={s.field}>Title<input className={`${s.input} ${s.titleInput}`} value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} placeholder={designed?.title ?? 'e.g. PayFlow: making bill payments feel safe'} /></label>
+            {v.card.custom && <label className={s.field}>Live product link (optional, starts with https://)<input className={s.input} type="url" value={v.card.live ?? ''} onChange={(e) => card('live', e.target.value)} placeholder="https://…" /></label>}
             <label className={s.field}>Intro (the first paragraph under the title)<textarea className={s.input} value={v.card.intro ?? ''} onChange={(e) => card('intro', e.target.value)} placeholder={designed ? 'Leave empty to keep the designed intro' : 'One or two sentences: what it is and who it’s for.'} /></label>
             {custom && <label className={s.field}>Type of project<input className={s.input} value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value })} placeholder="e.g. Fintech · Mobile app" /></label>}
           </div>
