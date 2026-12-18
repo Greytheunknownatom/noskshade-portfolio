@@ -148,8 +148,8 @@
   "category": "uiux",
   "publishedAt": "2026-12-18",
   "readMinutes": 2,
-  "cover": "/assets/heatbud/v2/cover.webp",
-  "coverAlt": "HeatBud on three phones: the buddy fanning in the heat, the glass person drinking, and the safe-drinking stop",
+  "cover": "/assets/heatbud/v2/photo-cover.webp",
+  "coverAlt": "A woman in the shade in Abuja with a bottle of water, her phone and an abaniko fan",
   "tags": [
    "heatbud",
    "heat safety",
@@ -163,6 +163,13 @@
    [
     "p",
     "HeatBud tells you how hot it really feels in Abuja and across Nigeria, and how much water you need to stay safe. This update makes it feel alive: twelve buddies that react to the weather, a glass person who fills up as you drink, and three rules that stop you drinking too much."
+   ],
+   [
+    "img",
+    "/assets/heatbud/v2/cover.webp",
+    "HeatBud on three phones: the buddy fanning in the heat, the glass person drinking, and the safe-drinking stop",
+    "",
+    "100%"
    ],
    [
     "h",
@@ -293,8 +300,8 @@
   "category": "uiux",
   "publishedAt": "2026-12-18",
   "readMinutes": 3,
-  "cover": "/assets/nnoo/v2/cover.webp",
-  "coverAlt": "Nnọọ on three phones: Onye Ozi at sign-in, the room screen and the unlocked key",
+  "cover": "/assets/nnoo/v2/photo-cover.webp",
+  "coverAlt": "A traveller opening his hotel room door with his phone",
   "tags": [
    "nnoo",
    "hospitality",
@@ -312,6 +319,13 @@
    [
     "p",
     "Most of what changed came from one thing: testing it on a real phone. Here’s what moved, why, and the sign-up rules I added to protect the business."
+   ],
+   [
+    "img",
+    "/assets/nnoo/v2/cover.webp",
+    "Nnọọ on three phones: Onye Ozi at sign-in, the room screen and the unlocked key",
+    "",
+    "100%"
    ],
    [
     "h",
@@ -462,8 +476,8 @@
   "category": "uiux",
   "publishedAt": "2026-12-18",
   "readMinutes": 3,
-  "cover": "/assets/eatfootball/cover.webp",
-  "coverAlt": "EatFootball on mobile and the web: today’s predictions, the fantasy league and top tier games",
+  "cover": "/assets/eatfootball/photo-cover.webp",
+  "coverAlt": "Two friends at a Lagos viewing centre, one checking predictions on his phone",
   "tags": [
    "eatfootball",
    "sports",
@@ -481,6 +495,13 @@
    [
     "p",
     "I was the only product designer on it. In three to six months we went from a mobile MVP to a live product with four parts: the mobile app, the web app, the admin dashboard and fantasy football. This is how it was designed, stage by stage, including the part that fought back."
+   ],
+   [
+    "img",
+    "/assets/eatfootball/cover.webp",
+    "EatFootball on mobile and the web: today’s predictions, the fantasy league and top tier games",
+    "",
+    "100%"
    ],
    [
     "h",
@@ -632,8 +653,8 @@
   "category": "uiux",
   "publishedAt": "2026-12-18",
   "readMinutes": 3,
-  "cover": "/assets/blissbill/post-cover.webp",
-  "coverAlt": "BlissBill on three phones: home in dark mode, home in light mode and the Prime virtual card",
+  "cover": "/assets/blissbill/photo-cover.webp",
+  "coverAlt": "A young woman topping up airtime on her phone on the sofa at night",
   "tags": [
    "blissbill",
    "fintech",
@@ -651,6 +672,13 @@
    [
     "p",
     "BlissBill puts all of them behind one balance. It’s a bill payment app for young Nigerians who top up often, in small amounts, and want it to feel quick, safe and familiar. I took its flat first concept and redesigned the whole app. This is what changed and why."
+   ],
+   [
+    "img",
+    "/assets/blissbill/post-cover.webp",
+    "BlissBill on three phones: home in dark mode, home in light mode and the Prime virtual card",
+    "",
+    "100%"
    ],
    [
     "h",
@@ -806,8 +834,8 @@
   "category": "code",
   "publishedAt": "2026-11-18",
   "readMinutes": 7,
-  "cover": "/assets/rebuild/cover.webp",
-  "coverAlt": "The 3D gallery hall on my portfolio",
+  "cover": "/assets/rebuild/i-cover.webp",
+  "coverAlt": "A messy overstuffed folder turning into a tidy glass studio building",
   "tags": [
    "design engineering",
    "next.js",
@@ -872,6 +900,34 @@
    ],
    [
     "img",
+    "/assets/rebuild/i-fast.webp",
+    "A kitchen with plates ready before the customer walks in",
+    "Pages are prepared in advance, so they’re ready the moment you ask.",
+    "100%"
+   ],
+   [
+    "img",
+    "/assets/rebuild/i-database.webp",
+    "One tidy filing cabinet feeding a phone, a laptop and a website",
+    "One place for everything: posts, prices and client briefs.",
+    "100%"
+   ],
+   [
+    "img",
+    "/assets/rebuild/i-admin.webp",
+    "A control panel slider changing a website on a screen",
+    "My own admin: change the site without touching code.",
+    "100%"
+   ],
+   [
+    "img",
+    "/assets/rebuild/i-heavy.webp",
+    "A van delivers small boxes first while a heavy crate waits until the bell rings",
+    "Heavy things wait, like the 3D hall, which loads only when asked.",
+    "100%"
+   ],
+   [
+    "img",
     "/assets/rebuild/a-decisions.webp",
     "Four choices: fast pages, one database, my own admin, heavy things wait",
     "The four choices behind the new site.",
@@ -895,6 +951,13 @@
    [
     "p",
     "Launch day went wrong straight away. Every page returned 404. The cause was one missing line telling Netlify how to run Next.js. I rolled back to the old site in a minute, added the line, and pushed again."
+   ],
+   [
+    "img",
+    "/assets/rebuild/i-launch.webp",
+    "A shop with every door locked until one missing key is found",
+    "Launch day: one missing setting closed every door. One line opened them all.",
+    "100%"
    ],
    [
     "p",
@@ -966,6 +1029,13 @@
     "Four steps: ask, prototype, test on a phone, ship once",
     "The loop I followed every day.",
     "560px"
+   ],
+   [
+    "img",
+    "/assets/rebuild/i-checks.webp",
+    "Robot inspectors checking a rocket before launch, one stopping it at a loose bolt",
+    "Checks run before every launch. If one fails, nothing ships.",
+    "100%"
    ],
    [
     "l",
@@ -1220,8 +1290,8 @@
   "category": "code",
   "publishedAt": "2026-11-28",
   "readMinutes": 8,
-  "cover": "/assets/security/cover.webp",
-  "coverAlt": "Security check results before and after: three FAIL rows become PASS",
+  "cover": "/assets/security/i-cover.webp",
+  "coverAlt": "A designer checking the locks of his own shop at night with a flashlight",
   "tags": [
    "security",
    "testing",
@@ -1247,6 +1317,13 @@
    [
     "p",
     "I wrote a small test file that pretends to be a visitor (and then a signed-in person who isn’t me), tries nine things they should never be able to do, records what happened and rolls everything back, so nothing is saved. Six were blocked. Three worked."
+   ],
+   [
+    "img",
+    "/assets/security/i-hole.webp",
+    "A form posted into a mailbox with a sneaky winner’s card slipped behind it, filed without checking",
+    "The hole: the site saved everything it received, even a card nobody asked for.",
+    "100%"
    ],
    [
     "img",
@@ -1287,6 +1364,13 @@
    ],
    [
     "img",
+    "/assets/security/i-allowlist.webp",
+    "A stencil that lets only the expected form cards through, dropping the extra card into recycling",
+    "Fix 1: keep only the boxes the form has. Throw the rest away.",
+    "100%"
+   ],
+   [
+    "img",
     "/assets/security/a-allowlist.webp",
     "What someone sent versus what actually got saved",
     "Extra fields slipped into a request are now thrown away.",
@@ -1298,6 +1382,13 @@
    ],
    [
     "img",
+    "/assets/security/i-walls.webp",
+    "Two gates with guards checking the same pass before a vault",
+    "Fix 2: two walls. If one forgets, the other still says no.",
+    "100%"
+   ],
+   [
+    "img",
     "/assets/security/a-walls.webp",
     "Two walls: the website and the database",
     "Two walls: if the website ever forgets, the database still says no.",
@@ -1306,6 +1397,13 @@
    [
     "p",
     "I also added a speed limit, because a form that sends me an email is a form someone can flood. The database allows ten briefs every ten minutes, and the same email once a minute. Because it lives in the database, it works even if someone skips my website and calls the API directly."
+   ],
+   [
+    "img",
+    "/assets/security/i-speed.webp",
+    "A flood of envelopes held back by a turnstile and an hourglass before a postbox",
+    "Fix 3: a speed limit, so nobody can flood the form.",
+    "100%"
    ],
    [
     "img",
@@ -1325,6 +1423,13 @@
    [
     "p",
     "Anyone can write a link. Something like my-site/admin/refresh?next=//evil.com starts with my real address, so it looks safe to click, but a browser reads //evil.com as “go to another website”. That’s called an open redirect: a trusted address used as a launch pad for a fake login page."
+   ],
+   [
+    "img",
+    "/assets/security/i-links.webp",
+    "A trickster turns a signpost toward a dark alley; a locked signpost shows only safe places",
+    "Fix 4: links can only send you to places I trust.",
+    "100%"
    ],
    [
     "img",
@@ -1360,6 +1465,13 @@
    [
     "p",
     "A fix nobody tests is a fix that quietly comes back. So every rule above now has a test, in three layers."
+   ],
+   [
+    "img",
+    "/assets/security/i-checks.webp",
+    "Robot testers trying the same tricks on a shop, each bouncing off",
+    "Every launch, the same tricks run again. All blocked.",
+    "100%"
    ],
    [
     "img",
