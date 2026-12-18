@@ -164,5 +164,89 @@
   "url": "https://thenoskshade.netlify.app/blog/design-for-states/",
   "pdf": "linkedin-carousel.pdf",
   "linkedin": "In Figma, my little web app had five screens. All of them looked perfect.\n\nThen I opened it on my phone, on a normal Abuja network, and watched it struggle.\n\nHalf-loaded images. A blank white screen for four seconds. A button I tapped twice because nothing seemed to happen.\n\nThe screens nobody designs\n\n→ Offline: what still works, and how do you say so without scaring anyone?\n→ Slow: a grey outline of the page feels faster than a spinning circle.\n→ Half-loaded: the text arrived, but one image didn’t.\n→ First visit vs. returning: the same screen with two very different jobs.\n\n“A design isn’t finished when it looks right. It’s finished when it still feels right on a bad connection.”\n\nNow I draw the empty, loading and error screens beside every main screen, before I call anything done.\n\nThat’s the real reason I want to become a design engineer. Not to replace developers, but to hand them designs that already know how they’ll be used.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/design-for-states/\n\nWhat would you add? 👇\n\n#DesignEngineering #WebDevelopment #LearnToCode #Noskshade"
+ },
+ "how-i-rebuilt-my-portfolio": {
+  "slides": [
+   "slide-01.jpg",
+   "slide-02.jpg",
+   "slide-03.jpg",
+   "slide-04.jpg",
+   "slide-05.jpg",
+   "slide-06.jpg",
+   "slide-07.jpg",
+   "slide-08.jpg",
+   "slide-09.jpg",
+   "slide-10.jpg"
+  ],
+  "video": "tiktok.mp4",
+  "seconds": 27,
+  "instagram": "I rebuilt my portfolio into a studio. Here's everything that broke. 🛠️\n\nIt was one giant file. Now it's a real product with its own admin, instant price estimates and a 3D gallery. And launch day still found four ways to go wrong.\n\nSwipe through for what changed and what broke →\n\nFull story (link in bio):\nhttps://thenoskshade.netlify.app/blog/how-i-rebuilt-my-portfolio/\n\n#productdesign #designengineer #webdesign #uxdesign #africandesign #buildinpublic #noskshade",
+  "tiktok": "My portfolio was one giant file. I rebuilt it into a studio site, and launch day still found four ways to break. Full story: link in bio. #productdesign #webdesign #buildinpublic #designtok #techtok #nigeria",
+  "url": "https://thenoskshade.netlify.app/blog/how-i-rebuilt-my-portfolio/",
+  "pdf": "linkedin-carousel.pdf",
+  "linkedin": "My portfolio used to be one 766 KB HTML file.\n\nEleven case studies, a journal and every animation in a single file. Fixing a typo meant opening it and hoping nothing else broke.\n\nSo I rebuilt it into a studio site:\n→ Pages that open fast, even on a slow phone\n→ My own admin to edit everything\n→ A price estimate for clients in two minutes\n→ A 3D hall to walk through my work\n\nThen launch day happened. Every page said \"not found\". The first brief crashed. Git asked me the same question forever. I locked myself out of my own admin.\n\nMost bugs weren't hard. They were invisible until a real person used the thing.\n\nFull story, with what I'd tell a founder 👉 https://thenoskshade.netlify.app/blog/how-i-rebuilt-my-portfolio/\n\n#ProductDesign #DesignEngineering #WebDevelopment #Noskshade"
+ },
+ "i-tried-to-break-my-own-site": {
+  "slides": [
+   "slide-01.jpg",
+   "slide-02.jpg",
+   "slide-03.jpg",
+   "slide-04.jpg",
+   "slide-05.jpg",
+   "slide-06.jpg",
+   "slide-07.jpg",
+   "slide-08.jpg",
+   "slide-09.jpg",
+   "slide-10.jpg"
+  ],
+  "video": "tiktok.mp4",
+  "seconds": 27,
+  "instagram": "I tried to break my own website. Three things worked. 🔓\n\nA form only has a few boxes, but nothing stops someone sending extra ones. Here's what I found on my own site, and the four fixes, in plain words.\n\nSwipe through →\n\nFull story (link in bio):\nhttps://thenoskshade.netlify.app/blog/i-tried-to-break-my-own-site/\n\n#webdesign #productdesign #cybersecurity #designengineer #buildinpublic #africandesign #noskshade",
+  "tiktok": "I tried to break my own website and three tricks worked. Here's what I fixed, in plain words. Full story: link in bio. #websecurity #productdesign #buildinpublic #techtok #designtok #nigeria",
+  "url": "https://thenoskshade.netlify.app/blog/i-tried-to-break-my-own-site/",
+  "pdf": "linkedin-carousel.pdf",
+  "linkedin": "I tried to break my own website. Three things worked.\n\nA form asks for your name, email and a message. But nothing stops someone from also sending \"status: won\". If the site saves everything it receives, a stranger just changed your data. It's called mass assignment, and it's one of the most common mistakes in AI-written code.\n\nOn my site, a stranger could:\n→ Mark their own project brief as \"Won\"\n→ Back-date a brief to 2020\n→ Add fake visits with any date\n\nNo private data leaked. But my dashboard could have lied to me.\n\nWhat I changed:\n1. Save only the boxes on the form\n2. A second wall in the database\n3. A speed limit on the form\n4. Links that can't send you somewhere else\n\nSecurity isn't only about keeping data private. It's about keeping your numbers honest.\n\nFull story 👉 https://thenoskshade.netlify.app/blog/i-tried-to-break-my-own-site/\n\n#ProductDesign #WebSecurity #DesignEngineering #BuildInPublic #Noskshade"
+ },
+ "heatbud-1-5": {
+  "slides": [
+   "slide-01.jpg",
+   "slide-02.jpg",
+   "slide-03.jpg",
+   "slide-04.jpg",
+   "slide-05.jpg",
+   "slide-06.jpg",
+   "slide-07.jpg",
+   "slide-08.jpg",
+   "slide-09.jpg",
+   "slide-10.jpg"
+  ],
+  "video": "tiktok.mp4",
+  "seconds": 27,
+  "instagram": "HeatBud 1.5 is here ☀️💧\n\nReal photos of your city, a private record of places you've been, and a community weather map you choose to join.\n\nSwipe through for what's new →\n\nTry it free: heatbud.netlify.app\nFull story (link in bio):\nhttps://thenoskshade.netlify.app/blog/heatbud-1-5/\n\n#heatbud #productdesign #uxdesign #appdesign #nigeria #abuja #heatwave #noskshade",
+  "tiktok": "HeatBud 1.5: real photos of your city, the places you've really been, and a weather map you choose to join. Try it: heatbud.netlify.app #heatbud #appdesign #productdesign #nigeria #heatwave #designtok",
+  "url": "https://thenoskshade.netlify.app/blog/heatbud-1-5/",
+  "pdf": "linkedin-carousel.pdf",
+  "linkedin": "HeatBud 1.5 is out, the biggest update to my heat-safety app so far.\n\nThree changes:\n→ Real photos of your city instead of drawings. Drawn landmarks never quite looked like home.\n→ A private record of the places you've really been, with 90 days of how each day felt. It stays on your phone.\n→ A community weather map you have to opt into: a nickname, your area rounded to about 10 km, and four quick-tap messages. No exact location, no typing.\n\nEvery endpoint follows the same security rules as my portfolio, and a script checks all ten screens at five sizes, in light and dark mode, before anything ships.\n\nHelpful without being nosy.\n\nWhat changed 👉 https://thenoskshade.netlify.app/blog/heatbud-1-5/\nTry it 👉 https://heatbud.netlify.app\n\n#ProductDesign #DesignEngineering #PWA #Privacy #Noskshade"
+ },
+ "designing-nnoo": {
+  "slides": [
+   "slide-01.jpg",
+   "slide-02.jpg",
+   "slide-03.jpg",
+   "slide-04.jpg",
+   "slide-05.jpg",
+   "slide-06.jpg",
+   "slide-07.jpg",
+   "slide-08.jpg",
+   "slide-09.jpg",
+   "slide-10.jpg"
+  ],
+  "video": "tiktok.mp4",
+  "seconds": 27,
+  "instagram": "Nnọọ: a hotel stay that lives on your phone 🏨📱\n\nBook with a guide called Onye Ozi, look around your room in 360°, then use the same app as your key, room service, rides and bill.\n\nSwipe through the journey →\n\nFull story (link in bio):\nhttps://thenoskshade.netlify.app/blog/designing-nnoo/\n\n#productdesign #uxdesign #hospitality #hotelapp #appdesign #nigeria #lagos #noskshade",
+  "tiktok": "I designed a hotel app where a guide books your room and the same app becomes your key, room service and rides. Meet Nnọọ. #productdesign #appdesign #hotel #uxdesign #nigeria #designtok",
+  "url": "https://thenoskshade.netlify.app/blog/designing-nnoo/",
+  "pdf": "linkedin-carousel.pdf",
+  "linkedin": "Think about your last hotel stay.\n\nYou booked on one website. Called to confirm. Collected a key at the front desk. Read a paper menu. Saved a number for a driver. And introduced yourself again at every step.\n\nI designed Nnọọ (Igbo for \"welcome\") to put all of that in one app:\n→ Onye Ozi, a guide that asks three quick questions and returns three rooms\n→ A 360° look around each room before you pay\n→ Booked in three steps\n→ Then the same app becomes your room: key, lights, food, rides and your bill\n\nIt's a working prototype today (payments in test mode, no property connected yet). Next: the dashboards for the people who run the property.\n\nRun a hotel, apartment or resort? I can build this for your property.\n\nFull story 👉 https://thenoskshade.netlify.app/blog/designing-nnoo/\n\n#ProductDesign #Hospitality #UXDesign #Nigeria #Noskshade"
  }
 }

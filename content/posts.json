@@ -46,9 +46,16 @@
    ],
    [
     "img",
-    "/assets/rebuild/arch.webp",
-    "Diagram: one HTML file on the left, Next.js, Supabase, an admin and a studio funnel on the right",
-    "The design stayed the same. What changed is everything you don’t see."
+    "/assets/rebuild/new-home.webp",
+    "The new homepage, same design as before",
+    "Same design as before. Everything behind it is new."
+   ],
+   [
+    "img",
+    "/assets/rebuild/a-before-after.webp",
+    "Before: one 766 KB file. After: fast pages, my own admin, a price estimate",
+    "The design stayed the same. What changed is everything you don’t see.",
+    "560px"
    ],
    [
     "h",
@@ -64,6 +71,13 @@
     ]
    ],
    [
+    "img",
+    "/assets/rebuild/a-decisions.webp",
+    "Four choices: fast pages, one database, my own admin, heavy things wait",
+    "The four choices behind the new site.",
+    "560px"
+   ],
+   [
     "p",
     "I didn't rewrite eleven case studies by hand. I wrote small scripts that read the old file and turned each section into a component, so the markup and the behaviour stayed identical. Migration scripts are boring, and boring is exactly what you want when you're moving something that already works."
    ],
@@ -73,9 +87,10 @@
    ],
    [
     "img",
-    "/assets/rebuild/struggles.webp",
-    "Four problems: every page 404, the brief form crashing, a Git question loop, and a password that couldn’t be shown",
-    "Four things that broke on the way to launch."
+    "/assets/rebuild/a-struggles.webp",
+    "Four things that broke: every page not found, the first brief crashing, Git asking forever, locked out of the admin",
+    "Four things that broke on the way to launch, and how each was fixed.",
+    "560px"
    ],
    [
     "p",
@@ -147,9 +162,10 @@
    ],
    [
     "img",
-    "/assets/rebuild/lessons.webp",
+    "/assets/rebuild/a-lessons.webp",
     "Four steps: ask, prototype, test on a phone, ship once",
-    "The loop I followed every day."
+    "The loop I followed every day.",
+    "560px"
    ],
    [
     "l",
@@ -434,6 +450,13 @@
    ],
    [
     "img",
+    "/assets/security/a-holes.webp",
+    "Three things a stranger could do: mark a brief as won, back-date a brief, add fake visits",
+    "The three holes, in plain words. All three are now blocked.",
+    "560px"
+   ],
+   [
+    "img",
     "/assets/security/holes.webp",
     "Security check results on the old rules: three rows say FAIL: allowed",
     "The real output on my old database rules. Red means a stranger could do it."
@@ -463,8 +486,11 @@
     "Wall one is in the code. Every save now copies only the fields a person is allowed to edit, each with a type and a length limit. Anything extra is simply dropped. A case study save, for example, can never change who owns it or sneak in a fake image link."
    ],
    [
-    "c",
-    "// Rebuild the record from an allow-list. Extra fields are ignored.\nstatus: raw.status === 'published' ? 'published' : 'draft',\ntitle:  str(raw.title, 160),\ncover:  safeUrl(card.cover),   // https:// or my own /assets only"
+    "img",
+    "/assets/security/a-allowlist.webp",
+    "What someone sent versus what actually got saved",
+    "Extra fields slipped into a request are now thrown away.",
+    "560px"
    ],
    [
     "p",
@@ -472,9 +498,10 @@
    ],
    [
     "img",
-    "/assets/security/db-fix.webp",
-    "Before and after: a database grant on every column versus one column",
-    "One line in the database: from “fill in anything” to “send the brief, nothing else”."
+    "/assets/security/a-walls.webp",
+    "Two walls: the website and the database",
+    "Two walls: if the website ever forgets, the database still says no.",
+    "560px"
    ],
    [
     "p",
@@ -482,9 +509,10 @@
    ],
    [
     "img",
-    "/assets/security/rate-limit.webp",
-    "Twelve briefs sent at once: ten saved, the eleventh and twelfth blocked",
-    "Twelve briefs in one second. The eleventh gets a polite “try again in a few minutes”."
+    "/assets/security/a-ratelimit.webp",
+    "Twelve briefs sent at once: ten received, two told to try later",
+    "Twelve briefs in one second. The eleventh gets a polite “try again in a few minutes”.",
+    "560px"
    ],
    [
     "h",
@@ -500,9 +528,10 @@
    ],
    [
     "img",
-    "/assets/security/redirect.webp",
-    "Before and after code for checking where a link may send you",
-    "Now there’s one tested rule: my own admin pages only. Everything else goes to the admin home."
+    "/assets/security/a-redirect.webp",
+    "A trick link that used to bounce you to a look-alike page now lands on my own sign-in page",
+    "Now there’s one tested rule: my own admin pages only. Everything else goes to the admin home.",
+    "560px"
    ],
    [
     "p",
@@ -534,15 +563,10 @@
    ],
    [
     "img",
-    "/assets/security/unit-tests.webp",
-    "Ten unit tests passing, including allow-lists and redirects",
-    "Unit tests: tiny, instant checks for prices, allow-lists and redirects."
-   ],
-   [
-    "img",
-    "/assets/security/browser-tests.webp",
-    "Seventeen browser tests passing",
-    "Smoke tests: a real browser opens every main page, checks the 404, the admin lock, the brief form and accessibility."
+    "/assets/security/a-tests.webp",
+    "Three kinds of checks: 20 small checks, 17 real-browser checks and 9 security tricks, all passing",
+    "Three kinds of checks run on every change.",
+    "560px"
    ],
    [
     "p",
