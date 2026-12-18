@@ -11,5 +11,10 @@ jobs:
     steps:
       - name: Wake Autopilot
         run: |
-          curl -fsS -X POST "${{ secrets.AUTOPILOT_URL }}/api/autopilot/run" \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" --max-time 60
+          # Prints what Autopilot did, and fails the run if any step reported an error.
+          body=$(curl -sS -X POST "${{ secrets.AUTOPILOT_URL }}/api/autopilot/run" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" --max-time 60 -w '\n%{http_code}')
+          code=$(echo "$body" | tail -n1); json=$(echo "$body" | sed '$d')
+          echo "HTTP $code"; echo "$json"
+          test "$code" = "200"
+          if echo "$json" | grep -q '"error"'; then echo "::error::Autopilot reported an error (see above)"; exit 1; fi
