@@ -97,114 +97,150 @@
  {
   "slug": "nnoo",
   "title": "Nnọọ: a hotel stay that lives on your phone",
-  "kind": "Hospitality · Guest app prototype",
+  "kind": "Hospitality · Guest app",
   "sort_order": 1,
   "status": "published",
   "card": {
    "custom": true,
-   "cover": "/assets/nnoo/cover.webp",
-   "intro": "Nnọọ means welcome in Igbo. It's a guest app for hotels, apartments and resorts in Nigeria: a guide called Onye Ozi helps you choose and book a room, then the same app opens your room, orders food, books services and rides, and shows your bill.",
-   "desc": "Case study: Nnọọ, a hospitality guest app prototype by Philip Nosike. Chat-guided booking, 360° room previews, a phone key, in-room controls, food, rides and the bill in one app.",
+   "cover": "/assets/nnoo/v2/cover.webp",
+   "intro": "Nnọọ means welcome in Igbo. It’s a guest experience app for hotels, apartments and resorts in Nigeria, where an AI guide called Onye Ozi runs the whole stay: booking, your digital key, room service, services, rides and the bill. The guest app design is finished and live as a test site.",
+   "desc": "Case study: Nnọọ, a hospitality guest app by Philip Nosike. An AI guide called Onye Ozi, a floating digital key, food with a cart pop-up, services, rides and safe sign-up rules, live as a test site.",
    "flowTitle": "The guest journey, step by step",
    "flow": [
     {
-     "img": "/assets/nnoo/01-signin.webp",
-     "t": "Sign in",
-     "b": "Google, Apple or a login link by email. Your phone number is asked for only when you book."
+     "img": "/assets/nnoo/v2/login.webp",
+     "t": "Welcome",
+     "b": "Onye Ozi greets you on the sign-in screen. Sign in with email, or Google and Apple below the form."
     },
     {
-     "img": "/assets/nnoo/02-ozi-welcome.webp",
+     "img": "/assets/nnoo/v2/strength.webp",
+     "t": "Create account",
+     "b": "First name, last name, date of birth, email and a password with a live strength meter, plus a retype field."
+    },
+    {
+     "img": "/assets/nnoo/v2/age.webp",
+     "t": "18 and over",
+     "b": "Under 18 can’t create an account. It’s checked when the date is entered and again on submit."
+    },
+    {
+     "img": "/assets/nnoo/v2/code.webp",
+     "t": "Confirm your email",
+     "b": "A 6 digit code confirms new accounts and resets forgotten passwords."
+    },
+    {
+     "img": "/assets/nnoo/v2/ozi-welcome.webp",
      "t": "Onye Ozi says welcome back",
-     "b": "Returning guests are recognised and can start from where they stayed last time, or pick a new city."
+     "b": "Returning guests are recognised and can start from where they stayed last time, or pick a city."
     },
     {
-     "img": "/assets/nnoo/03-picks.webp",
-     "t": "Three picks, not three hundred",
-     "b": "City, type of stay and who is travelling, each one tap. Onye Ozi answers with three rooms and marks a favourite."
+     "img": "/assets/nnoo/v2/picks.webp",
+     "t": "Three picks",
+     "b": "City, type of stay and who is travelling, one tap each. Onye Ozi answers with three rooms and marks a favourite."
     },
     {
-     "img": "/assets/nnoo/04-room-360.webp",
+     "img": "/assets/nnoo/v2/room-360.webp",
      "t": "Look around the room",
-     "b": "Drag in any direction to look around a 360° photo of the room before you reserve it."
+     "b": "Drag in any direction around a 360° photo, with price, features and bed size underneath."
     },
     {
-     "img": "/assets/nnoo/05-details.webp",
+     "img": "/assets/nnoo/v2/details.webp",
      "t": "Your details",
-     "b": "Step 1 of 3: name, phone and number of nights."
+     "b": "Step 1 of 3: name, phone number and nights. The phone number is asked here, not at sign-up."
     },
     {
-     "img": "/assets/nnoo/06-payment.webp",
+     "img": "/assets/nnoo/v2/payment.webp",
      "t": "Payment",
-     "b": "Step 2 of 3: card, bank transfer or USSD through Paystack, with taxes shown before you pay. This build uses Paystack test mode."
+     "b": "Step 2 of 3: taxes shown before you pay, then card, bank transfer or USSD through Paystack (test mode)."
     },
     {
-     "img": "/assets/nnoo/07-confirmed.webp",
+     "img": "/assets/nnoo/v2/confirmed.webp",
      "t": "Booked",
-     "b": "A booking code and one clear next step: I have arrived."
+     "b": "A booking code and one next step: I have arrived, go to my room."
     },
     {
-     "img": "/assets/nnoo/08-room-controls.webp",
+     "img": "/assets/nnoo/v2/room.webp",
      "t": "Your room",
-     "b": "Your key, room moods, temperature, casting to the TV, do not disturb and the WiFi password on one screen."
+     "b": "Room moods, temperature, cast to TV, do not disturb, I am out, and the WiFi password with a Copy button."
     },
     {
-     "img": "/assets/nnoo/09-food.webp",
-     "t": "Food to your room",
-     "b": "Nigerian mains, breakfast and light bites with real photos, ordered with plus and minus."
+     "img": "/assets/nnoo/v2/key-locked.webp",
+     "t": "Your key",
+     "b": "A floating 3D key that flips open from any screen. Locked looks locked."
     },
     {
-     "img": "/assets/nnoo/10-services.webp",
+     "img": "/assets/nnoo/v2/key-open.webp",
+     "t": "Door unlocked",
+     "b": "Unlocked looks and feels different, so you never have to wonder. The door locks itself again."
+    },
+    {
+     "img": "/assets/nnoo/v2/food.webp",
+     "t": "Food first",
+     "b": "The menu with real photos, ordered with plus and minus."
+    },
+    {
+     "img": "/assets/nnoo/v2/cart.webp",
+     "t": "Cart pop-up",
+     "b": "Your order opens over the menu: when, how it’s delivered, total, place order."
+    },
+    {
+     "img": "/assets/nnoo/v2/services.webp",
      "t": "Services",
      "b": "Spa, gym, pool and restaurant bookings in five short steps."
     },
     {
-     "img": "/assets/nnoo/11-rides.webp",
+     "img": "/assets/nnoo/v2/rides.webp",
      "t": "Rides",
-     "b": "Pickup is already set to your room. Choose a place or one of the popular spots in the city."
+     "b": "Pickup is already your room. Type a destination or pick a popular place."
     },
     {
-     "img": "/assets/nnoo/12-bill.webp",
+     "img": "/assets/nnoo/v2/bill.webp",
      "t": "Your bill",
-     "b": "Everything charged so far, extend a night or check out, and a record of your stay."
+     "b": "Everything so far, extend a night or check out, and a record of your stay."
+    },
+    {
+     "img": "/assets/nnoo/v2/ozi-chat.webp",
+     "t": "Ask Onye Ozi",
+     "b": "Onye Ozi is one tap away: make it cooler, order food, open my door, things to do."
     }
-   ]
+   ],
+   "live": "https://nnnoo.netlify.app"
   },
   "brief": {
    "problem": "A hotel stay is spread across too many places: a website to book, a call to confirm, a front desk for the key, a paper menu for food and a phone number for a driver. Guests repeat themselves at every step.",
-   "did": "I designed and built the guest app prototype myself: the Onye Ozi guide, the booking flow, 360° room previews, and the room, food, services, rides and bill screens, using real photos throughout.",
-   "result": "A working guest journey from sign-in to checkout that anyone can click through on their phone. It's a test build: payments run in Paystack test mode and no property is connected yet.",
-   "trade": "A guided chat can feel slower than a search form for someone who already knows what they want, so every answer is a single tap and you can still browse other cities directly.",
-   "next": "Dashboards for property staff and owners, a platform admin, a real backend, and a first hotel to test it with. Hotels first, then apartments, then resorts."
+   "did": "I designed the whole guest app on my own: Onye Ozi the guide, booking, sign-in and account rules, the digital key, room controls, food, services, rides and the bill, and tested it on a real phone.",
+   "result": "The guest app design is finished and live as a test site anyone can click through. It’s a prototype: there’s no backend yet, and payments run in Paystack test mode.",
+   "trade": "Many properties won’t have smart locks, so the key floats over every screen instead of owning a tab. The app works with or without them.",
+   "next": "Staff dashboards, an owner and client dashboard and platform management, then a real build on Next.js and Supabase. Hotels first, then apartments, then resorts."
   },
   "sections": [
    {
-    "h": "Why a guide instead of a search page",
-    "p": "Most booking apps start with a search box and a long list. I wanted Nnọọ to feel like being met at the door. Onye Ozi, “the messenger”, asks three quick questions and comes back with three rooms. When you return, it remembers where you stayed and offers to start from there.",
-    "img": "/assets/nnoo/02-ozi-welcome.webp",
-    "cap": "Onye Ozi greets a returning guest by name."
+    "h": "A chat leads, not a form",
+    "p": "Choosing a city and a stay should feel like talking to a person, so Onye Ozi asks and the guest taps. It keeps the first minutes warm and makes the AI the product, not a feature.",
+    "img": "/assets/nnoo/v2/ozi-welcome.webp",
+    "cap": "Onye Ozi welcomes a returning guest."
    },
    {
-    "h": "See the room before you pay",
-    "p": "Photos of a hotel lobby don't tell you what your room feels like. Each room has its own 360° photo you can drag around, with the price, the features and the bed size right under it.",
-    "img": "/assets/nnoo/04-room-360.webp",
-    "cap": "The room view: drag to look around, then reserve."
+    "h": "From a memoji to a concierge",
+    "p": "The first Onye Ozi looked like a memoji and felt cheap. I changed direction to a film-style suited concierge, stylised enough to animate but not hyper realistic.\n\nHe’s built in layers (body, head, blink and a talking mouth) so he can breathe, blink and move his mouth while the AI is typing. The full body greets you at sign-in, and a head-and-shoulders crop is the chat avatar and floating button.",
+    "img": "/assets/nnoo/v2/login.webp",
+    "cap": "The new Onye Ozi on the sign-in screen."
    },
    {
-    "h": "Booked in three steps",
-    "p": "Details, payment, done. Taxes are shown before you pay, and the confirmation gives you one next step instead of an email full of links.",
-    "img": "/assets/nnoo/06-payment.webp",
-    "cap": "Payment through Paystack (test mode in this build)."
+    "h": "Changes from testing on a real phone",
+    "p": "Testing on a phone changed a lot. There’s no Door tab any more: the key floats over every screen and flips open, and locked and unlocked look different. Food comes first, and ordering opens a cart pop-up instead of a new page. Services became a step-by-step flow, rides got their own tab, and the room controls were split so nothing is crowded.\n\nSmaller fixes mattered too: changing the temperature updates in place without jumping the page, the chat scrolls to the newest message, and side-by-side buttons stay side by side on narrow phones.",
+    "img": "/assets/nnoo/v2/p-key.webp",
+    "cap": "The floating key, locked and unlocked."
    },
    {
-    "h": "The stay, not just the booking",
-    "p": "After you arrive, the same app becomes your room: the key, lights and temperature, food, spa and gym bookings, rides and your running bill. Not every property has smart locks, so the key is one part of the room screen rather than the whole stay.",
-    "img": "/assets/nnoo/08-room-controls.webp",
-    "cap": "The room screen after check-in."
+    "h": "Sign-up rules that protect the business",
+    "p": "Booking a room needs real guest details, so sign-up asks for name, date of birth, email and a password. Under 18 can’t create an account, checked when the date is entered and again on submit. The password meter updates on every keystroke with a checklist and a tip, so guests learn why a password is weak. A 6 digit code confirms the email. The phone number waits until booking, so sign-up stays short.",
+    "img": "/assets/nnoo/v2/p-signup.webp",
+    "cap": "The live strength meter and the age rule."
    },
    {
     "h": "Where it goes next",
-    "p": "Nnọọ is a working prototype, not a live service yet. Next come the tools for the people who run the property: staff dashboards, an owner dashboard and a platform admin. If you run a hotel, apartment or resort, I can build a version for your property, or you'll be able to list it on Nnọọ.",
-    "img": "/assets/nnoo/cover.webp",
+    "p": "The guest app is one of four prototypes. Next come staff dashboards, an owner and client dashboard and platform management, then a real build on Next.js and Supabase. If you run a hotel, apartment or resort, I can build a version for your property, or you can list it on Nnọọ with a short trial.",
+    "img": "/assets/nnoo/v2/cover.webp",
     "cap": ""
    }
   ]

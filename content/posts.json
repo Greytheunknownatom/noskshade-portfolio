@@ -1,5 +1,152 @@
 [
  {
+  "slug": "nnoo-ready",
+  "title": "Nnọọ is ready: what testing on a real phone changed",
+  "excerpt": "The Nnọọ guest app design is finished and live as a test site. A new Onye Ozi, a floating key, a cart pop-up, rides and services, and sign-up rules that protect the business.",
+  "category": "uiux",
+  "publishedAt": "2026-12-18",
+  "readMinutes": 3,
+  "cover": "/assets/nnoo/v2/cover.webp",
+  "coverAlt": "Nnọọ on three phones: Onye Ozi at sign-in, the room screen and the unlocked key",
+  "tags": [
+   "nnoo",
+   "hospitality",
+   "product design",
+   "testing",
+   "sign-up"
+  ],
+  "featured": false,
+  "status": "published",
+  "blocks": [
+   [
+    "p",
+    "A few weeks ago I wrote about designing Nnọọ, a guest app where an AI guide called Onye Ozi runs your whole hotel stay. The guest app design is now finished, and it’s live as a test site you can click through on your phone."
+   ],
+   [
+    "p",
+    "Most of what changed came from one thing: testing it on a real phone. Here’s what moved, why, and the sign-up rules I added to protect the business."
+   ],
+   [
+    "h",
+    "Onye Ozi got a new face"
+   ],
+   [
+    "p",
+    "The first Onye Ozi looked like a memoji, and it felt cheap. A guide who runs your stay should feel like the best concierge you’ve met. So I changed direction to a film-style suited concierge, stylised enough to animate, but not trying to look real."
+   ],
+   [
+    "p",
+    "He’s built in layers (body, head, blink and a talking mouth), so he can breathe, blink and move his mouth while the AI is typing. The full body greets you at sign-in; a head-and-shoulders crop becomes the chat avatar and the floating button."
+   ],
+   [
+    "img",
+    "/assets/nnoo/v2/p-ozi.webp",
+    "Onye Ozi on the Nnọọ sign-in screen and the chat open over the room screen",
+    "He welcomes you, then stays one tap away.",
+    "560px"
+   ],
+   [
+    "h",
+    "What a real phone taught me"
+   ],
+   [
+    "p",
+    "On a laptop, everything looked fine. In my hand, a lot of it wasn’t. These are the changes that came out of it:"
+   ],
+   [
+    "l",
+    [
+     "No Door tab. The key floats over every screen and flips open in 3D, so it’s always one tap away.",
+     "Locked and unlocked look and feel different, so a guest never has to wonder.",
+     "Food comes first, and ordering opens a cart pop-up instead of a new page.",
+     "Services became a step-by-step flow instead of one long list.",
+     "Rides got their own tab, with typed destinations and quick places.",
+     "Cast to TV, Do Not Disturb and I am out became separate controls, not one crowded card.",
+     "The WiFi password got a Copy button."
+    ]
+   ],
+   [
+    "img",
+    "/assets/nnoo/v2/p-key.webp",
+    "The Nnọọ floating key, locked and unlocked",
+    "The key, locked and unlocked.",
+    "560px"
+   ],
+   [
+    "img",
+    "/assets/nnoo/v2/p-food.webp",
+    "The Nnọọ food menu and the cart pop-up",
+    "Menu first, then the cart pops up over it.",
+    "560px"
+   ],
+   [
+    "img",
+    "/assets/nnoo/v2/p-move.webp",
+    "Nnọọ services step by step and the rides tab",
+    "Services step by step, and rides in their own tab.",
+    "560px"
+   ],
+   [
+    "p",
+    "The small fixes mattered as much. Changing the room temperature used to reload the screen and jump you back to the top; now it updates in place. The chat scrolls to the newest message by itself. The profile page has a Back button. And side-by-side buttons stay side by side on narrow phones."
+   ],
+   [
+    "h",
+    "Sign-up rules that protect the business"
+   ],
+   [
+    "p",
+    "Booking a room needs real guest details, so the create account form asks for first name, last name, date of birth, email and a password."
+   ],
+   [
+    "l",
+    [
+     "Under 18 can’t create an account. It’s checked when the date is entered, and again on submit.",
+     "The password meter updates on every keystroke, with a checklist of what’s met and a tip for the next step, so guests learn why a password is weak.",
+     "Two password fields, each with show and hide.",
+     "A 6 digit email code confirms new accounts and resets forgotten passwords.",
+     "Google and Apple sit below the main form. I removed magic links on purpose.",
+     "The phone number waits until booking, so sign-up stays short."
+    ]
+   ],
+   [
+    "img",
+    "/assets/nnoo/v2/p-signup.webp",
+    "The Nnọọ create account form with the password strength meter and the age rule",
+    "The strength meter, and the age rule in action.",
+    "560px"
+   ],
+   [
+    "h",
+    "Where it is now"
+   ],
+   [
+    "p",
+    "The guest app is a prototype: there’s no backend yet, bookings live on your phone, and payments run in Paystack test mode. It’s one of four parts. Next come the staff dashboards, an owner and client dashboard and platform management, then a real build on Next.js and Supabase. Hotels first, then apartments, then resorts."
+   ],
+   [
+    "q",
+    "Most of the design changed in my hand, not on my screen."
+   ],
+   [
+    "cta",
+    "Try the guest app on your phone.",
+    "https://nnnoo.netlify.app",
+    "Open Nnọọ ↗",
+    "",
+    "blue"
+   ],
+   [
+    "cta",
+    "Run a hotel, apartment or resort? I can build this for your property, or you can list it on Nnọọ.",
+    "/services",
+    "Get an estimate →",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
   "slug": "designing-eatfootball",
   "title": "Designing EatFootball: four products, one football app, and a fantasy league brought to life",
   "excerpt": "How I designed EatFootball as its only product designer, from a mobile MVP to the web app, the admin and fantasy football, and what the developers pushed back on.",

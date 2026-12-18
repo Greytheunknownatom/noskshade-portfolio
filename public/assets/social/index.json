@@ -380,5 +380,41 @@
     "Last came fantasy football, the company's idea that I got to bring to life: league home, squads on a pitch, standings and head to head.\n\nLive: https://web.eatfootball.club\n\nThe story:\nhttps://thenoskshade.netlify.app/blog/designing-eatfootball"
    ]
   }
+ },
+ "nnoo-ready": {
+  "slides": [
+   "slide-01.jpg",
+   "slide-02.jpg",
+   "slide-03.jpg",
+   "slide-04.jpg",
+   "slide-05.jpg",
+   "slide-06.jpg",
+   "slide-07.jpg",
+   "slide-08.jpg",
+   "slide-09.jpg",
+   "slide-10.jpg"
+  ],
+  "video": "tiktok.mp4",
+  "seconds": 28,
+  "instagram": "Nnọọ is ready 🏨📱\n\nTesting on a real phone changed most of the design: a floating key, food with a cart pop-up, rides in their own tab, and a new Onye Ozi.\n\nSwipe through what changed →\n\nTry it (link in bio): nnnoo.netlify.app\n\n#productdesign #uxdesign #hospitality #hotelapp #appdesign #nigeria #noskshade",
+  "tiktok": "My hotel app looked done on a laptop. On my phone it wasn't. Here's everything testing in my hand changed. #productdesign #uxdesign #appdesign #hotel #nigeria #designtok",
+  "url": "https://thenoskshade.netlify.app/blog/nnoo-ready/",
+  "pdf": "linkedin-carousel.pdf",
+  "linkedin": "On a laptop, my hotel guest app looked finished. On my phone, it wasn't.\n\nNnọọ is a guest app where an AI guide, Onye Ozi, runs the whole stay. The guest app design is now done and live as a test site, and most of the final changes came from testing it in my hand:\n→ No Door tab: the key floats over every screen and flips open\n→ Locked and unlocked look different, so you never wonder\n→ Food first, with a cart that pops up instead of a new page\n→ Services step by step, rides in their own tab\n→ Onye Ozi went from a memoji to a film-style concierge who blinks and talks\n\nI also added sign-up rules that protect the business: under 18 can't create an account, a live password strength meter, and a 6 digit email code.\n\nTry it: https://nnnoo.netlify.app\nFull story 👉 https://thenoskshade.netlify.app/blog/nnoo-ready/\n\n#ProductDesign #UXDesign #Hospitality #Nigeria #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-04.jpg",
+    "slide-08.jpg"
+   ],
+   "thread": [
+    "My hotel guest app looked finished on a laptop. On my phone, it wasn't.\n\nNnọọ is now done and live as a test site. Here's what testing it in my hand changed 🧵",
+    "Onye Ozi, the AI guide, went from a memoji that felt cheap to a film-style concierge. He's built in layers, so he blinks and moves his mouth while the AI types.",
+    "No Door tab any more. The key floats over every screen and flips open, and locked and unlocked look different.\n\nFood comes first, with a cart that pops up. Services go step by step. Rides got their own tab.",
+    "Sign-up rules that protect the business:\n\n→ Under 18 can't create an account, checked twice\n→ A live password strength meter with tips\n→ A 6 digit email code\n→ Phone number only at booking",
+    "Try it on your phone: https://nnnoo.netlify.app\n\nThe full story:\nhttps://thenoskshade.netlify.app/blog/nnoo-ready"
+   ]
+  }
  }
 }
