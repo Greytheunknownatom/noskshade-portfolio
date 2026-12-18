@@ -1,5 +1,292 @@
 [
  {
+  "slug": "whats-new-december-2026",
+  "title": "What’s new: EatFootball, Nnọọ, HeatBud and BlissBill",
+  "excerpt": "Four products in one month: EatFootball is live, Nnọọ is ready, HeatBud gets buddies and a glass person, and BlissBill gets its story.",
+  "category": "uiux",
+  "publishedAt": "2026-12-18",
+  "readMinutes": 1,
+  "cover": "/assets/eatfootball/cover.webp",
+  "coverAlt": "EatFootball on mobile and the web",
+  "tags": [
+   "roundup",
+   "eatfootball",
+   "nnoo",
+   "heatbud",
+   "blissbill"
+  ],
+  "featured": false,
+  "status": "published",
+  "blocks": [
+   [
+    "p",
+    "This month the portfolio got a lot of new work at once, so here’s everything in one place: four products, three new case studies or refreshes, and a few changes behind the scenes."
+   ],
+   [
+    "h",
+    "EatFootball: four products, one football app"
+   ],
+   [
+    "p",
+    "I was the only product designer on EatFootball, a football predictions platform that’s now live: the mobile app, the web app, the admin, and a fantasy league the company dreamed up and I brought to life."
+   ],
+   [
+    "img",
+    "/assets/eatfootball/cover.webp",
+    "EatFootball on mobile and the web",
+    "EatFootball, live at web.eatfootball.club.",
+    "100%"
+   ],
+   [
+    "cta",
+    "The full story, including the admin flow that fought back.",
+    "/blog/designing-eatfootball",
+    "Read the post →",
+    "",
+    ""
+   ],
+   [
+    "h",
+    "Nnọọ is ready"
+   ],
+   [
+    "p",
+    "The Nnọọ guest app design is finished and live as a test site. Testing on a real phone changed most of it: a floating key, food with a cart pop-up and order tracking, bank approval for payments, and sign-up rules that protect the business."
+   ],
+   [
+    "img",
+    "/assets/nnoo/v2/cover.webp",
+    "Nnọọ on three phones",
+    "Nnọọ, live at nnnoo.netlify.app.",
+    "100%"
+   ],
+   [
+    "cta",
+    "What testing on a real phone changed.",
+    "/blog/nnoo-ready",
+    "Read the post →",
+    "",
+    ""
+   ],
+   [
+    "h",
+    "HeatBud gets buddies and a glass person"
+   ],
+   [
+    "p",
+    "Twelve buddies that react to the weather, a glass person who fills up as you drink, and three safe-drinking stops, because someone logged 29 litres in a day."
+   ],
+   [
+    "img",
+    "/assets/heatbud/v2/cover.webp",
+    "HeatBud on three phones",
+    "HeatBud, live at heatbud.netlify.app.",
+    "100%"
+   ],
+   [
+    "cta",
+    "Why a heat app should say “that’s enough water”.",
+    "/blog/heatbud-buddies-and-water",
+    "Read the post →",
+    "",
+    ""
+   ],
+   [
+    "h",
+    "BlissBill: a bill payment app that talks like its users"
+   ],
+   [
+    "p",
+    "A redesign of a Nigerian bill payment app: your money first, sign-up one question at a time, a selfie check that explains itself, and a full dark mode for late-night payments."
+   ],
+   [
+    "img",
+    "/assets/blissbill/post-cover.webp",
+    "BlissBill on three phones",
+    "BlissBill in light and dark.",
+    "100%"
+   ],
+   [
+    "cta",
+    "How the redesign came together.",
+    "/blog/designing-blissbill",
+    "Read the post →",
+    "",
+    ""
+   ],
+   [
+    "h",
+    "Behind the scenes"
+   ],
+   [
+    "l",
+    [
+     "My two longest posts now use pictures instead of code, so they’re easier to follow.",
+     "Every new post now has a ready-made pack for Instagram, TikTok, LinkedIn and an X thread.",
+     "My admin dashboard got faster: pages react the moment you tap.",
+     "My Autopilot now searches five remote job boards for design roles by itself."
+    ]
+   ],
+   [
+    "q",
+    "Four products in one month, and three of them you can open on your phone today."
+   ],
+   [
+    "cta",
+    "Want something like this for your product, or want me on your team?",
+    "/services",
+    "Get an estimate →",
+    "",
+    "blue"
+   ]
+  ]
+ },
+ {
+  "slug": "heatbud-buddies-and-water",
+  "title": "HeatBud gets buddies, a glass person, and a rule against drinking too much",
+  "excerpt": "Twelve buddies that react to the weather, a glass person who fills up as you drink, and three safe-drinking stops, because someone logged 29 litres.",
+  "category": "uiux",
+  "publishedAt": "2026-12-18",
+  "readMinutes": 2,
+  "cover": "/assets/heatbud/v2/cover.webp",
+  "coverAlt": "HeatBud on three phones: the buddy fanning in the heat, the glass person drinking, and the safe-drinking stop",
+  "tags": [
+   "heatbud",
+   "heat safety",
+   "water",
+   "product design",
+   "accessibility"
+  ],
+  "featured": false,
+  "status": "published",
+  "blocks": [
+   [
+    "p",
+    "HeatBud tells you how hot it really feels in Abuja and across Nigeria, and how much water you need to stay safe. This update makes it feel alive: twelve buddies that react to the weather, a glass person who fills up as you drink, and three rules that stop you drinking too much."
+   ],
+   [
+    "h",
+    "How you use it"
+   ],
+   [
+    "l",
+    [
+     "Open Home and check how hot it feels, and the best time to go out today.",
+     "Go to Water and log a drink with +250 ml.",
+     "Watch your buddy and the glass person react.",
+     "Keep going, and see what happens if you overdo it."
+    ]
+   ],
+   [
+    "img",
+    "/assets/heatbud/v2/p-home.webp",
+    "HeatBud Home and the best time to go out",
+    "Home now shows one thing to plan around: the best time to go out.",
+    "560px"
+   ],
+   [
+    "h",
+    "Twelve buddies that feel the weather"
+   ],
+   [
+    "p",
+    "HeatBud now has twelve buddies, from Sunny the sun and Spike the cactus and Chill the ice cube to Coco the coconut and Cloudy. Each one has a 3D character sheet with eight poses, made with Gemini, so it can react to what the weather is doing."
+   ],
+   [
+    "img",
+    "/assets/heatbud/v2/p-buddies.webp",
+    "All twelve HeatBud buddies waving",
+    "Pick the buddy you like on the Me tab.",
+    "560px"
+   ],
+   [
+    "p",
+    "In the heat your buddy fans itself with an abaniko, the woven hand fan. At night it’s fast asleep. In the rain it stays in by the window with a drink. It’s a small thing, but you understand the weather before you read a single number."
+   ],
+   [
+    "img",
+    "/assets/heatbud/v2/p-moods.webp",
+    "The HeatBud buddy fanning in the heat and asleep at night",
+    "Fanning in the heat, asleep at night.",
+    "560px"
+   ],
+   [
+    "h",
+    "A glass person who fills up"
+   ],
+   [
+    "p",
+    "The Water tab now has an adult glass person, and he fills with water as you log drinks. He has nine gestures: he waves hello, looks parched when you’re behind, nudges you, gives a thumbs up at your goal, fans himself in the heat, gets too full, gets sleepy at night, and wags a finger when it’s time to stop."
+   ],
+   [
+    "img",
+    "/assets/heatbud/v2/p-water.webp",
+    "The HeatBud glass person half full and at the goal",
+    "Half full, then thumbs up at your goal.",
+    "560px"
+   ],
+   [
+    "img",
+    "/assets/heatbud/v2/p-glass.webp",
+    "The glass person’s gestures",
+    "Some of his gestures.",
+    "560px"
+   ],
+   [
+    "h",
+    "Three stops, because someone logged 29 litres"
+   ],
+   [
+    "p",
+    "When people tap a button, they tap it a lot. Someone logged 29 litres in a day just by tapping. That’s not a joke in a heat app: drinking too much water too fast is dangerous. So the tracker now refuses three things:"
+   ],
+   [
+    "l",
+    [
+     "Tapping too fast: the buttons rest for a minute.",
+     "More than 1 litre in an hour, because healthy kidneys clear roughly 0.8 to 1 litre an hour.",
+     "Double the day’s target, which already grows on hot days."
+    ]
+   ],
+   [
+    "p",
+    "When a stop is on, the glass person wags his finger and the app says: “Can’t drink any more water. Wait till you’re parched.”"
+   ],
+   [
+    "img",
+    "/assets/heatbud/v2/p-stop.webp",
+    "Logging 250 ml, then the safe-drinking stop with the finger wag",
+    "Log a drink, and when it’s too much, he stops you.",
+    "560px"
+   ],
+   [
+    "h",
+    "Small fixes that matter"
+   ],
+   [
+    "l",
+    [
+     "The moon no longer covers the city name at night.",
+     "Cards and water buttons now pass WCAG contrast.",
+     "Side-by-side buttons never stack on narrow phones.",
+     "Less clutter: Home shows only the best time to go out, and Water opens on a short Outdoors card."
+    ]
+   ],
+   [
+    "q",
+    "A heat app should know when to say: that’s enough water."
+   ],
+   [
+    "cta",
+    "Try HeatBud on your phone. It installs like an app.",
+    "https://heatbud.netlify.app",
+    "Open HeatBud ↗",
+    "",
+    "blue"
+   ]
+  ]
+ },
+ {
   "slug": "nnoo-ready",
   "title": "Nnọọ is ready: what testing on a real phone changed",
   "excerpt": "The Nnọọ guest app design is finished and live as a test site. A new Onye Ozi, a floating key, order tracking, bank approval, rides and services, and sign-up rules that protect the business.",

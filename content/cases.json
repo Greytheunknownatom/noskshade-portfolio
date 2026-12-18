@@ -383,9 +383,54 @@
   "status": "published",
   "card": {
    "custom": false,
-   "flowTitle": "New in version 1.5",
-   "desc": "Live and installable at heatbud.netlify.app: feels-like heat, a seven-day forecast, a personal water plan, reminders, a record of places you have been and an opt-in community weather map.",
+   "flowTitle": "What’s new: buddies and water",
+   "desc": "Live and installable at heatbud.netlify.app: feels-like heat, the best time to go out, twelve buddies that react to the weather, a glass person that fills as you drink, safe-drinking stops, a seven-day forecast and an opt-in community map.",
    "flow": [
+    {
+     "img": "/assets/heatbud/v2/home.webp",
+     "t": "Home, at a glance",
+     "b": "Feels-like heat on a real photo of your city, how dangerous it is, and when it gets easier."
+    },
+    {
+     "img": "/assets/heatbud/v2/best-time.webp",
+     "t": "The best time to go out",
+     "b": "Home now shows one thing to plan around: the best time to go out today."
+    },
+    {
+     "img": "/assets/heatbud/v2/buddy-hot.webp",
+     "t": "A buddy that feels the heat",
+     "b": "Your buddy reacts to the weather: fanning with an abaniko in the heat, asleep at night, with an umbrella in the rain."
+    },
+    {
+     "img": "/assets/heatbud/v2/buddy-night.webp",
+     "t": "Asleep at night",
+     "b": "At night your buddy is fast asleep. The moon no longer covers your city name."
+    },
+    {
+     "img": "/assets/heatbud/v2/buddies.webp",
+     "t": "Pick your buddy",
+     "b": "Twelve buddies, from Sunny the sun to Coco the coconut, each with eight poses."
+    },
+    {
+     "img": "/assets/heatbud/v2/water-half.webp",
+     "t": "A glass person that fills up",
+     "b": "Log a drink with +250 or +500 ml and the glass person fills with water."
+    },
+    {
+     "img": "/assets/heatbud/v2/water-drink.webp",
+     "t": "He drinks with you",
+     "b": "Each drink gets a reaction, and the card tells you how much to drink next."
+    },
+    {
+     "img": "/assets/heatbud/v2/water-goal.webp",
+     "t": "Target reached",
+     "b": "At your goal he throws his hands up. Keep sipping if you’re outside."
+    },
+    {
+     "img": "/assets/heatbud/v2/water-stop.webp",
+     "t": "Safe-drinking stops",
+     "b": "Tap too fast, log over 1 L in an hour, or reach double your target, and he wags a finger: can’t drink any more water."
+    },
     {
      "img": "/assets/hb15/home.webp",
      "t": "A real photo of your city",

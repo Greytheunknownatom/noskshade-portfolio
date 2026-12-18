@@ -416,5 +416,77 @@
     "Try it on your phone: https://nnnoo.netlify.app\n\nThe full story:\nhttps://thenoskshade.netlify.app/blog/nnoo-ready"
    ]
   }
+ },
+ "heatbud-buddies-and-water": {
+  "slides": [
+   "slide-01.jpg",
+   "slide-02.jpg",
+   "slide-03.jpg",
+   "slide-04.jpg",
+   "slide-05.jpg",
+   "slide-06.jpg",
+   "slide-07.jpg",
+   "slide-08.jpg",
+   "slide-09.jpg",
+   "slide-10.jpg"
+  ],
+  "video": "tiktok.mp4",
+  "seconds": 28,
+  "instagram": "HeatBud's new buddies are here ☀️💧\n\nTwelve characters that feel the weather, a glass person who fills up as you drink, and a finger wag when you've had too much.\n\nSwipe through →\n\nTry it (link in bio): heatbud.netlify.app\n\n#productdesign #uxdesign #heat #water #appdesign #abuja #nigeria #noskshade",
+  "tiktok": "Someone logged 29 litres of water on my heat app. So now a glass man wags his finger at you. #productdesign #appdesign #uxdesign #heat #nigeria #designtok",
+  "url": "https://thenoskshade.netlify.app/blog/heatbud-buddies-and-water/",
+  "pdf": "linkedin-carousel.pdf",
+  "linkedin": "Someone logged 29 litres of water in one day on my heat-safety app. Just by tapping.\n\nIn a heat app, that's not funny: drinking too much water too fast is dangerous. So HeatBud now refuses three things:\n→ Tapping too fast (the buttons rest for a minute)\n→ More than 1 litre in an hour\n→ Double the day's target\n\nWhen a stop is on, a glass person wags his finger: \"Can't drink any more water. Wait till you're parched.\"\n\nThe same update adds:\n→ Twelve buddies that react to the weather, fanning with an abaniko in the heat and asleep at night\n→ A glass person who fills up as you drink, with nine gestures\n→ The best time to go out, right on Home\n→ Contrast fixes so every card and button passes WCAG\n\nTry it: https://heatbud.netlify.app\nFull story 👉 https://thenoskshade.netlify.app/blog/heatbud-buddies-and-water/\n\n#ProductDesign #UXDesign #HeatSafety #Accessibility #Nigeria #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-03.jpg",
+    "slide-05.jpg",
+    "slide-08.jpg"
+   ],
+   "thread": [
+    "Someone logged 29 litres of water in one day on my heat-safety app. Just by tapping.\n\nIn a heat app, that's dangerous. Here's what HeatBud does now 🧵",
+    "Three safe-drinking stops:\n\n→ Tapping too fast: the buttons rest for a minute\n→ More than 1 litre in an hour\n→ Double the day's target\n\nThen a glass person wags his finger: \"Can't drink any more water. Wait till you're parched.\"",
+    "That glass person fills with water as you log drinks. Nine gestures: he waves, looks parched, nudges you, gives a thumbs up at your goal, and gets sleepy at night.",
+    "Twelve buddies now react to the weather too: fanning with an abaniko in the heat, asleep at night, by the window when it rains.\n\nAnd Home shows one thing to plan around: the best time to go out.",
+    "Try it on your phone: https://heatbud.netlify.app\n\nThe full story:\nhttps://thenoskshade.netlify.app/blog/heatbud-buddies-and-water"
+   ]
+  }
+ },
+ "whats-new-december-2026": {
+  "slides": [
+   "slide-01.jpg",
+   "slide-02.jpg",
+   "slide-03.jpg",
+   "slide-04.jpg",
+   "slide-05.jpg",
+   "slide-06.jpg",
+   "slide-07.jpg",
+   "slide-08.jpg",
+   "slide-09.jpg",
+   "slide-10.jpg"
+  ],
+  "video": "tiktok.mp4",
+  "seconds": 28,
+  "instagram": "Four products this month 📱\n\nEatFootball is live, Nnọọ is ready, HeatBud gets buddies, and BlissBill gets its story.\n\nSwipe through →\n\nAll of it (link in bio)\n\n#productdesign #uxdesign #portfolio #appdesign #nigeria #noskshade",
+  "tiktok": "Four products in one month as a product designer. Here's what shipped. #productdesign #uxdesign #appdesign #portfolio #nigeria #designtok",
+  "url": "https://thenoskshade.netlify.app/blog/whats-new-december-2026/",
+  "pdf": "linkedin-carousel.pdf",
+  "linkedin": "Four products on my portfolio this month:\n\n→ EatFootball is live: mobile, web, admin and fantasy football, and I was the only designer\n→ Nnọọ is ready: a hotel guest app with a floating key, order tracking and safe sign-up rules\n→ HeatBud gets twelve buddies and a glass person who stops you drinking too much\n→ BlissBill: a bill payment app that talks like its users\n\nEach one has its own story on the journal.\n\nEverything in one place 👉 https://thenoskshade.netlify.app/blog/whats-new-december-2026/\n\n#ProductDesign #UXDesign #Portfolio #Nigeria #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-03.jpg",
+    "slide-04.jpg",
+    "slide-05.jpg"
+   ],
+   "thread": [
+    "Four products on my portfolio this month. Quick roundup 🧵",
+    "EatFootball is live: a football predictions platform where I designed the mobile app, web app, admin and fantasy league on my own.\n\nhttps://web.eatfootball.club",
+    "Nnọọ is ready: a hotel guest app where an AI guide runs your stay. A floating key, order tracking, bank approval and safe sign-up rules.\n\nhttps://nnnoo.netlify.app",
+    "HeatBud gets twelve buddies that react to the weather, and a glass person who fills up as you drink, then stops you at too much.\n\nAnd BlissBill, a bill payment app that talks like its users.",
+    "Everything, with links to each story:\nhttps://thenoskshade.netlify.app/blog/whats-new-december-2026"
+   ]
+  }
  }
 }
