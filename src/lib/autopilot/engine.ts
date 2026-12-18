@@ -5,6 +5,8 @@ import { loadItems, type Item } from './content';
 import { draftPost, draftOutreach, draftCover, replyToBrief } from './ai';
 import { canPublish, publish } from './platforms';
 import { SITE_URL } from '../site';
+import { ROLE_IDS, BOARD_IDS } from './defaults';
+import { BOARDS, READERS, MIN_GAP_HOURS, MAX_AGE_DAYS, openToNigeria, companyBoard, readCompanyBoard, companyJobOpen, rolesOf, levelOf, scoreJob, summary, type FoundJob } from './jobsearch';
 
 // LEARN (Autopilot): the brain. Four jobs, all safe by default:
 //  1. generate()  - turn your published posts and case studies into drafts, spread across the week
@@ -133,32 +135,64 @@ const score = (text: string, skills: string[]) => {
 
 export async function scan(a: Auth) {
   // Settings, feeds and what we already have, all fetched at the same time.
-  const [s, sources, haveJobs, haveLeads] = await Promise.all([
+  const [s, sources, haveJobs, haveLeads, known] = await Promise.all([
     getSettings(a), db.list(a, 'ap_sources', { enabled: true }), db.existing(a, 'ap_jobs', 'source_url'), db.existing(a, 'ap_leads', 'source_url'),
+    db.list(a, 'ap_jobs', {}, { select: 'title,company', limit: 2000 }),
   ]);
   const newJobs: Row[] = [], newLeads: Row[] = [];
-  let errors = 0;
-  // Every feed is read at the same time (10 seconds each at most).
+  let errors = 0; const failed: string[] = [];
+  const roles = ROLE_IDS.filter((r) => s.roles[r]);
+  const seen = new Set(known.map((j) => `${String(j.title).toLowerCase()}|${String(j.company).toLowerCase()}`));
+  const oldest = Date.now() / 1000 - MAX_AGE_DAYS * 86400;
+  const keep = (j: FoundJob, open: boolean) => {
+    if (!j.url || !j.title || !j.roles.some((r) => s.roles[r]) || !s.levels[j.level] || !open) return;
+    if (j.posted && j.posted < oldest) return;
+    const key = `${j.title.toLowerCase()}|${j.company.toLowerCase()}`;
+    if (haveJobs.has(j.url) || seen.has(key)) return; // same job from two boards counts once
+    const m = scoreJob(j, s.skills); if (m < s.minMatch) return;
+    haveJobs.add(j.url); seen.add(key);
+    newJobs.push({ title: j.title, company: j.company, match: m, source_url: j.url, source: j.board, description: `${summary(j)}\n\n${j.text}`.slice(0, 1800), history: hist([], `Found on ${j.board}`) });
+  };
+
+  // 1. The built-in job boards (each read no more often than it asks).
+  const runs = { ...s.boardRuns }; const now = Date.now();
+  const due = roles.length ? BOARD_IDS.filter((b) => s.boards[b] && now - Date.parse(runs[b] || '1970-01-01') >= MIN_GAP_HOURS[b] * 3600_000) : [];
+  await Promise.all(due.map(async (b) => {
+    try {
+      const list = await READERS[b](roles);
+      runs[b] = new Date().toISOString();
+      // Himalayas was asked only for jobs open to Nigeria; the others are checked here.
+      list.forEach((j) => keep(j, b === 'himalayas' || openToNigeria(j.location)));
+    } catch { errors++; failed.push(BOARDS.find((x) => x.id === b)?.label || b); }
+  }));
+  if (due.length) await saveSettings(a, { ...s, boardRuns: runs }).catch(() => {});
+
+  // 2. Feeds and company career pages you added.
   await Promise.all(sources.map(async (src) => {
     try {
+      if (src.kind === 'jobs' && companyBoard(src.url)) {
+        (await readCompanyBoard(src.url, src.label)).forEach((j) => keep(j, companyJobOpen(j.location)));
+        return;
+      }
       const res = await fetch(src.url, { headers: { 'User-Agent': 'NoskshadeAutopilot/1.0 (+' + SITE_URL + ')' }, signal: AbortSignal.timeout(10_000) });
       if (!res.ok) throw new Error(String(res.status));
       const label = src.label || new URL(src.url).hostname;
-      for (const f of parseFeed(await res.text()).slice(0, 30)) {
-        const m = score(f.title + ' ' + f.desc, s.skills);
-        if (m < s.minMatch) continue;
+      for (const f of parseFeed(await res.text()).slice(0, 50)) {
         if (src.kind === 'jobs') {
-          if (haveJobs.has(f.link)) continue; haveJobs.add(f.link);
-          const [title, company = ''] = f.title.split(/\s+(?:at|@|–|-|\|)\s+/);
-          newJobs.push({ title, company, match: m, source_url: f.link, source: label, description: f.desc, history: hist([], 'Found') });
+          const [title, company = ''] = f.title.split(/\s+(?:at|@|–|\|)\s+/);
+          const j: FoundJob = { title, company, url: f.link, board: label, location: '', type: '', salary: '', posted: 0, text: f.desc, roles: rolesOf(title), level: levelOf(title) };
+          // A feed you chose yourself: location is often missing, so it isn't used to drop jobs.
+          keep({ ...j, location: /\b(worldwide|anywhere|africa|nigeria|emea)\b/i.exec(f.desc)?.[0] || 'See listing' }, true);
         } else {
-          if (haveLeads.has(f.link)) continue; haveLeads.add(f.link);
+          const m = score(f.title + ' ' + f.desc, s.skills);
+          if (m < s.minMatch || haveLeads.has(f.link)) continue; haveLeads.add(f.link);
           newLeads.push({ name: f.title.slice(0, 80), kind: 'Possible client', fit: m, signal: f.desc.slice(0, 200), source: label, source_url: f.link, history: hist([], 'Found') });
         }
       }
-    } catch { errors++; }
+    } catch { errors++; failed.push(src.label || src.url); }
   }));
-  // Your own Services briefs are the warmest leads.
+
+  // 3. Your own Services briefs are the warmest leads.
   try {
     const enq = await db.rawPublic(a, 'enquiries?select=id,data,created_at&order=created_at.desc&limit=30');
     for (const e of enq) {
@@ -167,10 +201,11 @@ export async function scan(a: Auth) {
       newLeads.push({ name: d.company ? `${d.name} · ${d.company}` : d.name, kind: 'Brief from your site', fit: 95, signal: String(d.message || '').slice(0, 200), source: 'Services form', source_url: key, contact: d.email || '', ...replyToBrief(d), history: hist([], 'Came in through your Services page') });
     }
   } catch { /* enquiries not reachable: skip */ }
-  await Promise.all([db.insertMany(a, 'ap_jobs', newJobs, 'source_url'), db.insertMany(a, 'ap_leads', newLeads, 'source_url')]);
-  const jobs = newJobs.length, leads = newLeads.length;
+  newJobs.sort((x, y) => y.match - x.match);
+  await Promise.all([db.insertMany(a, 'ap_jobs', newJobs.slice(0, 150), 'source_url'), db.insertMany(a, 'ap_leads', newLeads, 'source_url')]);
+  const jobs = Math.min(150, newJobs.length), leads = newLeads.length;
   if (jobs || leads) await db.log(a, `Found ${jobs} job${jobs === 1 ? '' : 's'} and ${leads} lead${leads === 1 ? '' : 's'}`);
-  return { jobs, leads, errors, sources: sources.length };
+  return { jobs, leads, errors, failed, boards: due.length, sources: sources.length + due.length };
 }
 
 export async function prepareLead(a: Auth, id: string) {

@@ -22,7 +22,7 @@ export function Submit({ children, pending: pendingText, kind = 'primary', small
 type Act = (s: RunResult) => Promise<RunResult>;
 const STEPS = {
   draft: ['Reading your published posts and case studies', 'Writing a draft for each platform', 'Spreading them across your posting days', 'Saving them for your OK'],
-  scan: ['Reading your job and client feeds', 'Matching each one to your skills', 'Checking new briefs from your Services page', 'Saving what’s new'],
+  scan: ['Searching five remote job boards and your feeds', 'Keeping design roles open to Nigeria, matched to your skills', 'Checking new briefs from your Services page', 'Saving what’s new'],
 };
 
 function Steps({ list, running }: { list: string[]; running: boolean }) {

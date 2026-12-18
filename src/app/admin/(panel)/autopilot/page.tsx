@@ -6,6 +6,7 @@ import { loadItems } from '@/lib/autopilot/content';
 import { aiProvider } from '@/lib/autopilot/ai';
 import { canPublish } from '@/lib/autopilot/platforms';
 import { PLATFORMS, TONES, LEVELS, FORMATS, CHANNELS, DAYS, LIMITS, type APSettings } from '@/lib/autopilot/defaults';
+import { ROLE_GROUPS, LEVEL_IDS, LEVEL_LABEL, BOARDS } from '@/lib/autopilot/jobsearch';
 import * as A from './actions';
 import { Submit, RunPanel, SectionForm } from './ui';
 import CopyButton from '../enquiries/CopyButton';
@@ -93,7 +94,7 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
         : <div className={u.list}>{leads.map((l) => <LeadCard key={l.id} l={l} st={st} />)}</div>)}
 
       {tab === 'jobs' && (jobs.length === 0
-        ? <div className={u.empty}><b>No jobs yet</b><p>Add a public jobs feed in Settings → Where it looks, then press “Find clients & jobs”. Only jobs that match your skills are kept.</p></div>
+        ? <div className={u.empty}><b>No jobs yet</b><p>Press “Find clients & jobs”. Autopilot searches five remote job boards for design roles open to Nigeria. Choose roles and boards in Settings → Jobs.</p></div>
         : <div className={u.list}>{jobs.map((j) => <JobCard key={j.id} j={j} />)}</div>)}
 
       {tab === 'settings' && <Settings st={st} sources={sources} a={a} sec={SECTIONS.some(([k]) => k === sp.sec) ? sp.sec! : 'schedule'} />}
@@ -175,7 +176,8 @@ function JobCard({ j }: { j: Row }) {
     <article className={u.item}>
       <div className={u.itemTop}><span className={`${u.plat} ${u.g4}`}><Icon name="briefcase" size={17} /></span><div className={u.itemTitle}><b>{j.title}</b><small>{j.company || 'Company not listed'} · {j.source}</small></div><Pill v={j.status} /></div>
       <div><small style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Matches your skills {j.match}%</small><div className={u.meter}><i style={{ width: `${Math.min(100, j.match)}%` }} /></div></div>
-      {j.cover ? <div className={u.textBox}><p className={u.text}>{j.cover}</p></div> : <p className={u.why}>{String(j.description || '').slice(0, 220)}</p>}
+      {String(j.description || '').startsWith('Open to:') && <p className={u.why} style={{ fontWeight: 700, color: '#0f172a' }}>{String(j.description).split('\n')[0]}</p>}
+      {j.cover ? <div className={u.textBox}><p className={u.text}>{j.cover}</p></div> : <p className={u.why}>{String(j.description || '').replace(/^Open to:[^\n]*\n+/, '').slice(0, 220)}</p>}
       <div className={u.actions}>
         <form action={A.jobAction}><Hidden id={j.id} op="prepare" /><Submit small kind={j.cover ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="pen" size={14} />}>{j.cover ? 'Rewrite cover note' : 'Write a cover note'}</Submit></form>
         {j.cover && <CopyButton text={j.cover} label="Copy note" />}
@@ -234,9 +236,15 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
         </>)}
 
         {sec === 'jobs' && (<>
-          <Head icon="briefcase" title="Jobs" text="Which jobs count as a match, and how your cover notes are signed." />
+          <Head icon="briefcase" title="Jobs" text="Which roles, levels and boards Autopilot searches, what counts as a match, and how your cover notes are signed." />
           <SectionForm action={A.saveSettingsAction} section="jobs">
-            <label className={u.q}><b>Your skills</b><small>Separate with commas. A job is scored by how many of these it mentions.</small><textarea className={u.input} name="skills" rows={3} defaultValue={st.skills.join(', ')} /></label>
+            <div className={u.q}><b>Roles to look for</b><small>Only these job titles are kept. Remote jobs open to Nigeria (worldwide, Africa or EMEA) only.</small>
+              <div className={u.opts}>{ROLE_GROUPS.map((r) => <label key={r.id} className={u.opt}><input type="checkbox" name={'role_' + r.id} defaultChecked={st.roles[r.id]} /><b>{r.label}</b><span>{r.hint}</span></label>)}</div></div>
+            <div className={u.q}><b>Levels</b>
+              <div className={u.chips}>{LEVEL_IDS.map((l) => <label key={l} className={u.chip}><input type="checkbox" name={'lvl_' + l} defaultChecked={st.levels[l]} />{LEVEL_LABEL[l]}</label>)}</div></div>
+            <div className={u.q}><b>Job boards</b><small>Read through the public APIs and feeds each board publishes. Every job links back to its board.</small>
+              <div className={u.opts}>{BOARDS.map((b) => <label key={b.id} className={u.opt}><input type="checkbox" name={'board_' + b.id} defaultChecked={st.boards[b.id]} /><b>{b.label}</b><span>{b.note}{st.boardRuns[b.id] ? ` Last read ${new Date(st.boardRuns[b.id]).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : ''}</span></label>)}</div></div>
+            <label className={u.q}><b>Your skills</b><small>Separate with commas. A matching role starts at 70%; each skill the job mentions adds more.</small><textarea className={u.input} name="skills" rows={3} defaultValue={st.skills.join(', ')} /></label>
             <div className={u.q}><b>Only keep jobs that match at least</b>
               <div className={u.chips}>{[40, 50, 60, 70, 80].map((n) => <label key={n} className={`${u.chip} ${u.num}`}><input type="radio" name="minMatch" value={n} defaultChecked={st.minMatch === n || (n === 60 && ![40, 50, 60, 70, 80].includes(st.minMatch))} />{n}%</label>)}</div></div>
             <label className={u.q}><b>Sign-off</b><input className={u.input} name="signature" defaultValue={st.signature} /></label>
@@ -246,18 +254,18 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
         {sec === 'privacy' && <Privacy st={st} a={a} />}
 
         {sec === 'sources' && (<>
-          <Head icon="rss" title="Where Autopilot looks" text="Public job boards and blogs that publish a feed (RSS or Atom). No scraping and no logins. Briefs from your Services page are always included." />
+          <Head icon="rss" title="Where Autopilot looks" text="Five job boards are already built in (Settings → Jobs). Add more here: a company’s careers page on Greenhouse, Lever or Ashby (e.g. https://jobs.lever.co/company), or any RSS or Atom feed. No scraping and no logins. Briefs from your Services page are always included." />
           <div className={u.secForm}>
-            {sources.length === 0 && <div className={u.now}>No feeds yet. Add one below, for example a remote design jobs board’s RSS link.</div>}
+            {sources.length === 0 && <div className={u.now}>Nothing added yet. Paste a company’s careers page (Greenhouse, Lever or Ashby) or an RSS feed below.</div>}
             {sources.map((x) => <div key={x.id} className={u.srcRow}><span className={u.pill} style={{ background: x.kind === 'jobs' ? '#16a34a1a' : '#6366f11a', color: x.kind === 'jobs' ? '#15803d' : '#4f46e5' }}>{x.kind === 'jobs' ? 'Jobs' : 'Clients'}</span><span title={x.url}>{x.label || x.url}</span><form action={A.removeSourceAction}><Hidden id={x.id} /><Submit small kind="danger" pending="Removing…">Remove</Submit></form></div>)}
             <form action={A.addSourceAction} className={u.secForm}>
-              <div className={u.q}><b>Add a feed</b>
+              <div className={u.q}><b>Add a careers page or feed</b>
                 <div className={u.chips}><label className={u.chip}><input type="radio" name="kind" value="jobs" defaultChecked />Jobs</label><label className={u.chip}><input type="radio" name="kind" value="leads" />Clients</label></div></div>
               <div className={u.two}>
                 <input className={u.input} name="label" placeholder="Name, e.g. Remote design jobs" />
-                <input className={u.input} name="url" type="url" placeholder="Feed link, https://…" required pattern="https://.*" />
+                <input className={u.input} name="url" type="url" placeholder="Careers page or feed link, https://…" required pattern="https://.*" />
               </div>
-              <div><Submit pending="Adding…" icon={<Icon name="plus" size={16} />}>Add feed</Submit></div>
+              <div><Submit pending="Adding…" icon={<Icon name="plus" size={16} />}>Add</Submit></div>
             </form>
           </div>
         </>)}

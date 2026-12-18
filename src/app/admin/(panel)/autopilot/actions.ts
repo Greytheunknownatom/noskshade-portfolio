@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireSession } from '@/lib/admin/auth';
 import { db, type Auth } from '@/lib/autopilot/db';
 import * as engine from '@/lib/autopilot/engine';
-import { PLATFORMS, DAYS, mergeSettings, type APSettings } from '@/lib/autopilot/defaults';
+import { PLATFORMS, DAYS, mergeSettings, readJobsForm, type APSettings } from '@/lib/autopilot/defaults';
 
 const PATH = '/admin/autopilot';
 async function auth(): Promise<Auth> { return { token: (await requireSession()).token }; }
@@ -30,7 +30,7 @@ export async function scanAction(_: RunResult): Promise<RunResult> {
   try {
     const a = await auth(); const r = await engine.scan(a); done();
     const found = r.jobs || r.leads ? `Done: found ${plural(r.leads, 'client')} and ${plural(r.jobs, 'job')}.` : 'Done: nothing new this time.';
-    const hint = r.sources === 0 ? ' Add a jobs or clients feed in Settings → Sources to find more.' : r.errors ? ` ${plural(r.errors, 'feed')} couldn't be read.` : '';
+    const hint = r.failed.length ? ` Couldn't read: ${r.failed.slice(0, 4).join(', ')}. It will try again next time.` : r.boards === 0 && r.sources === 0 ? ' The job boards were read recently; they are read again within a few hours.' : '';
     return { ok: true, at: Date.now(), message: found + hint };
   } catch (e) { return { ok: false, at: Date.now(), message: `Couldn't search: ${(e as Error).message.slice(0, 160)}` }; }
 }
@@ -86,9 +86,7 @@ export async function saveSettingsAction(_: RunResult, f: FormData): Promise<Run
       n.autonomy = { ...cur.autonomy, publish: int(f, 'a_publish', 3) }; // messages and applications are always sent by you
       n.pitchFmt = int(f, 'pitchFmt', 2); n.pitchChan = int(f, 'pitchChan', 2);
     } else if (sec === 'jobs') {
-      n.skills = String(f.get('skills') || '').split(',').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 40);
-      n.minMatch = Math.min(95, Math.max(30, Number(f.get('minMatch')) || 60));
-      n.signature = String(f.get('signature') || '').slice(0, 120);
+      Object.assign(n, readJobsForm(f));
     } else if (sec === 'privacy') {
       n.privacy = Object.fromEntries([...f.entries()].filter(([k]) => k.startsWith('priv_')).map(([k, v]) => [k.slice(5, 200), (['share', 'blur', 'never'].includes(String(v)) ? v : 'share') as 'share']));
     } else return { ok: false, at: Date.now(), message: 'Unknown section.' };

@@ -16,12 +16,19 @@ export const CHANNELS = [
 ];
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
+// Job search: which design roles, levels and job boards to use (labels live in jobsearch.ts).
+export const ROLE_IDS = ['product', 'engineer', 'brand', 'systems'] as const;
+export const JOB_LEVEL_IDS = ['junior', 'mid', 'senior', 'lead'] as const;
+export const BOARD_IDS = ['himalayas', 'jobicy', 'remoteok', 'wwr', 'remotive'] as const;
+
 export interface APSettings {
   tone: number; avoid: string; perWeek: number; days: Record<string, boolean>; postTime: string; utcOffsetHours: number;
   platforms: Record<string, boolean>;
   autonomy: { publish: number; outreach: number; jobs: number };
   pitchFmt: number; pitchChan: number; skills: string[]; minMatch: number; signature: string;
   privacy: Record<string, 'share' | 'blur' | 'never'>; // item key → how it may be posted
+  roles: Record<string, boolean>; levels: Record<string, boolean>; boards: Record<string, boolean>;
+  boardRuns: Record<string, string>; // when each board was last read (set by the search itself, never by a form)
 }
 
 export const DEFAULT_SETTINGS: APSettings = {
@@ -33,6 +40,10 @@ export const DEFAULT_SETTINGS: APSettings = {
   pitchFmt: 0, pitchChan: 0,
   skills: ['product designer', 'ui/ux', 'ux designer', 'ui designer', 'design system', 'brand identity', 'brand designer', 'web designer', 'figma', 'fintech', 'edtech', 'mobile app', 'product design'],
   minMatch: 60, signature: 'Philip Nosike, Product Designer', privacy: {},
+  roles: { product: true, engineer: true, brand: true, systems: true },
+  levels: { junior: false, mid: true, senior: true, lead: true },
+  boards: { himalayas: true, jobicy: true, remoteok: true, wwr: true, remotive: true },
+  boardRuns: {},
 };
 
 export function mergeSettings(saved: Partial<APSettings> | null | undefined): APSettings {
@@ -43,5 +54,21 @@ export function mergeSettings(saved: Partial<APSettings> | null | undefined): AP
     platforms: { ...DEFAULT_SETTINGS.platforms, ...(s.platforms || {}) },
     autonomy: { ...DEFAULT_SETTINGS.autonomy, ...(s.autonomy || {}) },
     privacy: { ...(s.privacy || {}) },
+    roles: { ...DEFAULT_SETTINGS.roles, ...(s.roles || {}) },
+    levels: { ...DEFAULT_SETTINGS.levels, ...(s.levels || {}) },
+    boards: { ...DEFAULT_SETTINGS.boards, ...(s.boards || {}) },
+    boardRuns: { ...(s.boardRuns || {}) },
+  };
+}
+
+/** The Jobs settings form. Only these named fields are read; anything else sent with the form (boardRuns, privacy…) is ignored. */
+export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, 'skills' | 'minMatch' | 'signature' | 'roles' | 'levels' | 'boards'> {
+  return {
+    skills: String(f.get('skills') || '').split(',').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 40),
+    minMatch: Math.min(95, Math.max(30, Number(f.get('minMatch')) || 60)),
+    signature: String(f.get('signature') || '').slice(0, 120),
+    roles: Object.fromEntries(ROLE_IDS.map((r) => [r, f.get('role_' + r) === 'on'])),
+    levels: Object.fromEntries(JOB_LEVEL_IDS.map((l) => [l, f.get('lvl_' + l) === 'on'])),
+    boards: Object.fromEntries(BOARD_IDS.map((b) => [b, f.get('board_' + b) === 'on'])),
   };
 }

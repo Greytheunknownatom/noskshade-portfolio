@@ -308,5 +308,41 @@
     "Every part of the stay in one place, and a guide that remembers you.\n\nRun a hotel, apartment or resort? I can build this for you.\n\nThe case study:\nhttps://thenoskshade.netlify.app/blog/designing-nnoo"
    ]
   }
+ },
+ "designing-blissbill": {
+  "slides": [
+   "slide-01.jpg",
+   "slide-02.jpg",
+   "slide-03.jpg",
+   "slide-04.jpg",
+   "slide-05.jpg",
+   "slide-06.jpg",
+   "slide-07.jpg",
+   "slide-08.jpg",
+   "slide-09.jpg",
+   "slide-10.jpg"
+  ],
+  "video": "tiktok.mp4",
+  "seconds": 28,
+  "instagram": "BlissBill: pay small bills in a few taps 💳📱\n\nAirtime, data, electricity, cable and a virtual card in one Nigerian app, in light and dark mode, in a voice that sounds like home (Oya enter!).\n\nSwipe through the redesign →\n\nFull story (link in bio):\nhttps://thenoskshade.netlify.app/blog/designing-blissbill/\n\n#productdesign #uxdesign #fintech #appdesign #darkmode #nigeria #noskshade",
+  "tiktok": "I redesigned a Nigerian bill payment app: your money first, sign-up one question at a time, and a dark mode for late-night payments. #productdesign #fintech #appdesign #uxdesign #nigeria #designtok",
+  "url": "https://thenoskshade.netlify.app/blog/designing-blissbill/",
+  "pdf": "linkedin-carousel.pdf",
+  "linkedin": "Airtime on Monday. Data on Wednesday. An electricity token when the meter starts beeping. The TV subscription before the match.\n\nIn Nigeria, each one is bought somewhere different: a bank app, a USSD code, an agent down the road.\n\nBlissBill puts them behind one balance. I took its flat first concept and redesigned the whole app:\n→ Your money first, with the six most-used services one tap away\n→ Sign-up in three steps, one question at a time\n→ A selfie check that explains itself before the camera opens\n→ A virtual card that carries the brand\n→ A full dark mode, because most people pay bills at night\n\nSeven flows, 33 key screens, two themes, one design system.\n\nOne thing I'd test next: does the friendly Pidgin microcopy still feel friendly when a payment fails?\n\nFull story 👉 https://thenoskshade.netlify.app/blog/designing-blissbill/\n\n#ProductDesign #Fintech #UXDesign #Nigeria #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-03.jpg",
+    "slide-06.jpg",
+    "slide-08.jpg"
+   ],
+   "thread": [
+    "In Nigeria, a normal week of small bills means a bank app, a USSD code and an agent down the road.\n\nI redesigned BlissBill to put airtime, data, electricity, cable and a virtual card behind one balance 🧵",
+    "What shaped it:\n\n→ Bills are many and small, so top services sit one tap from home\n→ Trust comes before money: NIN, BVN and selfie checks must feel guided\n→ Pidgin makes it feel local: \"Oya enter\", \"You sabi!\"\n→ People pay at night, so dark mode from day one",
+    "Sign-up is three steps, one question each. Every screen says \"Step 1 of 3\" and Next stays off until the step is done.\n\nThe selfie check explains what to do before the camera opens, then lets you proceed or retake.",
+    "One app, two moods. The gold pattern, illustrations and colours stay the same in light and dark. Only surfaces and text switch.\n\nA tester: \"I pay most bills at night. Dark mode is easier on my eyes.\"",
+    "7 flows, 33 key screens, 2 themes, 1 design system.\n\nNext I'd test whether the Pidgin still feels friendly when a payment fails.\n\nFull story:\nhttps://thenoskshade.netlify.app/blog/designing-blissbill"
+   ]
+  }
  }
 }

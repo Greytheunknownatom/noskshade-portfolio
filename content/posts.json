@@ -1,5 +1,179 @@
 [
  {
+  "slug": "designing-blissbill",
+  "title": "Designing BlissBill: a bill payment app that talks like its users",
+  "excerpt": "How I redesigned a Nigerian bill payment app: balance first, sign-up one question at a time, a selfie check that explains itself, and a full dark mode.",
+  "category": "uiux",
+  "publishedAt": "2026-12-18",
+  "readMinutes": 3,
+  "cover": "/assets/blissbill/post-cover.webp",
+  "coverAlt": "BlissBill on three phones: home in dark mode, home in light mode and the Prime virtual card",
+  "tags": [
+   "blissbill",
+   "fintech",
+   "product design",
+   "mobile app",
+   "dark mode"
+  ],
+  "featured": false,
+  "status": "published",
+  "blocks": [
+   [
+    "p",
+    "Think about a normal week of small payments in Nigeria. Airtime on Monday, a data bundle on Wednesday, an electricity token when the meter starts beeping, and the TV subscription before the match. Each one bought somewhere different: a bank app, a USSD code, an agent down the road."
+   ],
+   [
+    "p",
+    "BlissBill puts all of them behind one balance. It’s a bill payment app for young Nigerians who top up often, in small amounts, and want it to feel quick, safe and familiar. I took its flat first concept and redesigned the whole app. This is what changed and why."
+   ],
+   [
+    "h",
+    "What shaped the design"
+   ],
+   [
+    "l",
+    [
+     "Bills are many and small. The services people use most need to be one tap from home.",
+     "Trust comes before money. A wallet needs NIN, BVN and a selfie check, so those steps have to feel guided, not like a form.",
+     "Tone builds familiarity. Short Pidgin phrases like “Oya enter” and “You sabi!” make a finance app feel local and friendly.",
+     "Phones are used day and night. Many sessions happen late, on low brightness, so a full dark mode was in scope from the start."
+    ]
+   ],
+   [
+    "h",
+    "From a flat concept to a warmer app"
+   ],
+   [
+    "p",
+    "The first concept had a solid yellow header, dark tiles and features framed like marketing posters. It looked busy and told you very little. The redesign starts with your money on a patterned gold card, groups the services, makes room for one offer and brings in illustrated people."
+   ],
+   [
+    "img",
+    "/assets/blissbill/a-before-after.webp",
+    "BlissBill concept v1 next to the redesigned home screen",
+    "Before and after: the home screen.",
+    "560px"
+   ],
+   [
+    "h",
+    "Reading the home screen"
+   ],
+   [
+    "l",
+    [
+     "Balance first. “All your money!” sits on the card, with Add Money right on it and a toggle to hide the amount.",
+     "Six services up front: airtime, data, cable, electricity, flights and WAEC, with See more for the rest.",
+     "Room for offers. One wide banner in teal and gold, between services and extras.",
+     "Four tabs: Home, Wallet, History and Me, with the active tab in gold."
+    ]
+   ],
+   [
+    "h",
+    "Sign-up, one question at a time"
+   ],
+   [
+    "p",
+    "Sign-up is three steps: your phone number, then your name and date of birth, then a password and PIN. Every screen says “Step 1 of 3”, and Next stays off until the step is complete, so you always know how far you are and never submit half an answer."
+   ],
+   [
+    "img",
+    "/assets/blissbill/a-signup.webp",
+    "BlissBill sign-up: phone number step and create PIN step",
+    "Three steps, one question each.",
+    "560px"
+   ],
+   [
+    "h",
+    "A selfie check that explains itself"
+   ],
+   [
+    "p",
+    "Identity checks are where people give up, or get nervous about their money. So the selfie step explains what to do before the camera opens (good light, ears visible), shows an illustrated upload state, then your photo with Proceed and Retake."
+   ],
+   [
+    "img",
+    "/assets/blissbill/a-selfie.webp",
+    "BlissBill selfie instructions and the taken photo with Proceed and Retake",
+    "Instructions first, then proceed or retake.",
+    "560px"
+   ],
+   [
+    "h",
+    "A card that carries the brand"
+   ],
+   [
+    "p",
+    "The Prime virtual card uses the same gold pattern and illustration as the app, and you choose Visa or Mastercard. It should feel like part of BlissBill, not a generic plastic card pasted in."
+   ],
+   [
+    "img",
+    "/assets/blissbill/a-card.webp",
+    "BlissBill virtual card: empty state and the Prime card with Visa or Mastercard",
+    "From no card to your own Prime card.",
+    "560px"
+   ],
+   [
+    "h",
+    "One app, two moods"
+   ],
+   [
+    "p",
+    "Every screen exists in light and dark. The gold pattern, illustrations and service colours stay the same; only the surfaces and text switch. That way every screen still reads as BlissBill, at noon or at midnight."
+   ],
+   [
+    "img",
+    "/assets/blissbill/a-light-dark.webp",
+    "BlissBill home screen in light mode and dark mode",
+    "The same home, light and dark.",
+    "560px"
+   ],
+   [
+    "p",
+    "The trade-off: a full dark mode doubled the states to design and maintain. Most sessions happen at night, so it was worth it from day one. Light and dark values live side by side in the design system, so one change lands in both."
+   ],
+   [
+    "h",
+    "What people told us"
+   ],
+   [
+    "p",
+    "People who buy airtime and data and pay bills tried both versions of the app. Three things came up again and again:"
+   ],
+   [
+    "l",
+    [
+     "“Airtime and data are on the home screen, so I can top up in a few taps.”",
+     "“I check the meter details twice before paying. Showing them before I confirm makes me relax.”",
+     "“I pay most bills at night. Dark mode is easier on my eyes.”"
+    ]
+   ],
+   [
+    "h",
+    "What shipped"
+   ],
+   [
+    "p",
+    "Seven flows designed end to end, 33 key screens, two themes and 11 bill and money services: onboarding, sign-up with identity checks, home and wallet, bill payments and the virtual card, all built on one set of colours, type and components."
+   ],
+   [
+    "p",
+    "Next, I’d test whether the Pidgin microcopy still feels friendly when something goes wrong, like a failed payment. “You sabi!” is lovely on success. On an error, it could feel like the app is laughing at you."
+   ],
+   [
+    "q",
+    "Pay small bills in a few taps, in a voice that sounds like home."
+   ],
+   [
+    "cta",
+    "Building a fintech or payments product? I can design it end to end.",
+    "/work/blissbill",
+    "Read the full case study →",
+    "",
+    "blue"
+   ]
+  ]
+ },
+ {
   "slug": "how-i-rebuilt-my-portfolio",
   "title": "I rebuilt my portfolio into a studio. Here’s everything that broke.",
   "excerpt": "From one 766 KB HTML file to a Next.js site with its own admin, price estimates and a 3D gallery. The decisions, the bugs and what I learned.",

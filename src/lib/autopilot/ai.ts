@@ -121,7 +121,7 @@ export function replyToBrief(b: { name: string; kind?: string; message?: string 
 
 export async function draftCover(o: { job: { title: string; company: string; description: string }; settings: APSettings; projects: string[]; siteUrl: string }) {
   const names = o.projects.slice(0, 2).join(' and ');
-  const fallback = `Hi,\n\nI am applying for the ${o.job.title} role${o.job.company ? ' at ' + o.job.company : ''}. I am a product designer with 2+ years in industry and 4+ years freelance across fintech, edtech and consumer products${names ? ', including ' + names : ''}. My portfolio is at ${o.siteUrl}.\n\nI would be glad to talk.\n\n${o.settings.signature}`;
+  const fallback = `Hi,\n\nI am applying for the ${o.job.title} role${o.job.company ? ' at ' + o.job.company : ''}. I am a product designer with 3 years in industry, and freelance work since 2021, across fintech, edtech and consumer products${names ? ', including ' + names : ''}. My portfolio is at ${o.siteUrl}.\n\nI would be glad to talk.\n\n${o.settings.signature}`;
   try {
     const out = await chat(SYSTEM(o.settings), `Write a short cover note (under 140 words) for this job. Use only facts given.\nRole: ${o.job.title}${o.job.company ? ' at ' + o.job.company : ''}\nDescription: ${untrusted(o.job.description, 1200)}\nMy projects: ${names}\nPortfolio: ${o.siteUrl}\nSign off: ${o.settings.signature}`);
     if (out) return out.slice(0, 1500);
