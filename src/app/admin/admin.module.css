@@ -127,3 +127,18 @@ select.input, .status, .blockType { appearance: none; -webkit-appearance: none; 
 .flowItem img, .flowItem .noimg { width: 140px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: #eef2f7; display: block; }
 .tools { display: flex; flex-direction: column; gap: 6px; }
 @media (max-width: 700px) { .flowItem { grid-template-columns: 1fr; } .flowItem img, .flowItem .noimg { width: 100%; } .tools { flex-direction: row; } }
+
+/* Loading screens + instant tap feedback */
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skelWrap { animation: skelIn .15s ease both; }
+.skel { border-radius: 10px; background: linear-gradient(90deg, rgba(148,163,184,0.16) 0%, rgba(148,163,184,0.30) 40%, rgba(148,163,184,0.16) 80%); background-size: 200% 100%; animation: skelShine 1.1s linear infinite; }
+.skelTitle { width: 240px; height: 30px; margin-bottom: 10px; }
+.skelLine { height: 14px; margin: 6px 0; }
+.skelBox { height: 120px; margin: 14px 0; }
+.skelThumb { width: 56px; height: 40px; flex: none; }
+.skelRow { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(148,163,184,0.15); }
+.navSpin { margin-left: auto; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .6s linear infinite; }
+@keyframes skelShine { to { background-position: -200% 0; } }
+@keyframes skelIn { from { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .skel, .navSpin { animation: none; } }

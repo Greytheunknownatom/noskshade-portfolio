@@ -38,6 +38,32 @@ export async function listAllPosts(s: Session): Promise<Post[]> {
   return list.sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
 }
 
+/** Lighter list for tables and counts: everything except the article body (which can be large). */
+export async function listPostSummaries(s: Session): Promise<Post[]> {
+  if (!supabaseOn) return listAllPosts(s);
+  const rows = await sb<any[]>(s, '/rest/v1/posts?select=slug,title,excerpt,category,published_at,read_minutes,cover,cover_alt,tags,featured,status&order=published_at.desc');
+  return rows.map(fromRow);
+}
+
+/** One post, fetched by its address only (instead of loading every post to find it). */
+export async function getPostAdmin(s: Session, slug: string): Promise<Post | undefined> {
+  if (!supabaseOn) return (await listAllPosts(s)).find((p) => p.slug === slug);
+  const rows = await sb<any[]>(s, `/rest/v1/posts?select=*&slug=eq.${encodeURIComponent(slug)}&limit=1`);
+  return rows[0] ? fromRow(rows[0]) : undefined;
+}
+
+/** Only one post can be featured: switch the flag off on every other post in a single request. */
+export async function unfeatureOtherPosts(s: Session, keep: string[]) {
+  if (!supabaseOn) {
+    const list = await readLocal<Post[]>('posts.json', []);
+    return writeLocal('posts.json', list.map((p) => (keep.includes(p.slug) ? p : { ...p, featured: false })));
+  }
+  const not = keep.filter(Boolean).map((k) => `"${k.replace(/"/g, '')}"`).join(',');
+  await sb(s, `/rest/v1/posts?featured=eq.true${not ? `&slug=not.in.(${encodeURIComponent(not)})` : ''}`, {
+    method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ featured: false }),
+  });
+}
+
 export async function savePost(s: Session, post: Post, originalSlug?: string) {
   if (supabaseOn) {
     if (originalSlug && originalSlug !== post.slug) await sb(s, `/rest/v1/posts?slug=eq.${encodeURIComponent(originalSlug)}`, { method: 'DELETE' });
@@ -113,6 +139,19 @@ export async function uploadImage(s: Session, file: File): Promise<string> {
 export async function listCasesAdmin(s: Session): Promise<CaseStudy[]> {
   if (supabaseOn) return sb<CaseStudy[]>(s, '/rest/v1/case_studies?select=*&order=sort_order.asc');
   return readLocal<CaseStudy[]>('cases.json', []);
+}
+
+/** Case study list for the grid: only the fields the cards show. */
+export async function listCaseCards(s: Session): Promise<CaseStudy[]> {
+  if (supabaseOn) return sb<CaseStudy[]>(s, '/rest/v1/case_studies?select=slug,title,kind,status,card&order=sort_order.asc');
+  return readLocal<CaseStudy[]>('cases.json', []);
+}
+
+/** One case study by its address. */
+export async function getCaseAdmin(s: Session, slug: string): Promise<CaseStudy | undefined> {
+  if (!supabaseOn) return (await readLocal<CaseStudy[]>('cases.json', [])).find((c) => c.slug === slug);
+  const rows = await sb<CaseStudy[]>(s, `/rest/v1/case_studies?select=*&slug=eq.${encodeURIComponent(slug)}&limit=1`);
+  return rows[0];
 }
 
 export async function saveCase(s: Session, c: CaseStudy, originalSlug?: string) {

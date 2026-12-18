@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import meta from '@/legacy/cases-meta.json';
 import { requireSessionForPage } from '@/lib/admin/page';
-import { listCasesAdmin } from '@/lib/admin/data';
+import { getCaseAdmin } from '@/lib/admin/data';
 import type { CaseStudy } from '@/lib/content/types';
 import CaseEditor from './CaseEditor';
 
@@ -13,7 +13,7 @@ export default async function EditCase({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const blank = (o: Partial<CaseStudy>): CaseStudy => ({ slug: '', title: '', kind: '', sort_order: 100, status: 'draft', card: {}, brief: {}, sections: [], ...o });
   if (slug === 'new') return <CaseEditor c={blank({ card: { custom: true, flow: [] }, sections: [{ h: 'The challenge', p: '' }] })} isNew />;
-  const row = (await listCasesAdmin(session)).find((r) => r.slug === slug);
+  const row = await getCaseAdmin(session, slug);
   const m = M[slug];
   if (!row && !m) notFound();
   // A designed case study with no edits yet starts empty: blank fields keep the designed text.

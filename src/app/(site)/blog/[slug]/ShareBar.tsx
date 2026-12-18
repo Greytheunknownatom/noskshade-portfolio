@@ -6,11 +6,15 @@
 // (or opens the phone's share menu with them), copies the caption, and opens the app. Ported from the old site.
 import React, { useEffect, useRef, useState } from 'react';
 
-export interface SocialEntry { slides: string[]; video: string; seconds: number; instagram: string; tiktok: string; url: string; pdf?: string; linkedin?: string }
-type Kind = 'ig' | 'tt' | 'li';
+export interface XThread { images: string[]; thread: string[] }
+export interface SocialEntry { slides: string[]; video: string; seconds: number; instagram: string; tiktok: string; url: string; pdf?: string; linkedin?: string; x?: XThread }
+type Kind = 'ig' | 'tt' | 'li' | 'x';
 type Fmt = '' | 'pdf' | 'video' | 'link';
 
-const APP: Record<Kind, string> = { ig: 'Instagram', tt: 'TikTok', li: 'LinkedIn' };
+const APP: Record<Kind, string> = { ig: 'Instagram', tt: 'TikTok', li: 'LinkedIn', x: 'X' };
+// X counts every link as 23 characters.
+const xLen = (t: string) => t.replace(/https?:\/\/\S+/g, 'x'.repeat(23)).length;
+const xIntent = (t: string) => `https://x.com/intent/post?text=${encodeURIComponent(t)}`;
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const mime = (u: string) => (u.endsWith('.mp4') ? 'video/mp4' : u.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
 const copy = (t: string) => { try { navigator.clipboard?.writeText(t).catch(() => {}); } catch { /* clipboard blocked */ } };
@@ -23,13 +27,15 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
   const [liFmt, setLiFmt] = useState<Fmt>('pdf');
   const [msg, setMsg] = useState('');
   const [capCopied, setCapCopied] = useState(false);
+  const [xCopied, setXCopied] = useState(-1);
   const cache = useRef<Record<string, File[] | null>>({});
 
   const fmt: Fmt = kind === 'li' ? liFmt : '';
-  const text = (k: Kind | null) => (!d ? '' : k === 'tt' ? d.tiktok : k === 'li' ? (d.linkedin || liText) : d.instagram);
+  const text = (k: Kind | null) => (!d ? '' : k === 'x' ? (d.x?.thread[0] ?? '') : k === 'tt' ? d.tiktok : k === 'li' ? (d.linkedin || liText) : d.instagram);
   const urls = (k: Kind, f: Fmt) => {
     if (!d) return [] as string[];
     if (k === 'ig') return d.slides.map((s) => base + s);
+    if (k === 'x') return (d.x?.images ?? []).map((s) => base + s);
     if (k === 'tt' || f === 'video') return [base + d.video];
     if (f === 'pdf' && d.pdf) return [base + d.pdf];
     return [];
@@ -86,7 +92,8 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
     });
   };
 
-  const open = (k: Kind) => { prefetch(k, k === 'li' ? liFmt : ''); setKind(k); setMsg(''); setCapCopied(false); };
+  const open = (k: Kind) => { prefetch(k, k === 'li' ? liFmt : ''); setKind(k); setMsg(''); setCapCopied(false); setXCopied(-1); };
+  const copyX = (i: number) => { const done = () => setXCopied(i); navigator.clipboard?.writeText(d?.x?.thread[i] ?? '').then(done, done); };
   const close = () => { setKind(null); setMsg(''); };
   useEffect(() => {
     if (!kind) return;
@@ -101,7 +108,8 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
   const openLi = () => (d ? open('li') : window.open(liUrl, '_blank', 'noopener'));
   const copyLink = () => { const done = () => { setCopied(true); setTimeout(() => setCopied(false), 2200); }; navigator.clipboard?.writeText(url).then(done, done); };
 
-  const ig = kind === 'ig', tt = kind === 'tt', li = kind === 'li';
+  const ig = kind === 'ig', tt = kind === 'tt', li = kind === 'li', xx = kind === 'x';
+  const thread = d?.x?.thread ?? [];
   const app = kind ? APP[kind] : '';
   const nSlides = d?.slides.length ?? 0, secs = d?.seconds ?? 0;
   const FM: { id: Fmt; label: string; sub: string }[] = [
@@ -109,16 +117,17 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
     { id: 'video', label: 'Video', sub: `${secs} seconds, vertical` },
     { id: 'link', label: 'Link only', sub: 'Text + picture card' },
   ];
-  const step3 = ig ? 'Tap + › Post, pick the slides from your gallery in order, then paste the caption. It’s already copied.'
+  const step3 = xx ? 'In X, attach the 4 images to the first post. Then tap + under it to add each next post below in order: copy them one by one from the list. Post all.'
+    : ig ? 'Tap + › Post, pick the slides from your gallery in order, then paste the caption. It’s already copied.'
     : tt ? 'Tap + › Upload, pick the video from your gallery, then paste the caption. It’s already copied.'
     : fmt === 'pdf' ? 'In the post box, tap + › Add a document, choose the PDF and give it a title. Your text is filled in (if not, paste it: it’s copied). Post.'
     : fmt === 'video' ? 'In the post box, tap the video icon and choose the video. Your text is filled in (if not, paste it: it’s copied). Post.'
     : 'Your text is filled in, with the picture card that links to the post. If the text is missing, paste it: it’s copied. Post.';
-  const accent = ig ? '#be185d' : tt ? '#111111' : '#0a66c2';
-  const btnBg = ig ? 'linear-gradient(135deg,#f58529,#dd2a7b 50%,#8134af)' : tt ? '#111111' : '#0a66c2';
-  const saveLabel = ig ? `Save all ${nSlides} slides to your phone` : tt ? 'Save the video to your phone' : fmt === 'pdf' ? 'Save the carousel (PDF)' : fmt === 'video' ? 'Save the video' : 'Copy the post text';
-  const appUrl = ig ? 'https://www.instagram.com/' : tt ? 'https://www.tiktok.com/upload' : liUrl;
-  const showSlides = ig || fmt === 'pdf', showVideo = tt || fmt === 'video', showLink = fmt === 'link';
+  const accent = xx ? '#111111' : ig ? '#be185d' : tt ? '#111111' : '#0a66c2';
+  const btnBg = xx ? '#111111' : ig ? 'linear-gradient(135deg,#f58529,#dd2a7b 50%,#8134af)' : tt ? '#111111' : '#0a66c2';
+  const saveLabel = xx ? 'Save the 4 images to your phone' : ig ? `Save all ${nSlides} slides to your phone` : tt ? 'Save the video to your phone' : fmt === 'pdf' ? 'Save the carousel (PDF)' : fmt === 'video' ? 'Save the video' : 'Copy the post text';
+  const appUrl = xx ? xIntent(thread[0] ?? '') : ig ? 'https://www.instagram.com/' : tt ? 'https://www.tiktok.com/upload' : liUrl;
+  const showSlides = ig || fmt === 'pdf', showX = xx, showVideo = tt || fmt === 'video', showLink = fmt === 'link';
   const showMore = tt || (li && fmt !== 'link');
   const pill: React.CSSProperties = { cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px', height: '38px', padding: '0 16px', borderRadius: '50px', border: 'none', fontSize: '12px', fontWeight: 800, color: '#ffffff' };
 
@@ -128,7 +137,11 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
         <div style={{ fontSize: '13px', fontWeight: 800, color: '#111111' }}>Share this post</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
           <button data-blogbtn="1" type="button" onClick={openLi} style={{ ...pill, background: '#0a66c2' }}><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3V9.5Zm7 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5Z"></path></svg>LinkedIn</button>
-          <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener" style={{ display: 'inline-flex', alignItems: 'center', height: '38px', padding: '0 16px', borderRadius: '50px', background: 'rgba(255,255,255,0.75)', border: '1.5px solid rgba(0,0,0,0.08)', fontSize: '12px', fontWeight: 700, color: '#111111', textDecoration: 'none' }}>X</a>
+          {d?.x ? (
+            <button data-blogbtn="1" type="button" onClick={() => open('x')} style={{ ...pill, background: '#111111' }}><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2h7l4.8 6.4L18.2 2Zm-1.2 18h1.9L7.1 3.9H5.1L17 20Z"></path></svg>X</button>
+          ) : (
+            <a href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener" style={{ display: 'inline-flex', alignItems: 'center', height: '38px', padding: '0 16px', borderRadius: '50px', background: 'rgba(255,255,255,0.75)', border: '1.5px solid rgba(0,0,0,0.08)', fontSize: '12px', fontWeight: 700, color: '#111111', textDecoration: 'none' }}>X</a>
+          )}
           {d && (<>
             <button data-blogbtn="1" type="button" onClick={() => open('ig')} style={{ ...pill, background: 'linear-gradient(135deg,#f58529,#dd2a7b 50%,#8134af)' }}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" strokeWidth="2"></rect><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" strokeWidth="2"></circle><circle cx="17.3" cy="6.7" r="1.3" fill="#fff"></circle></svg>Instagram</button>
             <button data-blogbtn="1" type="button" onClick={() => open('tt')} style={{ ...pill, background: '#111111' }}><svg width="13" height="14" viewBox="0 0 24 26" aria-hidden="true"><path d="M17 1c.4 3.1 2.2 5 5 5.3v4c-1.9.1-3.6-.5-5-1.5v8.4c0 4.3-3.4 7.8-7.6 7.8S1.8 21.5 1.8 17.2c0-4.6 4-8.1 8.6-7.6v4.2c-.4-.1-.8-.2-1.2-.2-1.9 0-3.4 1.6-3.4 3.6s1.5 3.6 3.4 3.6c2 0 3.6-1.6 3.6-3.7V1h4.2Z" fill="#25F4EE" transform="translate(-0.6,-0.4)"></path><path d="M17 1c.4 3.1 2.2 5 5 5.3v4c-1.9.1-3.6-.5-5-1.5v8.4c0 4.3-3.4 7.8-7.6 7.8S1.8 21.5 1.8 17.2c0-4.6 4-8.1 8.6-7.6v4.2c-.4-.1-.8-.2-1.2-.2-1.9 0-3.4 1.6-3.4 3.6s1.5 3.6 3.4 3.6c2 0 3.6-1.6 3.6-3.7V1h4.2Z" fill="#FE2C55" transform="translate(0.6,0.4)"></path><path d="M17 1c.4 3.1 2.2 5 5 5.3v4c-1.9.1-3.6-.5-5-1.5v8.4c0 4.3-3.4 7.8-7.6 7.8S1.8 21.5 1.8 17.2c0-4.6 4-8.1 8.6-7.6v4.2c-.4-.1-.8-.2-1.2-.2-1.9 0-3.4 1.6-3.4 3.6s1.5 3.6 3.4 3.6c2 0 3.6-1.6 3.6-3.7V1h4.2Z" fill="#ffffff"></path></svg>TikTok</button>
@@ -142,9 +155,9 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
           <div role="dialog" aria-modal="true" aria-label={`Share to ${app}`} onClick={(e) => e.stopPropagation()} style={{ position: 'relative', width: '100%', maxWidth: '720px', maxHeight: 'calc(100vh - 32px)', overflow: 'auto', borderRadius: '28px', background: '#f8f8f6', boxShadow: '0 30px 80px rgba(0,0,0,0.35)', padding: 'clamp(20px, 3vw, 32px)', boxSizing: 'border-box', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
               <div>
-                <div style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em', color: accent }}>{ig ? `Instagram carousel · ${nSlides} slides` : tt ? `TikTok video · ${secs} seconds` : 'LinkedIn post'}</div>
+                <div style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em', color: accent }}>{xx ? `X thread · ${thread.length} posts` : ig ? `Instagram carousel · ${nSlides} slides` : tt ? `TikTok video · ${secs} seconds` : 'LinkedIn post'}</div>
                 <h2 style={{ margin: '6px 0 0', fontSize: '24px', fontWeight: 800, letterSpacing: '-0.02em', color: '#111111' }}>Share to {app}</h2>
-                <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.6, color: '#4b5563' }}>{ig ? 'A ready-made carousel. Instagram doesn’t accept a full carousel from a website, so save the slides, then post them from the app. Tap any single slide to send just that one to Instagram.' : tt ? 'A ready-made vertical video. TikTok only takes uploads inside its app, so save the video, then post it from TikTok.' : 'Choose what to post with the story. LinkedIn carousels are PDFs people swipe through.'}</p>
+                <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.6, color: '#4b5563' }}>{xx ? 'A ready-made thread. The first post carries 4 images, the rest are short follow-ups, and the last one links here. Every post fits X’s 280 characters.' : ig ? 'A ready-made carousel. Instagram doesn’t accept a full carousel from a website, so save the slides, then post them from the app. Tap any single slide to send just that one to Instagram.' : tt ? 'A ready-made vertical video. TikTok only takes uploads inside its app, so save the video, then post it from TikTok.' : 'Choose what to post with the story. LinkedIn carousels are PDFs people swipe through.'}</p>
               </div>
               <button data-blogbtn="1" type="button" aria-label="Close" onClick={close} style={{ flex: '0 0 auto', cursor: 'pointer', width: '40px', height: '40px', borderRadius: '50%', border: '1.5px solid rgba(0,0,0,0.1)', background: '#ffffff', fontSize: '18px', fontWeight: 700, color: '#111111' }}>✕</button>
             </div>
@@ -157,6 +170,15 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
               </div>
             )}
 
+            {showX && (
+              <div style={{ marginTop: '20px', display: 'flex', flexWrap: 'wrap', gap: '6px', maxWidth: '420px', borderRadius: '18px', overflow: 'hidden' }}>
+                {(d.x?.images ?? []).map((s, i) => (
+                  <button key={s} data-blogbtn="1" type="button" aria-label={`Share image ${i + 1} on its own`} onClick={() => share('x', '', i)} style={{ flex: '0 0 calc(50% - 3px)', padding: 0, border: 'none', background: 'none', cursor: 'pointer' }}>
+                    <img src={base + s} alt="" draggable={false} loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: '1 / 1', objectFit: 'cover' }} />
+                  </button>
+                ))}
+              </div>
+            )}
             {showSlides && (
               <div style={{ marginTop: '20px', display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '8px', scrollSnapType: 'x mandatory' }}>
                 {d.slides.map((s, i) => (
@@ -184,6 +206,20 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
             </ol>
             {showMore && <button data-blogbtn="1" type="button" onClick={() => share(kind, fmt)} style={{ marginTop: '12px', cursor: 'pointer', border: 'none', background: 'none', padding: '4px 0', fontSize: '13px', fontWeight: 700, color: '#0369a1', textDecoration: 'underline' }}>{li ? 'Or share straight to the LinkedIn app (phone)' : 'More share options (WhatsApp, Instagram Reels…)'}</button>}
 
+            {xx ? (
+              <ol aria-label="The thread" style={{ margin: '18px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {thread.map((p, i) => (
+                  <li key={i} style={{ padding: '14px 16px', borderRadius: '16px', border: '1.5px solid rgba(0,0,0,0.1)', background: '#ffffff' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#374151' }}>Post {i + 1} of {thread.length}{i === 0 ? ' · with the 4 images' : ''}</span>
+                      <button data-blogbtn="1" type="button" onClick={() => copyX(i)} style={{ flex: '0 0 auto', cursor: 'pointer', height: '32px', padding: '0 14px', borderRadius: '50px', border: '1.5px solid rgba(0,0,0,0.12)', background: xCopied === i ? 'rgba(34,197,94,0.12)' : '#ffffff', fontSize: '12px', fontWeight: 800, color: xCopied === i ? '#15803d' : '#111111' }}>{xCopied === i ? '✓ Copied' : 'Copy'}</button>
+                    </div>
+                    <p style={{ margin: '8px 0 0', whiteSpace: 'pre-line', fontSize: '14px', lineHeight: 1.55, color: '#1f2937', overflowWrap: 'anywhere' }}>{p}</p>
+                    <div style={{ marginTop: '6px', fontSize: '11.5px', fontWeight: 700, color: '#6b7280' }}>{xLen(p)} / 280</div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
             <div style={{ marginTop: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
                 <label htmlFor="socCaption" style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#374151' }}>{li ? 'Post text' : 'Caption'}</label>
@@ -191,6 +227,7 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
               </div>
               <textarea id="socCaption" readOnly value={text(kind)} rows={li ? 10 : 6} style={{ marginTop: '8px', width: '100%', boxSizing: 'border-box', padding: '14px 16px', borderRadius: '16px', border: '1.5px solid rgba(0,0,0,0.1)', background: '#ffffff', fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: '13px', lineHeight: 1.6, color: '#1f2937', resize: 'vertical' }}></textarea>
             </div>
+            )}
             {msg && <p role="status" style={{ margin: '12px 0 0', padding: '12px 14px', borderRadius: '12px', background: 'rgba(14,165,233,0.1)', fontSize: '13px', lineHeight: 1.55, fontWeight: 600, color: '#0c4a6e' }}>{msg}</p>}
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { requireSessionForPage } from '@/lib/admin/page';
-import { listAllPosts } from '@/lib/admin/data';
+import { getPostAdmin } from '@/lib/admin/data';
 import type { Post } from '@/lib/content/types';
 import PostEditor from './PostEditor';
 
@@ -12,7 +12,7 @@ export default async function EditPost({ params }: { params: Promise<{ slug: str
       cover: '', coverAlt: '', tags: [], featured: false, status: 'draft', blocks: [['p', '']] };
     return <PostEditor post={blank} isNew />;
   }
-  const post = (await listAllPosts(session)).find((p) => p.slug === slug);
+  const post = await getPostAdmin(session, slug);
   if (!post) notFound();
   return <PostEditor post={post} />;
 }

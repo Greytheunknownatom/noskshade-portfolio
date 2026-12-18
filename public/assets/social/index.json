@@ -184,7 +184,22 @@
   "tiktok": "My portfolio was one giant file. I rebuilt it into a studio site, and launch day still found four ways to break. Full story: link in bio. #productdesign #webdesign #buildinpublic #designtok #techtok #nigeria",
   "url": "https://thenoskshade.netlify.app/blog/how-i-rebuilt-my-portfolio/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "My portfolio used to be one 766 KB HTML file.\n\nEleven case studies, a journal and every animation in a single file. Fixing a typo meant opening it and hoping nothing else broke.\n\nSo I rebuilt it into a studio site:\n→ Pages that open fast, even on a slow phone\n→ My own admin to edit everything\n→ A price estimate for clients in two minutes\n→ A 3D hall to walk through my work\n\nThen launch day happened. Every page said \"not found\". The first brief crashed. Git asked me the same question forever. I locked myself out of my own admin.\n\nMost bugs weren't hard. They were invisible until a real person used the thing.\n\nFull story, with what I'd tell a founder 👉 https://thenoskshade.netlify.app/blog/how-i-rebuilt-my-portfolio/\n\n#ProductDesign #DesignEngineering #WebDevelopment #Noskshade"
+  "linkedin": "My portfolio used to be one 766 KB HTML file.\n\nEleven case studies, a journal and every animation in a single file. Fixing a typo meant opening it and hoping nothing else broke.\n\nSo I rebuilt it into a studio site:\n→ Pages that open fast, even on a slow phone\n→ My own admin to edit everything\n→ A price estimate for clients in two minutes\n→ A 3D hall to walk through my work\n\nThen launch day happened. Every page said \"not found\". The first brief crashed. Git asked me the same question forever. I locked myself out of my own admin.\n\nMost bugs weren't hard. They were invisible until a real person used the thing.\n\nFull story, with what I'd tell a founder 👉 https://thenoskshade.netlify.app/blog/how-i-rebuilt-my-portfolio/\n\n#ProductDesign #DesignEngineering #WebDevelopment #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-03.jpg",
+    "slide-05.jpg",
+    "slide-08.jpg"
+   ],
+   "thread": [
+    "My portfolio was one 766 KB HTML file.\n\nEvery typo fix meant editing the whole thing and hoping nothing broke.\n\nSo I rebuilt it into a real product. Here's what changed, and everything that broke on launch day 🧵",
+    "Four choices behind the rebuild:\n\n→ Pages built before you ask, served instantly\n→ One free database for posts, prices and briefs\n→ My own admin to edit the whole site without code\n→ Heavy things wait: the 3D hall loads only when asked",
+    "Then launch day.\n\nEvery page said \"not found\". The first client brief crashed. Git asked the same question forever. I locked myself out.\n\nNone of it was hard. It was just invisible until a real person used the site.",
+    "What came out of it:\n\n→ A price estimate clients can do in two minutes\n→ Story mode: a 3D hall with one exhibit per case study\n→ A site I can update without touching code",
+    "Lesson: the design was never the problem. Everything behind it was.\n\nThe full story, mistakes included:\nhttps://thenoskshade.netlify.app/blog/how-i-rebuilt-my-portfolio"
+   ]
+  }
  },
  "i-tried-to-break-my-own-site": {
   "slides": [
@@ -205,7 +220,22 @@
   "tiktok": "I tried to break my own website and three tricks worked. Here's what I fixed, in plain words. Full story: link in bio. #websecurity #productdesign #buildinpublic #techtok #designtok #nigeria",
   "url": "https://thenoskshade.netlify.app/blog/i-tried-to-break-my-own-site/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "I tried to break my own website. Three things worked.\n\nA form asks for your name, email and a message. But nothing stops someone from also sending \"status: won\". If the site saves everything it receives, a stranger just changed your data. It's called mass assignment, and it's one of the most common mistakes in AI-written code.\n\nOn my site, a stranger could:\n→ Mark their own project brief as \"Won\"\n→ Back-date a brief to 2020\n→ Add fake visits with any date\n\nNo private data leaked. But my dashboard could have lied to me.\n\nWhat I changed:\n1. Save only the boxes on the form\n2. A second wall in the database\n3. A speed limit on the form\n4. Links that can't send you somewhere else\n\nSecurity isn't only about keeping data private. It's about keeping your numbers honest.\n\nFull story 👉 https://thenoskshade.netlify.app/blog/i-tried-to-break-my-own-site/\n\n#ProductDesign #WebSecurity #DesignEngineering #BuildInPublic #Noskshade"
+  "linkedin": "I tried to break my own website. Three things worked.\n\nA form asks for your name, email and a message. But nothing stops someone from also sending \"status: won\". If the site saves everything it receives, a stranger just changed your data. It's called mass assignment, and it's one of the most common mistakes in AI-written code.\n\nOn my site, a stranger could:\n→ Mark their own project brief as \"Won\"\n→ Back-date a brief to 2020\n→ Add fake visits with any date\n\nNo private data leaked. But my dashboard could have lied to me.\n\nWhat I changed:\n1. Save only the boxes on the form\n2. A second wall in the database\n3. A speed limit on the form\n4. Links that can't send you somewhere else\n\nSecurity isn't only about keeping data private. It's about keeping your numbers honest.\n\nFull story 👉 https://thenoskshade.netlify.app/blog/i-tried-to-break-my-own-site/\n\n#ProductDesign #WebSecurity #DesignEngineering #BuildInPublic #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-04.jpg",
+    "slide-05.jpg",
+    "slide-06.jpg"
+   ],
+   "thread": [
+    "I tried to break my own website.\n\nThree things worked.\n\nNo private data leaked, but a stranger could fake my numbers. Here's how, and the 4 fixes 🧵",
+    "A form asks for your name, email and a message.\n\nNothing stops someone also sending \"status: won\".\n\nIf the site saves everything it receives, a stranger just changed your data. It's called mass assignment, and AI-written code does it a lot.",
+    "On my site, someone could:\n\n→ Mark their own brief as \"Won\"\n→ Back-date a brief to 2020\n→ Add fake visits with any date",
+    "The fixes:\n\n1. Save only the boxes the form has. Throw the rest away.\n2. Two walls: the website checks, then the database checks again.\n3. A speed limit: ten briefs every ten minutes, then \"try again\".\n4. Links can only send you to places I listed.",
+    "And every launch, 9 security checks try the same tricks again. All blocked. If one fails, I don't ship.\n\nAsk your AI one question today: which of my endpoints save the whole request?\n\nFull write-up:\nhttps://thenoskshade.netlify.app/blog/i-tried-to-break-my-own-site"
+   ]
+  }
  },
  "heatbud-1-5": {
   "slides": [
@@ -226,7 +256,22 @@
   "tiktok": "HeatBud 1.5: real photos of your city, the places you've really been, and a weather map you choose to join. Try it: heatbud.netlify.app #heatbud #appdesign #productdesign #nigeria #heatwave #designtok",
   "url": "https://thenoskshade.netlify.app/blog/heatbud-1-5/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "HeatBud 1.5 is out, the biggest update to my heat-safety app so far.\n\nThree changes:\n→ Real photos of your city instead of drawings. Drawn landmarks never quite looked like home.\n→ A private record of the places you've really been, with 90 days of how each day felt. It stays on your phone.\n→ A community weather map you have to opt into: a nickname, your area rounded to about 10 km, and four quick-tap messages. No exact location, no typing.\n\nEvery endpoint follows the same security rules as my portfolio, and a script checks all ten screens at five sizes, in light and dark mode, before anything ships.\n\nHelpful without being nosy.\n\nWhat changed 👉 https://thenoskshade.netlify.app/blog/heatbud-1-5/\nTry it 👉 https://heatbud.netlify.app\n\n#ProductDesign #DesignEngineering #PWA #Privacy #Noskshade"
+  "linkedin": "HeatBud 1.5 is out, the biggest update to my heat-safety app so far.\n\nThree changes:\n→ Real photos of your city instead of drawings. Drawn landmarks never quite looked like home.\n→ A private record of the places you've really been, with 90 days of how each day felt. It stays on your phone.\n→ A community weather map you have to opt into: a nickname, your area rounded to about 10 km, and four quick-tap messages. No exact location, no typing.\n\nEvery endpoint follows the same security rules as my portfolio, and a script checks all ten screens at five sizes, in light and dark mode, before anything ships.\n\nHelpful without being nosy.\n\nWhat changed 👉 https://thenoskshade.netlify.app/blog/heatbud-1-5/\nTry it 👉 https://heatbud.netlify.app\n\n#ProductDesign #DesignEngineering #PWA #Privacy #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-03.jpg",
+    "slide-04.jpg",
+    "slide-06.jpg"
+   ],
+   "thread": [
+    "HeatBud 1.5 is out, the biggest update to my heat-safety app so far.\n\nReal photos of your city, the places you've really been, and a weather map you choose to join 🧵",
+    "1. Real photos, not drawings.\n\nDrawn landmarks never looked like home. Now your city is a real photo.",
+    "2. The places you've really been.\n\nA place is added only when you've actually been there, with 90 days of how each day felt.\n\nSearching a city never adds it. All of it stays on your phone.",
+    "3. A community map, off until you tap Join.\n\nIt shares only:\n→ A nickname you choose\n→ Your area, rounded to about 10 km\n→ Four quick-tap messages\n\nNo exact location. No typing.",
+    "Helpful without being nosy.\n\nTry it free on your phone: heatbud.netlify.app\n\nHow I designed it:\nhttps://thenoskshade.netlify.app/blog/heatbud-1-5"
+   ]
+  }
  },
  "designing-nnoo": {
   "slides": [
@@ -247,6 +292,21 @@
   "tiktok": "I designed a hotel app where a guide books your room and the same app becomes your key, room service and rides. Meet Nnọọ. #productdesign #appdesign #hotel #uxdesign #nigeria #designtok",
   "url": "https://thenoskshade.netlify.app/blog/designing-nnoo/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "Think about your last hotel stay.\n\nYou booked on one website. Called to confirm. Collected a key at the front desk. Read a paper menu. Saved a number for a driver. And introduced yourself again at every step.\n\nI designed Nnọọ (Igbo for \"welcome\") to put all of that in one app:\n→ Onye Ozi, a guide that asks three quick questions and returns three rooms\n→ A 360° look around each room before you pay\n→ Booked in three steps\n→ Then the same app becomes your room: key, lights, food, rides and your bill\n\nIt's a working prototype today (payments in test mode, no property connected yet). Next: the dashboards for the people who run the property.\n\nRun a hotel, apartment or resort? I can build this for your property.\n\nFull story 👉 https://thenoskshade.netlify.app/blog/designing-nnoo/\n\n#ProductDesign #Hospitality #UXDesign #Nigeria #Noskshade"
+  "linkedin": "Think about your last hotel stay.\n\nYou booked on one website. Called to confirm. Collected a key at the front desk. Read a paper menu. Saved a number for a driver. And introduced yourself again at every step.\n\nI designed Nnọọ (Igbo for \"welcome\") to put all of that in one app:\n→ Onye Ozi, a guide that asks three quick questions and returns three rooms\n→ A 360° look around each room before you pay\n→ Booked in three steps\n→ Then the same app becomes your room: key, lights, food, rides and your bill\n\nIt's a working prototype today (payments in test mode, no property connected yet). Next: the dashboards for the people who run the property.\n\nRun a hotel, apartment or resort? I can build this for your property.\n\nFull story 👉 https://thenoskshade.netlify.app/blog/designing-nnoo/\n\n#ProductDesign #Hospitality #UXDesign #Nigeria #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-03.jpg",
+    "slide-05.jpg",
+    "slide-07.jpg"
+   ],
+   "thread": [
+    "Your last hotel stay lived in 5 places: a booking site, a phone call, a front desk, a paper menu, a driver's number.\n\nI designed Nnọọ (Igbo for \"welcome\") to put all of it in one app 🧵",
+    "It starts with Onye Ozi, \"the messenger\".\n\nNot a search box. A guide that asks three quick questions (city, type of stay, who's travelling) and comes back with three rooms, not three hundred.",
+    "Every room has its own 360° view, so you can look around before you pay.\n\nBooking is three steps: your details, payment by card, transfer or USSD, done.",
+    "Then the same app becomes your room:\n\n→ Your key\n→ Lights, temperature, TV, do not disturb\n→ Food, services and rides\n→ Your bill",
+    "Every part of the stay in one place, and a guide that remembers you.\n\nRun a hotel, apartment or resort? I can build this for you.\n\nThe case study:\nhttps://thenoskshade.netlify.app/blog/designing-nnoo"
+   ]
+  }
  }
 }

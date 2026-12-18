@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { requireSessionForPage } from '@/lib/admin/page';
-import { listAllPosts, listEnquiries, getVisitStats } from '@/lib/admin/data';
+import { listPostSummaries, listEnquiries, getVisitStats } from '@/lib/admin/data';
 import Icon from './Icon';
 import s from '../admin.module.css';
 
 export default async function Overview() {
   const session = await requireSessionForPage();
-  const [posts, enquiries, visits] = await Promise.all([listAllPosts(session), listEnquiries(session), getVisitStats(session)]);
+  const [posts, enquiries, visits] = await Promise.all([listPostSummaries(session), listEnquiries(session), getVisitStats(session)]);
   const fresh = enquiries.filter((e) => e.status === 'new');
   return (
     <>

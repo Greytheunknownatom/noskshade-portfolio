@@ -1,6 +1,7 @@
 'use client';
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import s from '../admin.module.css';
 
@@ -15,13 +16,28 @@ const LINKS = [
   { href: '/admin/services', label: 'Services & prices', icon: 'tag' },
 ];
 
+// A small spinner inside the link you tapped, while that page is on its way.
+function Pending() {
+  const { pending } = useLinkStatus();
+  return pending ? <span className={s.navSpin} aria-hidden /> : null;
+}
+
+const isOn = (href: string, path: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
+
 export default function AdminNav() {
   const path = usePathname();
+  // The tapped item lights up straight away, before the new page arrives.
+  const [tapped, setTapped] = useState<string | null>(null);
+  useEffect(() => setTapped(null), [path]);
   return (
     <nav className={s.nav}>
       {LINKS.map((l) => {
-        const on = l.href === '/admin' ? path === '/admin' : path.startsWith(l.href);
-        return <Link key={l.href} href={l.href} className={`${s.navLink} ${on ? s.navActive : ''}`} aria-current={on ? 'page' : undefined}><Icon name={l.icon} />{l.label}</Link>;
+        const on = tapped ? tapped === l.href : isOn(l.href, path);
+        return (
+          <Link key={l.href} href={l.href} onClick={() => setTapped(l.href)} className={`${s.navLink} ${on ? s.navActive : ''}`} aria-current={on ? 'page' : undefined}>
+            <Icon name={l.icon} />{l.label}<Pending />
+          </Link>
+        );
       })}
     </nav>
   );

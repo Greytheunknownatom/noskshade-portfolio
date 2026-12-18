@@ -51,7 +51,7 @@ export async function savePostAction(_: ActionResult | null, f: FormData): Promi
     };
     if (post.featured) {
       // Only one featured post at a time.
-      for (const p of await data.listAllPosts(s)) if (p.featured && p.slug !== slug && p.slug !== originalSlug) await data.savePost(s, { ...p, featured: false });
+      await data.unfeatureOtherPosts(s, [slug, originalSlug ?? '']);
     }
     await data.savePost(s, post, originalSlug);
     refreshBlog([slug, originalSlug ?? '']);

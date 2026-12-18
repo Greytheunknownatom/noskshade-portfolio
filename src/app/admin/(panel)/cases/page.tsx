@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import meta from '@/legacy/cases-meta.json';
 import { requireSessionForPage } from '@/lib/admin/page';
-import { listCasesAdmin } from '@/lib/admin/data';
+import { listCaseCards } from '@/lib/admin/data';
 import Icon from '../Icon';
 import s from '../../admin.module.css';
 
@@ -9,7 +9,7 @@ type Meta = { title: string; kind: string; cover: string };
 
 export default async function Cases({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const session = await requireSessionForPage();
-  const rows = await listCasesAdmin(session);
+  const rows = await listCaseCards(session);
   const { deleted } = await searchParams;
   const builtIn = Object.entries(meta as Record<string, Meta>).map(([slug, m]) => {
     const r = rows.find((x) => x.slug === slug);
