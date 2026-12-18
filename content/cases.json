@@ -150,7 +150,12 @@
     {
      "img": "/assets/nnoo/v2/payment.webp",
      "t": "Payment",
-     "b": "Step 2 of 3: taxes shown before you pay, then card, bank transfer or USSD through Paystack (test mode)."
+     "b": "Step 2 of 3: taxes shown before you pay, then card, bank transfer or USSD. Card details would go straight to Paystack, never stored by Nnọọ (test mode in this build)."
+    },
+    {
+     "img": "/assets/nnoo/v2/bank-code.webp",
+     "t": "Approve with your bank",
+     "b": "Your bank sends a one time code to approve the payment, the way a real card payment works."
     },
     {
      "img": "/assets/nnoo/v2/confirmed.webp",
@@ -183,9 +188,19 @@
      "b": "Your order opens over the menu: when, how it’s delivered, total, place order."
     },
     {
+     "img": "/assets/nnoo/v2/order-cooking.webp",
+     "t": "Track your order",
+     "b": "Order received, being cooked, on its way, at your door. The tracker can shrink to a small pill while you keep using the app."
+    },
+    {
+     "img": "/assets/nnoo/v2/order-on-way.webp",
+     "t": "On its way",
+     "b": "You see when the attendant is coming, then confirm when you’ve collected your food."
+    },
+    {
      "img": "/assets/nnoo/v2/services.webp",
      "t": "Services",
-     "b": "Spa, gym, pool and restaurant bookings in five short steps."
+     "b": "Spa, gym, pool and restaurant bookings in five short steps, with prices for each option."
     },
     {
      "img": "/assets/nnoo/v2/rides.webp",
@@ -198,6 +213,11 @@
      "b": "Everything so far, extend a night or check out, and a record of your stay."
     },
     {
+     "img": "/assets/nnoo/v2/profile.webp",
+     "t": "Your history",
+     "b": "Your details, and your orders, rides, stays and payments in one place. Sign out or delete your data any time."
+    },
+    {
      "img": "/assets/nnoo/v2/ozi-chat.webp",
      "t": "Ask Onye Ozi",
      "b": "Onye Ozi is one tap away: make it cooler, order food, open my door, things to do."
@@ -207,7 +227,7 @@
   },
   "brief": {
    "problem": "A hotel stay is spread across too many places: a website to book, a call to confirm, a front desk for the key, a paper menu for food and a phone number for a driver. Guests repeat themselves at every step.",
-   "did": "I designed the whole guest app on my own: Onye Ozi the guide, booking, sign-in and account rules, the digital key, room controls, food, services, rides and the bill, and tested it on a real phone.",
+   "did": "I designed the whole guest app on my own: Onye Ozi the guide, booking and payment, sign-in and account rules, the digital key, room controls, food with live order tracking, services, rides, history and the bill, and tested it on a real phone.",
    "result": "The guest app design is finished and live as a test site anyone can click through. It’s a prototype: there’s no backend yet, and payments run in Paystack test mode.",
    "trade": "Many properties won’t have smart locks, so the key floats over every screen instead of owning a tab. The app works with or without them.",
    "next": "Staff dashboards, an owner and client dashboard and platform management, then a real build on Next.js and Supabase. Hotels first, then apartments, then resorts."
@@ -227,7 +247,7 @@
    },
    {
     "h": "Changes from testing on a real phone",
-    "p": "Testing on a phone changed a lot. There’s no Door tab any more: the key floats over every screen and flips open, and locked and unlocked look different. Food comes first, and ordering opens a cart pop-up instead of a new page. Services became a step-by-step flow, rides got their own tab, and the room controls were split so nothing is crowded.\n\nSmaller fixes mattered too: changing the temperature updates in place without jumping the page, the chat scrolls to the newest message, and side-by-side buttons stay side by side on narrow phones.",
+    "p": "Testing on a phone changed a lot. There’s no Door tab any more: the key floats over every screen and flips open, and locked and unlocked look different. Food comes first, ordering opens a cart pop-up instead of a new page, and a tracker follows your order from the kitchen to your door. Services became a step-by-step flow, rides got their own tab, and the room controls were split so nothing is crowded.\n\nSmaller fixes mattered too: changing the temperature updates in place without jumping the page, the chat scrolls to the newest message, and side-by-side buttons stay side by side on narrow phones.",
     "img": "/assets/nnoo/v2/p-key.webp",
     "cap": "The floating key, locked and unlocked."
    },

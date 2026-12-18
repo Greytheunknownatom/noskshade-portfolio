@@ -2,7 +2,7 @@
  {
   "slug": "nnoo-ready",
   "title": "Nnọọ is ready: what testing on a real phone changed",
-  "excerpt": "The Nnọọ guest app design is finished and live as a test site. A new Onye Ozi, a floating key, a cart pop-up, rides and services, and sign-up rules that protect the business.",
+  "excerpt": "The Nnọọ guest app design is finished and live as a test site. A new Onye Ozi, a floating key, order tracking, bank approval, rides and services, and sign-up rules that protect the business.",
   "category": "uiux",
   "publishedAt": "2026-12-18",
   "readMinutes": 3,
@@ -80,6 +80,17 @@
     "560px"
    ],
    [
+    "p",
+    "Then I added what was missing after ordering: a tracker. Your order goes from received, to being cooked, to on its way, to at your door, and it can shrink to a small pill while you carry on using the app."
+   ],
+   [
+    "img",
+    "/assets/nnoo/v2/p-order.webp",
+    "The Nnọọ order tracker: being cooked and on its way",
+    "From the kitchen to your door.",
+    "560px"
+   ],
+   [
     "img",
     "/assets/nnoo/v2/p-move.webp",
     "Nnọọ services step by step and the rides tab",
@@ -89,6 +100,17 @@
    [
     "p",
     "The small fixes mattered as much. Changing the room temperature used to reload the screen and jump you back to the top; now it updates in place. The chat scrolls to the newest message by itself. The profile page has a Back button. And side-by-side buttons stay side by side on narrow phones."
+   ],
+   [
+    "p",
+    "Payment got closer to the real thing too. After your card details, your bank sends a one time code to approve the payment, just like a real card payment. In the live version, card details go straight to Paystack and are never stored by Nnọọ. And your profile now keeps your history: orders, rides, stays and payments."
+   ],
+   [
+    "img",
+    "/assets/nnoo/v2/p-pay.webp",
+    "Nnọọ payment with card details and the bank approval code",
+    "Card details, then approval from your bank.",
+    "560px"
    ],
    [
     "h",
