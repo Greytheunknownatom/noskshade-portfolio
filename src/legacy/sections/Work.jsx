@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 
-export default function Work({ v }) {
+export default function Work({ v, extra = [] }) {
   return (
     <>
   {v.isWork && (<>
@@ -17,7 +17,7 @@ export default function Work({ v }) {
         <p style={{ margin: '12px 0 0', fontSize: '16px', color: '#6b7280', maxWidth: '600px' }}>A selection of products built, shipped, and used by real people.</p>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        {v.workCards.map((card, cardI) => (<React.Fragment key={cardI}>
+        {[...extra, ...v.workCards].map((card, cardI) => (<React.Fragment key={cardI}>
           <div className="hv4aa38a" data-reveal="1" style={{ display: 'flex', flexWrap: 'wrap', borderRadius: '20px', overflow: 'hidden', background: 'rgba(255,255,255,0.7)', border: '1.5px solid rgba(255,255,255,0.8)', backdropFilter: 'blur(12px)', boxShadow: '0 4px 24px rgba(0,0,0,0.06), 0 1px 0 rgba(255,255,255,0.9) inset', transition: 'all 0.25s ease' }}>
             <div data-cardmedia="1" style={{ flex: '0 0 380px', minWidth: '280px', maxWidth: '100%', display: 'flex', flexDirection: 'column', background: '#e8e8e5' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '9px 14px', background: 'rgba(255,255,255,0.8)', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>

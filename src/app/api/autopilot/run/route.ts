@@ -8,8 +8,8 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 function authorised(req: Request) {
-  const secret = process.env.CRON_SECRET || '';
-  const given = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const secret = (process.env.CRON_SECRET || '').trim();
+  const given = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
   if (!secret || secret.length < 16 || given.length !== secret.length) return false;
   return timingSafeEqual(Buffer.from(given), Buffer.from(secret));
 }

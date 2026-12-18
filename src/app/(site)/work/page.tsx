@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import WorkPage from '@/legacy/pages/Work';
 import { getSite, getCases } from '@/lib/content';
-import { MoreWork } from '@/components/CaseExtras';
 import StoryMode from '@/components/story/StoryMode';
 import { buildExhibits } from '@/components/story/exhibits';
 
@@ -16,5 +15,9 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const [{ links }, cases] = await Promise.all([getSite(), getCases()]);
-  return <><WorkPage ov={{ links }} /><MoreWork cases={cases} />{STORY_MODE_ON && <StoryMode exhibits={buildExhibits(cases)} />}</>;
+  // New case studies (made in the admin) go first in the main list, newest order first.
+  const extra = cases.filter((c) => c.card.custom && !c.card.hidden && c.card.cover)
+    .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99))
+    .map((c) => ({ slug: c.slug, title: c.title, kind: c.kind || '', intro: c.card.intro || c.card.desc || '', cover: c.card.cover as string, live: c.card.live }));
+  return <><WorkPage ov={{ links }} extra={extra} />{STORY_MODE_ON && <StoryMode exhibits={buildExhibits(cases)} />}</>;
 }
