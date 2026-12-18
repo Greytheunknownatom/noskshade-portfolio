@@ -275,7 +275,7 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
           <div>
             <Conn icon="clock" title="Runs by itself 3 times a day" note="Needs SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET in Netlify, and AUTOPILOT_URL and CRON_SECRET in GitHub." on={!!process.env.SUPABASE_SERVICE_ROLE_KEY && !!process.env.CRON_SECRET} />
             <Conn icon="plug" title={`AI writing${aiProvider() !== 'none' ? ` (${aiProvider()})` : ''}`} note="Without it, posts use your own captions and simple templates." on={aiProvider() !== 'none'} />
-            {(['LinkedIn', 'X', 'Instagram'] as const).map((p) => <Conn key={p} plat={p} title={`${p} posting`} note="Lets approved posts go out by themselves at the planned time." on={canPublish(p)} />)}
+            {(['LinkedIn', 'X', 'Instagram'] as const).map((p) => <Conn key={p} plat={p} title={`${p} posting`} note={p === 'LinkedIn' ? 'New journal posts go out by themselves with their PDF carousel, and approved drafts at the planned time. Needs LINKEDIN_TOKEN in Netlify.' : 'Lets approved posts go out by themselves at the planned time.'} on={canPublish(p)} />)}
             <Conn icon="copy" title="TikTok, Behance, Dribbble" note="These don’t allow posting from other apps. Autopilot writes the post; you copy it." on={null} />
           </div>
         </>)}

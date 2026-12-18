@@ -97,6 +97,57 @@ export async function editPost(a: Auth, id: string, text: string) {
   return db.update(a, 'ap_posts', id, { text, history: hist(p.history, 'Edited by you') });
 }
 
+// ---- LinkedIn: journal posts go out with their swipeable PDF carousel ----
+type Social = { pdf?: string; linkedin?: string };
+let socialCache: { at: number; data: Record<string, Social> } | null = null;
+async function socialIndex(): Promise<Record<string, Social>> {
+  if (socialCache && Date.now() - socialCache.at < 10 * 60_000) return socialCache.data;
+  try {
+    const r = await fetch(`${SITE_URL}/assets/social/index.json`, { cache: 'no-store', signal: AbortSignal.timeout(8_000) });
+    socialCache = { at: Date.now(), data: r.ok ? await r.json() : {} };
+  } catch { socialCache = { at: Date.now(), data: {} }; }
+  return socialCache.data;
+}
+/** The carousel PDF for 'post:<slug>' items, if that post has one. */
+async function carouselFor(itemKey?: string | null) {
+  const slug = String(itemKey || '').startsWith('post:') ? String(itemKey).slice(5) : '';
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
+  const e = (await socialIndex())[slug];
+  return e?.pdf ? { url: `${SITE_URL}/assets/social/${slug}/${e.pdf}`, title: slug.replace(/-/g, ' ') } : null;
+}
+
+/**
+ * Shares one journal post on LinkedIn: the LinkedIn caption from its social pack (or the excerpt and link),
+ * with the PDF carousel. Posts straight away when LinkedIn is connected; otherwise it is kept ready to copy.
+ * Without `force`, a post already shared on LinkedIn is not shared again.
+ */
+export async function shareJournalPost(a: Auth, post: { slug: string; title: string; excerpt: string }, force = false) {
+  const item_key = `post:${post.slug}`;
+  if (!force) {
+    const done = await db.list(a, 'ap_posts', { item_key, platform: 'LinkedIn', status: 'published' }, { limit: 1, select: 'id' });
+    if (done.length) return { status: 'already' as const };
+  }
+  const link = `${SITE_URL}/blog/${post.slug}`;
+  const caption = (await socialIndex())[post.slug]?.linkedin;
+  const text = (caption || `${post.title}\n\n${post.excerpt}\n\nRead the full story: ${link}`).slice(0, 3000);
+  const row = await db.insert(a, 'ap_posts', { item_key, platform: 'LinkedIn', text, link, source_label: post.title.slice(0, 120), status: 'prepared', history: hist([], 'Made when the post went live') });
+  if (!canPublish('LinkedIn')) {
+    await db.log(a, `LinkedIn post ready to copy: ${post.title}`);
+    return { status: 'prepared' as const };
+  }
+  try {
+    const doc = await carouselFor(item_key);
+    const r = await publish({ platform: 'LinkedIn', text, doc_url: doc?.url, doc_title: post.title });
+    await db.update(a, 'ap_posts', row.id, { status: 'published', published_at: new Date().toISOString(), external_url: r.url || null, history: hist(row.history, doc ? 'Posted with the carousel' : 'Posted') });
+    await db.log(a, `Posted on LinkedIn: ${post.title}`);
+    return { status: 'published' as const, url: r.url };
+  } catch (e: any) {
+    const msg = String(e.message || e).slice(0, 300);
+    await db.update(a, 'ap_posts', row.id, { status: 'failed', error: msg, history: hist(row.history, 'Failed to post') });
+    return { status: 'failed' as const, error: msg };
+  }
+}
+
 export async function publishDue(a: Auth) {
   const s = await getSettings(a);
   const due = await db.list(a, 'ap_posts', { status: 'scheduled', scheduled_for: { lte: new Date().toISOString() } }, { order: 'scheduled_for.asc', limit: 20 });
@@ -104,7 +155,8 @@ export async function publishDue(a: Auth) {
   for (const p of due) {
     if (s.autonomy.publish < 2 || !canPublish(p.platform)) { await db.update(a, 'ap_posts', p.id, { status: 'prepared', history: hist(p.history, 'Due, but cannot post by API here. Ready for you to post.') }); continue; }
     try {
-      const r = await publish({ platform: p.platform, text: p.text, art_url: p.art_url });
+      const doc = p.platform === 'LinkedIn' ? await carouselFor(p.item_key) : null;
+      const r = await publish({ platform: p.platform, text: p.text, art_url: p.art_url, doc_url: doc?.url, doc_title: doc?.title });
       await db.update(a, 'ap_posts', p.id, { status: 'published', published_at: new Date().toISOString(), external_url: r.url || null, history: hist(p.history, 'Posted') });
       ok++;
     } catch (e: any) {
@@ -128,6 +180,28 @@ function parseFeed(xml: string) {
   }
   return out.filter((x) => x.title && x.link);
 }
+// Startups that just raised money (a new round usually means hiring, design included). Public news feeds only.
+const FUNDING_FEEDS = [
+  { url: 'https://techcrunch.com/category/startups/feed/', source: 'TechCrunch' },
+  { url: 'https://techcabal.com/feed/', source: 'TechCabal' },
+];
+const RAISE = /^(.*?)\s+(?:raises?|raised|secures?|bags?|lands?|closes?|nabs?|snags?)\b[^.]*?\$\s?[\d.]+\s?(?:m|million|k|b|billion)\b/i;
+async function readFunding() {
+  const out: { company: string; title: string; link: string; source: string }[] = [];
+  await Promise.all(FUNDING_FEEDS.map(async (f) => {
+    const r = await fetch(f.url, { headers: { 'User-Agent': 'NoskshadeAutopilot/1.0 (+' + SITE_URL + ')' }, signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) throw new Error(`${f.source} ${r.status}`);
+    for (const it of parseFeed(await r.text()).slice(0, 40)) {
+      const t = it.title.replace(/&#8217;|&rsquo;/g, '’');
+      const m = RAISE.exec(t);
+      if (!m || /\b(fund|funds|vc|investors?|venture firm)\b/i.test(m[1])) continue; // skip investors raising their own funds
+      const company = m[1].split(',')[0].replace(/^.*\b(?:startup|start-up|fintech|edtech|healthtech|company|firm|platform|maker|provider)\s+/i, '').trim();
+      out.push({ company: company || t.slice(0, 60), title: t, link: it.link, source: f.source });
+    }
+  }));
+  return out;
+}
+
 const score = (text: string, skills: string[]) => {
   const t = text.toLowerCase(); const hits = skills.filter((k) => t.includes(k.toLowerCase())).length;
   return hits ? Math.min(98, 55 + hits * 12) : 0;
@@ -144,8 +218,10 @@ export async function scan(a: Auth) {
   const roles = ROLE_IDS.filter((r) => s.roles[r]);
   const seen = new Set(known.map((j) => `${String(j.title).toLowerCase()}|${String(j.company).toLowerCase()}`));
   const oldest = Date.now() / 1000 - MAX_AGE_DAYS * 86400;
+  const contractPool: FoundJob[] = [];
   const keep = (j: FoundJob, open: boolean) => {
     if (!j.url || !j.title || !j.roles.some((r) => s.roles[r]) || !s.levels[j.level] || !open) return;
+    if (/\b(contract|contractor|freelance|freelancer|project[- ]based|part[- ]time)\b/i.test(`${j.type} ${j.title}`)) contractPool.push(j);
     if (j.posted && j.posted < oldest) return;
     const key = `${j.title.toLowerCase()}|${j.company.toLowerCase()}`;
     if (haveJobs.has(j.url) || seen.has(key)) return; // same job from two boards counts once
@@ -163,7 +239,7 @@ export async function scan(a: Auth) {
       runs[b] = new Date().toISOString();
       // Himalayas was asked only for jobs open to Nigeria; the others are checked here.
       list.forEach((j) => keep(j, b === 'himalayas' || openToNigeria(j.location)));
-    } catch { errors++; failed.push(BOARDS.find((x) => x.id === b)?.label || b); }
+    } catch (e: any) { errors++; failed.push(`${BOARDS.find((x) => x.id === b)?.label || b} (${String(e?.message || e).slice(0, 80)})`); }
   }));
   if (due.length) await saveSettings(a, { ...s, boardRuns: runs }).catch(() => {});
 
@@ -189,8 +265,26 @@ export async function scan(a: Auth) {
           newLeads.push({ name: f.title.slice(0, 80), kind: 'Possible client', fit: m, signal: f.desc.slice(0, 200), source: label, source_url: f.link, history: hist([], 'Found') });
         }
       }
-    } catch { errors++; failed.push(src.label || src.url); }
+    } catch (e: any) { errors++; failed.push(`${src.label || src.url} (${String(e?.message || e).slice(0, 80)})`); }
   }));
+
+  // 2b. Client leads: contract and freelance design roles from the boards, and startups that just raised money.
+  for (const j of contractPool) {
+    if (haveLeads.has(j.url)) continue; haveLeads.add(j.url);
+    newLeads.push({ name: `${j.company || 'A company'} · ${j.title}`.slice(0, 80), kind: 'Contract or freelance role', fit: scoreJob(j, s.skills), signal: `${j.type || 'Contract'} · ${j.location || 'Remote'}`.slice(0, 200), source: j.board, source_url: j.url, history: hist([], `Found on ${j.board}`) });
+  }
+  const fundingDue = now - Date.parse(runs.funding || '1970-01-01') >= 6 * 3600_000;
+  if (fundingDue) {
+    try {
+      const found = await readFunding();
+      runs.funding = new Date().toISOString();
+      for (const f of found) {
+        if (haveLeads.has(f.link)) continue; haveLeads.add(f.link);
+        newLeads.push({ name: f.company.slice(0, 80), kind: 'Just raised money', fit: 70, signal: f.title.slice(0, 200), source: f.source, source_url: f.link, history: hist([], `Funding news on ${f.source}`) });
+      }
+      await saveSettings(a, { ...(await getSettings(a)), boardRuns: runs }).catch(() => {});
+    } catch (e: any) { errors++; failed.push(`Funding news (${String(e?.message || e).slice(0, 80)})`); }
+  }
 
   // 3. Your own Services briefs are the warmest leads.
   try {
@@ -205,6 +299,7 @@ export async function scan(a: Auth) {
   await Promise.all([db.insertMany(a, 'ap_jobs', newJobs.slice(0, 150), 'source_url'), db.insertMany(a, 'ap_leads', newLeads, 'source_url')]);
   const jobs = Math.min(150, newJobs.length), leads = newLeads.length;
   if (jobs || leads) await db.log(a, `Found ${jobs} job${jobs === 1 ? '' : 's'} and ${leads} lead${leads === 1 ? '' : 's'}`);
+  if (failed.length) await db.log(a, `Couldn't read: ${failed.join('; ')}`.slice(0, 500));
   return { jobs, leads, errors, failed, boards: due.length, sources: sources.length + due.length };
 }
 

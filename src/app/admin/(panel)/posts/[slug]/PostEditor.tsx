@@ -2,9 +2,9 @@
 // LEARN (lesson 6): the post editor. The article body is a list of blocks (paragraph, heading,
 // quote, list, image, code, call-to-action) kept in React state. On save, the list is sent as JSON
 // in a hidden form field, and the Server Action stores it exactly as the public page reads it.
-import { useActionState, useState, useRef } from 'react';
+import { useActionState, useState, useRef, useTransition } from 'react';
 import Link from 'next/link';
-import { savePostAction, deletePostAction, type ActionResult } from '../../../actions';
+import { savePostAction, deletePostAction, postToLinkedInAction, type ActionResult } from '../../../actions';
 import { ImageField } from '../../ImageField';
 import { CATS } from '@/lib/blog';
 import type { Block, Post } from '@/lib/content/types';
@@ -104,6 +104,7 @@ export default function PostEditor({ post, isNew = false }: { post: Post; isNew?
             <label className={s.field}>Web address<input className={s.input} name="slug" defaultValue={post.slug} placeholder="made from the title if empty" /></label>
             <label className={s.check}><input type="checkbox" name="featured" defaultChecked={post.featured} /> Feature at the top of the journal</label>
           </div>
+          {!isNew && post.status === 'published' && <LinkedInButton slug={post.slug} />}
           {!isNew && (
             <button formAction={deletePostAction} formNoValidate className={`${s.btn} ${s.danger}`} style={{ width: '100%' }}
               onClick={(e) => { if (!confirm('Delete this post for good?')) e.preventDefault(); }}>Delete post</button>
@@ -111,5 +112,21 @@ export default function PostEditor({ post, isNew = false }: { post: Post; isNew?
         </div>
       </form>
     </>
+  );
+}
+
+// Shares this live post on LinkedIn now (with its carousel). It also goes out by itself when a post is first published.
+function LinkedInButton({ slug }: { slug: string }) {
+  const [busy, start] = useTransition();
+  const [msg, setMsg] = useState<ActionResult | null>(null);
+  return (
+    <div className={`${s.card} ${s.pad} ${s.stack}`}>
+      <div className={s.field}>LinkedIn</div>
+      <button type="button" className={`${s.btn} ${s.ghost}`} disabled={busy}
+        onClick={() => { if (!confirm('Post this on LinkedIn now?')) return; start(async () => setMsg(await postToLinkedInAction(slug))); }}>
+        {busy ? 'Posting…' : 'Post to LinkedIn'}
+      </button>
+      {msg && <p className={`${s.msg} ${msg.ok ? s.ok : s.err}`} role="status">{msg.message}</p>}
+    </div>
   );
 }

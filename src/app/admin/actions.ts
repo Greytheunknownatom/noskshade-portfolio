@@ -6,6 +6,7 @@ import { redirect, unstable_rethrow } from 'next/navigation';
 import { revalidatePath, updateTag } from 'next/cache';
 import { signIn, signOut, requireSession } from '@/lib/admin/auth';
 import * as data from '@/lib/admin/data';
+import { shareJournalPost } from '@/lib/autopilot/engine';
 import type { Block, CategoryId, Post } from '@/lib/content/types';
 import type { ServicesData } from '@/lib/services';
 
@@ -53,14 +54,36 @@ export async function savePostAction(_: ActionResult | null, f: FormData): Promi
       // Only one featured post at a time.
       await data.unfeatureOtherPosts(s, [slug, originalSlug ?? '']);
     }
+    // Was it already live before this save? Only a post that goes live now is shared on LinkedIn by itself.
+    const before = originalSlug ? await data.getPostAdmin(s, originalSlug).catch(() => undefined) : undefined;
     await data.savePost(s, post, originalSlug);
     refreshBlog([slug, originalSlug ?? '']);
+    let shared = '';
+    if (post.status === 'published' && before?.status !== 'published') {
+      const r = await shareJournalPost({ token: s.token }, post).catch((e) => ({ status: 'failed' as const, error: String(e?.message || e) }));
+      shared = r.status === 'published' ? ' Posted on LinkedIn with the carousel.' : r.status === 'prepared' ? ' LinkedIn post is ready to copy in Autopilot (LinkedIn isn’t connected yet).' : r.status === 'failed' ? ` LinkedIn post failed: ${'error' in r ? r.error : ''}` : '';
+    }
     if (originalSlug !== slug) redirect(`/admin/posts/${slug}?saved=1`);
-    return { ok: true, message: post.status === 'published' ? 'Saved and live.' : 'Saved as draft.' };
+    return { ok: true, message: (post.status === 'published' ? 'Saved and live.' : 'Saved as draft.') + shared };
   } catch (e) {
     unstable_rethrow(e); // let Next.js handle its own redirect signal
     return { ok: false, message: (e as Error).message };
   }
+}
+
+/** The “Post to LinkedIn” button: shares a live journal post now (again, if it was shared before). Only the slug is read. */
+export async function postToLinkedInAction(slugIn: string): Promise<ActionResult> {
+  try {
+    const s = await requireSession();
+    const slug = slugify(String(slugIn || ''));
+    const post = slug ? await data.getPostAdmin(s, slug) : undefined;
+    if (!post) return { ok: false, message: 'Save the post first.' };
+    if (post.status !== 'published') return { ok: false, message: 'Publish the post first, then share it.' };
+    const r = await shareJournalPost({ token: s.token }, post, true);
+    if (r.status === 'published') return { ok: true, message: 'Posted on LinkedIn.' };
+    if (r.status === 'prepared') return { ok: true, message: 'LinkedIn isn’t connected yet, so the post is ready to copy in Autopilot → Posts.' };
+    return { ok: false, message: `LinkedIn said no: ${'error' in r ? r.error : 'unknown error'}` };
+  } catch (e) { return { ok: false, message: (e as Error).message }; }
 }
 
 export async function deletePostAction(f: FormData) {
