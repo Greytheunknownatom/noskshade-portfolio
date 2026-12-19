@@ -65,3 +65,12 @@ The workflow `.github/workflows/autopilot.yml` then runs at 06:00, 12:00 and 18:
 - **Form answers:** Autopilot follows the apply link, reads the questions when the form is on Greenhouse, and writes about 25 answers for every form job. On the job's page, paste any question it missed and press “Answer these”.
 - **Your facts:** Settings → Jobs has “AI tools you use” and “Your background”. Autopilot never names an AI tool you didn't write there.
 - **Database:** run `supabase/update-17-jobs-vs-clients.sql` once, right after this code is live (it moves contract roles from Clients to Jobs).
+
+## One-pagers, intro cards and pitch links (update 18)
+- **What each client gets** is picked by who they are, and the client's page says why: a brief with an email gets the **one-pager** (A4 PDF with your reply); a brief without an email gets a **pitch page link**; a founder who just raised, or a feed lead, gets the **intro card** (one 1080 x 1350 image). Change it on the client's page under “What they get”; Auto puts the rule back.
+- **The words** come from your facts only: the start of the message you approved (never your private “why them” notes), your three closest case studies with their real pictures, the 5D process from your Services page, and your email, portfolio and LinkedIn.
+- **Approve & send** attaches the PDF or the card. For the pitch-page format the email carries the link instead. If a picture can't be read, the email still goes without a file.
+- **For DMs:** the client's page has a preview and download buttons (PDF, or PNG for the card and one-pager).
+- **Pitch links** look like `/p/` plus a 32-character code, made by the server. Switch one off and the page is gone at once. Search engines are told never to list them.
+- **Database:** run `supabase/update-18-pitch-links.sql` once (safe before or after the code is live, and safe to run again). Until then everything works except pitch links.
+- **Pictures:** each case-study cover has a JPEG copy next to it (`.jpg` beside the `.webp`), because the renderer reads JPEG and PNG only. Add one for a new case study's cover. This also fixes the link-preview pictures of the built-in case studies, which pointed at JPEG files that didn't exist.

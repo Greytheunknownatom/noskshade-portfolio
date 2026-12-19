@@ -235,9 +235,9 @@ export function jobEmailText(cover: string, siteUrl: string, cvName: string) {
 }
 
 /** The pitch email body. Cold pitches carry a way out and your postal address; replies to a brief don't need them. */
-export function leadEmailText(o: { msg: string; siteUrl: string; caseUrl?: string; signature: string; cold: boolean; postalAddress: string }) {
+export function leadEmailText(o: { msg: string; siteUrl: string; caseUrl?: string; pitchUrl?: string; signature: string; cold: boolean; postalAddress: string }) {
   const parts = [String(o.msg || '').trim()];
-  const links = [`Portfolio: ${o.siteUrl}`, ...(o.caseUrl ? [`Most relevant case study: ${o.caseUrl}`] : [])];
+  const links = [...(o.pitchUrl ? [`A page I put together for you: ${o.pitchUrl}`] : []), `Portfolio: ${o.siteUrl}`, ...(o.caseUrl ? [`Most relevant case study: ${o.caseUrl}`] : [])];
   parts.push(links.join('\n'), o.signature);
   if (o.cold) {
     if (!o.postalAddress.trim()) throw new Error('Add your postal address in Settings → Jobs before sending cold pitches.');

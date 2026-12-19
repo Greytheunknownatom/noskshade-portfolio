@@ -21,9 +21,10 @@ const b64 = (s: string | Uint8Array) => Buffer.from(s as never).toString('base64
 const wrap = (s: string) => s.replace(/.{1,76}/g, '$&\r\n').trimEnd();
 const encodeWord = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`);
 
-export interface Mail { to: string; subject: string; text: string; from?: string; replyTo?: string; attachment?: { name: string; bytes: Uint8Array } }
+export interface Mail { to: string; subject: string; text: string; from?: string; replyTo?: string; attachment?: { name: string; bytes: Uint8Array; type?: 'application/pdf' | 'image/png' } }
 
-/** Builds the raw email (MIME) that Gmail sends. Plain text, plus the CV as a PDF attachment when given. */
+/** Builds the raw email (MIME) that Gmail sends. Plain text, plus one attachment when given: your CV or a client
+ *  one-pager (PDF), or an intro card (PNG). Only those two kinds of file can be attached. */
 export function buildMime(m: Mail, boundary = 'nk_' + Math.random().toString(36).slice(2)): string {
   if (!validEmail(m.to)) throw new Error('That email address doesn’t look right, so nothing was sent.');
   const head = [
@@ -35,13 +36,14 @@ export function buildMime(m: Mail, boundary = 'nk_' + Math.random().toString(36)
   ];
   const body = ['Content-Type: text/plain; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', wrap(b64(m.text.replace(/\r?\n/g, '\r\n')))];
   if (!m.attachment) return [...head, ...body].join('\r\n');
-  const name = cleanHeader(m.attachment.name, 80).replace(/["\\]/g, '') || 'attachment.pdf';
+  const type = m.attachment.type === 'image/png' ? 'image/png' : 'application/pdf';
+  const name = cleanHeader(m.attachment.name, 80).replace(/["\\]/g, '') || (type === 'image/png' ? 'attachment.png' : 'attachment.pdf');
   return [
     ...head,
     `Content-Type: multipart/mixed; boundary="${boundary}"`, '',
     `--${boundary}`, ...body, '',
     `--${boundary}`,
-    `Content-Type: application/pdf; name="${name}"`,
+    `Content-Type: ${type}; name="${name}"`,
     `Content-Disposition: attachment; filename="${name}"`,
     'Content-Transfer-Encoding: base64', '',
     wrap(b64(m.attachment.bytes)), '',

@@ -250,3 +250,13 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; line-height
   .answers li { grid-template-columns: 1fr; }
   .answers li > :last-child:not(p):not(b) { grid-column: 1; grid-row: auto; justify-self: start; }
 }
+
+/* What a client gets: format, preview, downloads and the pitch link */
+.pitchFmt { margin: 0; font-size: 13.5px; line-height: 1.5; color: #475569; }
+.pitchFmt b { color: #0c1d3d; margin-right: 4px; }
+.pitchPreview { display: block; border-radius: 14px; overflow: hidden; border: 1px solid rgba(12,29,61,.1); background: #f1f1ef; }
+.pitchPreview img { display: block; width: 100%; height: auto; }
+.pitchPreview:focus-visible { outline: 3px solid #0ea5e9; outline-offset: 2px; }
+.pitchLink { display: block; font-size: 12.5px; padding: 8px 10px; border-radius: 10px; background: #f1f5f9; color: #0c1d3d; overflow-wrap: anywhere; user-select: all; }
+.ruleList { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: #475569; line-height: 1.45; }
+.ruleList b { color: #0c1d3d; }

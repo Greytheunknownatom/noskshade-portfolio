@@ -5,7 +5,9 @@ import { revalidatePath } from 'next/cache';
 import { requireSession } from '@/lib/admin/auth';
 import { db, type Auth } from '@/lib/autopilot/db';
 import * as engine from '@/lib/autopilot/engine';
-import { PLATFORMS, DAYS, mergeSettings, readJobsForm, type APSettings } from '@/lib/autopilot/defaults';
+import { PLATFORMS, DAYS, mergeSettings, readJobsForm, readLeadForm, type APSettings } from '@/lib/autopilot/defaults';
+import { setPitchLink } from '@/lib/autopilot/pitch-server';
+import { imageOrigin } from '@/lib/autopilot/origin';
 
 const PATH = '/admin/autopilot';
 async function auth(): Promise<Auth> { return { token: (await requireSession()).token }; }
@@ -49,7 +51,10 @@ export async function leadAction(f: FormData) {
   else if (op === 'skip') await db.update(a, 'ap_leads', i, { status: 'skipped' });
   else if (op === 'sent') await db.update(a, 'ap_leads', i, { status: 'sent' });
   else if (op === 'optout') { await engine.optOut(a, i); await log(a, 'You marked a lead as opted out'); }
-  else if (op === 'save') await db.update(a, 'ap_leads', i, { msg: txt(f, 'msg', 2000), fmt: int(f, 'fmt', 2), chan: int(f, 'chan', 2), notes: txt(f, 'notes', 2000) });
+  // Message and notes, or the pitch format ("auto" lets the rule pick; 0-2 is your own pick). Allow-listed fields only.
+  else if (op === 'save' || op === 'format') await db.update(a, 'ap_leads', i, readLeadForm(op, f));
+  // The pitch link is switched on the server with the server key, after your login has read the client.
+  else if (op === 'pitch_on' || op === 'pitch_off') { await setPitchLink(a, i, op === 'pitch_on'); await log(a, op === 'pitch_on' ? 'You switched a pitch link on' : 'You switched a pitch link off'); }
   done();
 }
 export async function jobAction(f: FormData) {
@@ -69,7 +74,7 @@ export async function sendJobAction(_: RunResult, f: FormData): Promise<RunResul
   catch (e) { done(); return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }
 }
 export async function sendLeadAction(_: RunResult, f: FormData): Promise<RunResult> {
-  try { const a = await auth(); await engine.sendLead(a, id(f)); done(); return { ok: true, at: Date.now(), message: 'Sent from your Gmail.' }; }
+  try { const a = await auth(); await engine.sendLead(a, id(f), await imageOrigin()); done(); return { ok: true, at: Date.now(), message: 'Sent from your Gmail.' }; }
   catch (e) { done(); return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }
 }
 
@@ -110,7 +115,7 @@ export async function saveSettingsAction(_: RunResult, f: FormData): Promise<Run
       n.platforms = Object.fromEntries(PLATFORMS.map((p) => [p, f.get('plat_' + p) === 'on']));
     } else if (sec === 'permissions') {
       n.autonomy = { ...cur.autonomy, publish: int(f, 'a_publish', 3) }; // messages and applications are always sent by you
-      n.pitchFmt = int(f, 'pitchFmt', 2); n.pitchChan = int(f, 'pitchChan', 2);
+      n.pitchChan = int(f, 'pitchChan', 2);
     } else if (sec === 'jobs') {
       Object.assign(n, readJobsForm(f));
     } else if (sec === 'privacy') {

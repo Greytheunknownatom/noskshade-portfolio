@@ -87,3 +87,12 @@ export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, '
     boards: Object.fromEntries(BOARD_IDS.map((b) => [b, f.get('board_' + b) === 'on'])),
   };
 }
+
+/** LEARN (client page forms): the only fields the client page may change. Everything else sent with the form
+ *  (where the email goes, send state, the pitch link, role...) is ignored, and the database refuses it too. */
+export function readLeadForm(op: 'save' | 'format', f: { get(k: string): unknown; has(k: string): boolean }): Record<string, string | number | null> {
+  const txt = (k: string, max: number) => String(f.get(k) ?? '').slice(0, max);
+  const int = (k: string, max: number) => Math.min(max, Math.max(0, Math.round(Number(f.get(k)) || 0)));
+  if (op === 'format') return { fmt: String(f.get('fmt')) === 'auto' ? null : int('fmt', 2) };
+  return { msg: txt('msg', 2000), notes: txt('notes', 2000), ...(f.has('chan') ? { chan: int('chan', 2) } : {}) };
+}

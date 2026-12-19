@@ -7,7 +7,7 @@ import { unfitOf } from '@/lib/autopilot/engine';
 import { loadItems } from '@/lib/autopilot/content';
 import { aiProvider } from '@/lib/autopilot/ai';
 import { canPublish } from '@/lib/autopilot/platforms';
-import { PLATFORMS, TONES, LEVELS, FORMATS, CHANNELS, DAYS, LIMITS, type APSettings } from '@/lib/autopilot/defaults';
+import { PLATFORMS, TONES, LEVELS, CHANNELS, DAYS, LIMITS, type APSettings } from '@/lib/autopilot/defaults';
 import { ROLE_GROUPS, LEVEL_IDS, LEVEL_LABEL, BOARDS } from '@/lib/autopilot/jobsearch';
 import * as A from './actions';
 import { Submit, RunPanel, SectionForm, ResultForm } from './ui';
@@ -175,12 +175,16 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
         </>)}
 
         {sec === 'permissions' && (<>
-          <Head icon="shield" title="What Autopilot may do" text="How far it goes on its own. Messages to clients and job applications are never sent for you: you always copy and send them." />
+          <Head icon="shield" title="What Autopilot may do" text="How far it goes on its own. Emails to clients and job applications go only when you press Approve on that item; nothing is sent on a schedule." />
           <SectionForm action={A.saveSettingsAction} section="permissions">
             <div className={u.q}><b>Posting</b>
               <div className={u.opts}>{LEVELS.map((l, i) => <label key={l} className={u.opt}><input type="radio" name="a_publish" value={i} defaultChecked={st.autonomy.publish === i} /><b>{l}</b><span>{LEVEL_HINT[i]}</span></label>)}</div></div>
-            <div className={u.q}><b>Default pitch for new clients</b>
-              <div className={u.opts}>{FORMATS.map((f, i) => <label key={f.name} className={u.opt}><input type="radio" name="pitchFmt" value={i} defaultChecked={st.pitchFmt === i} /><b>{f.short}</b><span>{f.desc}</span></label>)}</div></div>
+            <div className={u.q}><b>What each client gets</b><small>Picked per client by who they are, and shown with the reason on the client’s page. You can change it there.</small>
+              <ul className={u.ruleList}>
+                <li><b>Sent you a brief, with an email:</b> the one-pager, as a PDF with your reply.</li>
+                <li><b>Sent a brief, no email:</b> a private pitch page link, for a DM.</li>
+                <li><b>Just raised money, or from your feed:</b> the intro card, one image with your closest case study.</li>
+              </ul></div>
             <div className={u.q}><b>Default way to reach them</b>
               <div className={u.opts}>{CHANNELS.map((c, i) => <label key={c.name} className={u.opt}><input type="radio" name="pitchChan" value={i} defaultChecked={st.pitchChan === i} /><b>{c.name}</b><span>{c.note}</span></label>)}</div></div>
           </SectionForm>

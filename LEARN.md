@@ -100,3 +100,13 @@ Logins hand out something valuable (a reset link, a login code), and they send i
    `/admin` instead. `tests/unit.test.ts` tries the tricks.
 If Google or GitHub sign-in is added later, the library's `state` check must stay on: it proves the person
 coming back from Google is the same person who started the login.
+
+## Lesson 15: drawing images on the server, and private links
+Autopilot draws each client's one-pager and intro card as a picture on the server (`lib/autopilot/pitch-render.tsx`).
+1. **ImageResponse** from `next/og` turns a small piece of JSX into a PNG. It understands flexbox only, and reads
+   JPEG and PNG pictures (not WebP), so every cover has a JPEG copy. Fonts must be TTF, OTF or WOFF.
+2. **A PDF is just the PNG on an A4 page** (`pdf-lib`), so the PDF and the image always match.
+3. **Never fetch what a request names.** The server only reads `/assets/...` pictures from your own Netlify sites
+   (`safeOrigin` and `imageUrlFor` in `lib/autopilot/pitch.ts`), and checks the first bytes to be sure it's a picture.
+4. **A private link is a long random code**, made with `crypto.randomBytes` on the server. The database refuses a
+   code set by anyone but the server, the page is `noindex` and never cached, and switching it off removes it at once.

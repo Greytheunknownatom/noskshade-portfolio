@@ -6,6 +6,8 @@ import type { Row } from '@/lib/autopilot/db';
 import { sendingReady } from '@/lib/autopilot/engine';
 import { cleanAnswers, openToSummary, similarKey } from '@/lib/autopilot/apply';
 import { FORMATS, CHANNELS, type APSettings } from '@/lib/autopilot/defaults';
+import { pickFormat, validToken } from '@/lib/autopilot/pitch';
+import { pitchUrl } from '@/lib/autopilot/pitch-server';
 import * as A from './actions';
 import { Submit, ResultForm, PasteForm, BackButton } from './ui';
 import CopyButton from '../enquiries/CopyButton';
@@ -186,9 +188,59 @@ export function JobDetail({ j, similar, back }: { j: Row; similar: Row[]; back: 
   );
 }
 
+const ATTACH = ['your one-pager (PDF)', 'a link to your pitch page', 'your intro card (image)'] as const;
+
+/** What this client gets: the format (picked by a rule, or by you) with the reason, a preview, downloads for
+ *  DMs, and the private pitch link. */
+function PitchCard({ l }: { l: Row }) {
+  const pick = pickFormat(l), base = `/admin/autopilot/clients/${l.id}/asset`;
+  const file = pick.fmt === 2 ? 'card' : 'onepager';
+  const linkReady = 'pitch_token' in l, on = !!l.pitch_on && validToken(l.pitch_token);
+  return (
+    <section className={u.card}>
+      <div className={u.cardHead}><h2>What they get</h2><Tag tone={pick.chosen ? 'violet' : 'blue'}>{pick.chosen ? 'You chose this' : 'Picked for them'}</Tag></div>
+      <p className={u.pitchFmt}><b>{FORMATS[pick.fmt].short}</b> {pick.reason}</p>
+      <a className={u.pitchPreview} href={`${base}?kind=${file}`} target="_blank" rel="noopener">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${base}?kind=${file}`} alt={`Preview of the ${file === 'card' ? 'intro card' : 'one-pager'}`} loading="lazy" decoding="async" width={file === 'card' ? 1080 : 1240} height={file === 'card' ? 1350 : 1754} />
+      </a>
+      <div className={u.pairs}>
+        {file === 'card'
+          ? <a className={`${u.b} ${u.b_primary} ${u.bs}`} href={`${base}?kind=card&dl=1`}><Icon name="download" size={14} />Card (PNG)</a>
+          : <><a className={`${u.b} ${u.b_primary} ${u.bs}`} href={`${base}?kind=onepager&format=pdf&dl=1`}><Icon name="download" size={14} />One-pager (PDF)</a>
+             <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={`${base}?kind=onepager&format=png&dl=1`}><Icon name="file" size={14} />As an image</a></>}
+      </div>
+      <form action={A.leadAction} className={u.secForm}>
+        <Hidden id={l.id} op="format" />
+        <div className={u.q}><b>Format</b><div className={u.chips}>
+          <label className={u.chip}><input type="radio" name="fmt" value="auto" defaultChecked={!pick.chosen} />Auto</label>
+          {FORMATS.map((f, i) => <label key={f.name} className={u.chip}><input type="radio" name="fmt" value={i} defaultChecked={pick.chosen && pick.fmt === i} />{f.short}</label>)}
+        </div><small>Auto picks by who they are: a brief gets the one-pager, a founder who just raised gets the card.</small></div>
+        <div><Submit small kind="ghost" pending="Saving…">Use this format</Submit></div>
+      </form>
+      <div className={u.q}>
+        <b>Pitch page link</b>
+        {!linkReady ? <small>Run update 18 in Supabase to switch on pitch links (see AUTOPILOT.md).</small>
+          : on ? <>
+              <code className={u.pitchLink}>{pitchUrl(l.pitch_token)}</code>
+              <div className={u.pairs}>
+                <CopyButton text={pitchUrl(l.pitch_token)} label="Copy link" />
+                <form action={A.leadAction}><Hidden id={l.id} op="pitch_off" /><Submit small kind="ghost" pending="Switching off…">Switch off</Submit></form>
+              </div>
+              <small>Only someone with this link can open it. Switch it off and the page is gone at once.</small>
+            </>
+          : <>
+              <small>A private page with the same content, for a DM. {l.pitch_token ? 'It is switched off.' : 'No link yet.'}</small>
+              <form action={A.leadAction}><Hidden id={l.id} op="pitch_on" /><Submit small kind="ghost" pending="Making link…" icon={<Icon name="external" size={14} />}>{l.pitch_token ? 'Switch link on' : 'Make a pitch link'}</Submit></form>
+            </>}
+      </div>
+    </section>
+  );
+}
+
 export function LeadDetail({ l, st, caseTitle, back }: { l: Row; st: APSettings; caseTitle?: string; back: string }) {
   const byEmail = l.contact_method === 'email', open = isOpen(l);
-  const fmt = l.fmt ?? st.pitchFmt, chan = l.chan ?? st.pitchChan;
+  const chan = l.chan ?? st.pitchChan, pick = pickFormat(l);
   const link = httpsOnly(l.contact_url) || httpsOnly(l.source_url);
   return (
     <div className={u.detail}>
@@ -202,7 +254,7 @@ export function LeadDetail({ l, st, caseTitle, back }: { l: Row; st: APSettings;
         <aside className={u.detailSide}>
           <section className={u.card}>
             <h2>{byEmail ? 'Send it' : 'Reach out'}</h2>
-            {byEmail && <p className={u.sendTo}>{l.send_state === 'sent' ? `Sent to ${l.contact} · ${when(l.sent_at)}` : `Goes to ${l.contact}${caseTitle ? ` with your ${caseTitle} case study` : ''}.`}</p>}
+            {byEmail && <p className={u.sendTo}>{l.send_state === 'sent' ? `Sent to ${l.contact} · ${when(l.sent_at)}` : `Goes to ${l.contact} with ${ATTACH[pick.fmt]}${caseTitle ? ` and your ${caseTitle} case study` : ''}.`}</p>}
             {!byEmail && <p className={u.why}>No email address was found. Open their page, paste the message, then press I sent it.</p>}
             {l.send_state === 'failed' && l.send_error && <p className={u.sendErr}>Not sent: {l.send_error}</p>}
             {byEmail && open && l.msg && <SetupNote />}
@@ -221,6 +273,7 @@ export function LeadDetail({ l, st, caseTitle, back }: { l: Row; st: APSettings;
             {l.signal && <p className={u.why}>{l.signal}</p>}
             {l.why ? <p className={u.why}><b>Why them:</b> {l.why}<br /><b>How to approach:</b> {l.approach}</p> : <p className={u.why}>Write a message to see why they fit and how to approach them.</p>}
           </section>
+          <PitchCard l={l} />
         </aside>
         <div className={u.detailMain}>
           <section className={u.card}>
@@ -230,7 +283,6 @@ export function LeadDetail({ l, st, caseTitle, back }: { l: Row; st: APSettings;
                 <Hidden id={l.id} op="save" />
                 <textarea className={u.input} name="msg" defaultValue={l.msg} rows={10} aria-label="Message" />
                 {!byEmail && <>
-                  <div className={u.q}><b>Pitch format</b><div className={u.chips}>{FORMATS.map((f, i) => <label key={f.name} className={u.chip}><input type="radio" name="fmt" value={i} defaultChecked={fmt === i} />{f.short}</label>)}</div></div>
                   <div className={u.q}><b>How to reach them</b><div className={u.chips}>{CHANNELS.map((c, i) => <label key={c.name} className={u.chip}><input type="radio" name="chan" value={i} defaultChecked={chan === i} />{c.short}</label>)}</div><small>{CHANNELS[chan]?.note}</small></div>
                 </>}
                 <input className={u.input} name="notes" defaultValue={l.notes || ''} placeholder="Your notes (only you see these)" aria-label="Your notes" />

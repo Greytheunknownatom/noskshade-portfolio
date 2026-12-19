@@ -2,6 +2,8 @@ import 'server-only';
 import { db, type Auth, type Row } from './db';
 import { mergeSettings, DAYS, type APSettings } from './defaults';
 import { loadItems, type Item } from './content';
+import { pickFormat } from './pitch';
+import { attachmentFor, ensurePitchLink } from './pitch-server';
 import { draftPost, draftOutreach, draftCover, draftBank, answerQuestions, replyToBrief } from './ai';
 import { findApplyEmail, companyKey, isFreeMail, buildBankAnswers, cleanAnswers, splitQuestions, matchAnswer, greenhouseIds, greenhouseQuestions, isContractRole, unfitReason, jobEmailText, leadEmailText, pickCaseStudy, type Answer } from './apply';
 import { sendMail, gmailReady, validEmail } from './mail';
@@ -446,20 +448,26 @@ export async function sendJob(you: Auth, id: string) {
 }
 
 /** Approve on a lead with an email address: sends the pitch (or your reply to their brief). No CV. */
-export async function sendLead(you: Auth, id: string) {
+export async function sendLead(you: Auth, id: string, origin: string = SITE_URL) {
   const s = await getSettings(you);
   const l = await db.get(you, 'ap_leads', id); if (!l) throw new Error('Lead not found');
   if (l.contact_method !== 'email' || !validEmail(l.contact)) throw new Error('This lead has no email address. Use Open and send it yourself.');
   if (!String(l.msg || '').trim()) throw new Error('Write the message first.');
   const cold = l.kind !== 'Brief from your site';
   const cs = l.case_study_slug ? (await loadItems(you)).find((i) => i.kind === 'work' && i.slug === l.case_study_slug) : null;
-  const text = leadEmailText({ msg: l.msg, siteUrl: SITE_URL, caseUrl: cs?.url, signature: s.signature, cold, postalAddress: s.postalAddress });
+  // LEARN: the one-pager (PDF) or intro card (PNG) goes with the email, by the client's format.
+  // The pitch-page format sends a private link instead. If the file can't be drawn, the email still goes.
+  const { fmt } = pickFormat(l);
+  const pitchUrl = fmt === 1 ? await ensurePitchLink(you, l).catch(() => null) : null;
+  const file = fmt === 1 ? null : await attachmentFor(you, l, origin).catch((e) => { console.error('Pitch file failed', id, (e as Error).message); return null; });
+  const text = leadEmailText({ msg: l.msg, siteUrl: SITE_URL, caseUrl: cs?.url, pitchUrl: pitchUrl || undefined, signature: s.signature, cold, postalAddress: s.postalAddress });
   const who = String(l.name || '').split(' · ')[0].slice(0, 60);
   const subject = cold ? `Product design for ${who}` : `Re: your brief${who ? ', ' + who.split(' ')[0] : ''}`;
+  const extra = file ? (file.type === 'application/pdf' ? ' with your one-pager' : ' with your intro card') : pitchUrl ? ' with your pitch page link' : '';
   await deliver({
     table: 'ap_leads', row: l, kind: cold ? 'cold' : 'reply', to: l.contact,
-    mail: { to: l.contact, subject, text }, after: { status: 'sent' },
-    note: `${cold ? 'Pitch' : 'Reply'} sent to ${l.contact}${cs ? ' with the ' + cs.title + ' case study' : ''}`,
+    mail: { to: l.contact, subject, text, ...(file ? { attachment: { name: file.name, bytes: file.bytes, type: file.type } } : {}) }, after: { status: 'sent' },
+    note: `${cold ? 'Pitch' : 'Reply'} sent to ${l.contact}${extra}${cs ? ' and the ' + cs.title + ' case study' : ''}`,
   });
 }
 

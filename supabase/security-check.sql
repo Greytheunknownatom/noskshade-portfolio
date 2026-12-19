@@ -87,6 +87,28 @@ begin
         exception when others then ok := false; end; reset role;
         insert into _r values (14, 'Your admin login still edits a job normally', case when ok then 'PASS: allowed' else 'FAIL: blocked (the Autopilot page would break)' end);
 
+        -- 19-21. Pitch links (needs update-18): only the server makes or switches them.
+        if exists (select 1 from information_schema.columns where table_name = 'ap_leads' and column_name = 'pitch_token') then
+          declare lid uuid;
+          begin
+            select id into lid from public.ap_leads limit 1;
+            if lid is not null then
+              begin set local role authenticated; update public.ap_leads set pitch_token = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', pitch_on = true where id = lid; get diagnostics c = row_count; ok := c > 0;
+              exception when others then ok := false; end; reset role;
+              insert into _r values (19, 'Your admin login sets its own pitch link', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+
+              begin set local role authenticated; insert into public.ap_leads (name, source_url, pitch_token, pitch_on) values ('x', 'test:pitch-19', 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB', true)
+                returning (pitch_token is null and not pitch_on) into ok;
+              exception when others then ok := true; end; reset role;
+              insert into _r values (20, 'Your admin login adds a client with a pitch link already on', case when ok then 'PASS: ignored or blocked' else 'FAIL: link kept' end);
+
+              begin set local role authenticated; update public.ap_leads set notes = notes, fmt = fmt where id = lid; get diagnostics c = row_count; ok := c > 0;
+              exception when others then ok := false; end; reset role;
+              insert into _r values (21, 'Your admin login still picks a client''s pitch format', case when ok then 'PASS: allowed' else 'FAIL: blocked (the client page would break)' end);
+            end if;
+          end;
+        end if;
+
         perform set_config('request.jwt.claims', '', true);
       end if;
 
@@ -114,6 +136,11 @@ begin
       begin set local role anon; select count(*) into c from storage.objects where bucket_id = 'private-docs'; ok := c > 0;
       exception when others then ok := false; end; reset role;
       insert into _r values (18, 'Visitor reads your private CV', case when ok then 'FAIL: can read' else 'PASS: blocked' end);
+
+      -- 22. A visitor tries to read clients (and their pitch links) straight from the database.
+      begin set local role anon; select count(*) into c from public.ap_leads; ok := c > 0;
+      exception when others then ok := false; end; reset role;
+      insert into _r values (22, 'Visitor reads your clients or their pitch links', case when ok then 'FAIL: can read' else 'PASS: blocked' end);
     end;
   end if;
 end $$;

@@ -10,6 +10,8 @@ import { db, type Auth, type Row } from './db';
 export interface Item {
   key: string; kind: 'blog' | 'work'; slug: string; url: string; title: string; description: string;
   image: string; published: string; body: string; captions?: Record<string, string>; art?: string;
+  /** Case studies only: the kind of product, e.g. "Fintech · Mobile app". */
+  tag?: string;
 }
 
 const abs = (p: string) => (!p ? '' : /^https?:\/\//.test(p) ? p : SITE_URL + (p.startsWith('/') ? p : '/' + p));
@@ -41,11 +43,11 @@ export async function loadItems(a: Auth): Promise<Item[]> {
   for (const [slug, m] of Object.entries(meta)) {
     const o = over.get(slug);
     if (o?.card?.hidden) continue;
-    items.push({ key: `case:${slug}`, kind: 'work', slug, url: `${SITE_URL}/work/${slug}`, title: o?.title || m.seoTitle || m.title, description: o?.card?.desc || m.desc || '', image: abs(o?.card?.cover || m.og || m.cover || ''), published: '', body: [o?.brief?.problem, o?.brief?.result].filter(Boolean).join(' ') });
+    items.push({ key: `case:${slug}`, kind: 'work', slug, url: `${SITE_URL}/work/${slug}`, title: o?.title || m.seoTitle || m.title, description: o?.card?.desc || m.desc || '', image: abs(o?.card?.cover || m.og || m.cover || ''), published: '', body: [o?.brief?.problem, o?.brief?.result].filter(Boolean).join(' '), tag: String(o?.kind || m.kind || '') });
   }
   for (const c of cases as Row[]) {
     if (!c.card?.custom || c.card?.hidden || meta[c.slug]) continue;
-    items.push({ key: `case:${c.slug}`, kind: 'work', slug: c.slug, url: `${SITE_URL}/work/${c.slug}`, title: c.title, description: c.card?.desc || c.card?.intro || '', image: abs(c.card?.cover || ''), published: '', body: [c.brief?.problem, c.brief?.did, c.brief?.result].filter(Boolean).join(' ') });
+    items.push({ key: `case:${c.slug}`, kind: 'work', slug: c.slug, url: `${SITE_URL}/work/${c.slug}`, title: c.title, description: c.card?.desc || c.card?.intro || '', image: abs(c.card?.cover || ''), published: '', body: [c.brief?.problem, c.brief?.did, c.brief?.result].filter(Boolean).join(' '), tag: String(c.kind || '') });
   }
   return items;
 }
