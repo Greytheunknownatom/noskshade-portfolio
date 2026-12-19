@@ -1,4 +1,4 @@
--- Update 18: private pitch links for clients (one-pager as a web page).
+-- Update 18: private pitch links for clients, and read access for the scheduled runs.
 -- Run once in Supabase → SQL Editor → New query → paste → Run. Safe to run again, and safe to run before the
 -- code that uses it is live (the old code ignores the new columns).
 --
@@ -33,3 +33,10 @@ create trigger ap_leads_pitch_guard before insert or update on public.ap_leads f
 -- Same list as update 16: pitch_token and pitch_on are left out on purpose.
 revoke update on public.ap_leads from anon, authenticated;
 grant update (name, kind, fit, signal, source, status, why, approach, msg, art, follow, fmt, chan, notes, history, case_study_slug) on public.ap_leads to authenticated;
+
+-- Part 2: the scheduled runs (3 a day) and the pitch pages use the server key. It could reach the Autopilot
+-- tables but not your site's own content, so each run failed with "permission denied" on case_studies.
+-- LEARN: the server key gets READ access only to these three tables: never insert, update or delete.
+--   posts and case_studies: what Autopilot drafts posts and one-pagers about.
+--   enquiries: briefs sent from your Services page, so a run can add them to Clients.
+grant select on public.posts, public.case_studies, public.enquiries to service_role;

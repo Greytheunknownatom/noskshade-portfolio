@@ -21,7 +21,8 @@ jobs:
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
-          test -n "$DB" && test -n "$PASS"
+          # Stop with a clear message when the two secrets are missing (otherwise pg_dump fails with a confusing error).
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then echo "::error::Add the SUPABASE_DB_URL and BACKUP_PASSPHRASE repository secrets (GitHub → Settings → Secrets and variables → Actions)."; exit 1; fi
           name="noskshade-$(date -u +%F)"
           pg_dump "$DB" --schema=public --no-owner --no-privileges -Fc -f "$name.dump"
           gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o "$name.dump.gpg" "$name.dump"

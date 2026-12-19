@@ -137,6 +137,14 @@ begin
       exception when others then ok := false; end; reset role;
       insert into _r values (18, 'Visitor reads your private CV', case when ok then 'FAIL: can read' else 'PASS: blocked' end);
 
+      -- 23-24. The server key (scheduled runs) can read your content, and only read it.
+      begin set local role service_role; select count(*) into c from public.case_studies; ok := true;
+      exception when others then ok := false; end; reset role;
+      insert into _r values (23, 'Scheduled run reads your case studies', case when ok then 'PASS: allowed' else 'FAIL: blocked (run update 18; Autopilot runs fail)' end);
+      begin set local role service_role; update public.enquiries set data = data where false; ok := true;
+      exception when others then ok := false; end; reset role;
+      insert into _r values (24, 'Scheduled run changes an enquiry', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+
       -- 22. A visitor tries to read clients (and their pitch links) straight from the database.
       begin set local role anon; select count(*) into c from public.ap_leads; ok := c > 0;
       exception when others then ok := false; end; reset role;

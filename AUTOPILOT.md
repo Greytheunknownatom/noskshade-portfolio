@@ -72,5 +72,5 @@ The workflow `.github/workflows/autopilot.yml` then runs at 06:00, 12:00 and 18:
 - **Approve & send** attaches the PDF or the card. For the pitch-page format the email carries the link instead. If a picture can't be read, the email still goes without a file.
 - **For DMs:** the client's page has a preview and download buttons (PDF, or PNG for the card and one-pager).
 - **Pitch links** look like `/p/` plus a 32-character code, made by the server. Switch one off and the page is gone at once. Search engines are told never to list them.
-- **Database:** run `supabase/update-18-pitch-links.sql` once (safe before or after the code is live, and safe to run again). Until then everything works except pitch links.
+- **Database:** run `supabase/update-18-pitch-links.sql` once (safe before or after the code is live, and safe to run again). It also gives the server key read-only access to posts, case studies and briefs, which the 3-a-day runs need: without it they fail with “permission denied” on case_studies.
 - **Pictures:** each case-study cover has a JPEG copy next to it (`.jpg` beside the `.webp`), because the renderer reads JPEG and PNG only. Add one for a new case study's cover. This also fixes the link-preview pictures of the built-in case studies, which pointed at JPEG files that didn't exist.
