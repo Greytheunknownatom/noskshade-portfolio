@@ -7,7 +7,8 @@ on:
   pull_request:
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # LEARN: pinned, because "ubuntu-latest" moved to 26.04 and Playwright 1.56 has no browser for it yet (smoke tests failed on every push).
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
