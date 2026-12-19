@@ -1,0 +1,245 @@
+// LEARN (Jobs and Clients layout): the list is short rows that never jump around, and each row opens its own
+// page with everything for that job or client: details, cover letter or message, the answers, and the actions.
+// The page's Back button returns you to the same list and the same row.
+import Link from 'next/link';
+import type { Row } from '@/lib/autopilot/db';
+import { sendingReady } from '@/lib/autopilot/engine';
+import { cleanAnswers, openToSummary, similarKey } from '@/lib/autopilot/apply';
+import { FORMATS, CHANNELS, type APSettings } from '@/lib/autopilot/defaults';
+import * as A from './actions';
+import { Submit, ResultForm, PasteForm, BackButton } from './ui';
+import CopyButton from '../enquiries/CopyButton';
+import Icon from '../Icon';
+import u from './autopilot.module.css';
+
+export const when = (d?: string) => (d ? new Date(d).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' }) : '');
+const STATUS: Record<string, [string, string]> = {
+  pending: ['Needs your OK', '#c2410c'], scheduled: ['Scheduled', '#0369a1'], prepared: ['Ready for you to post', '#6d28d9'], published: ['Posted', '#15803d'],
+  rejected: ['Rejected', '#64748b'], failed: ['Didn’t post', '#b91c1c'], new: ['New', '#c2410c'], approved: ['Approved', '#0369a1'], skipped: ['Skipped', '#64748b'], sent: ['Sent', '#15803d'], applied: ['Applied', '#15803d'],
+};
+export const Pill = ({ v }: { v: string }) => { const [t, c] = STATUS[v] || [v, '#64748b']; return <span className={u.pill} style={{ background: c + '1a', color: c }}>{t}</span>; };
+const Tag = ({ children, tone = 'gray' }: { children: React.ReactNode; tone?: 'gray' | 'blue' | 'violet' | 'amber' | 'green' }) => <span className={`${u.tag} ${u['tag_' + tone]}`}>{children}</span>;
+export const Hidden = ({ id, op }: { id: string; op?: string }) => <><input type="hidden" name="id" value={id} />{op && <input type="hidden" name="op" value={op} />}</>;
+const httpsOnly = (v: unknown) => (typeof v === 'string' && /^https:\/\//.test(v) ? v : '');
+const SetupNote = () => (sendingReady() ? null : <p className={u.why}>Email sending isn’t set up yet, so Approve will say what’s missing (Settings → Connections).</p>);
+
+export const isOpen = (x: Row) => ['new', 'approved'].includes(x.status) && x.send_state !== 'sent';
+export const JOB_VIEWS = [['todo', 'To do'], ['email', 'Send by email'], ['form', 'Apply yourself'], ['done', 'Done']] as const;
+export const LEAD_VIEWS = [['todo', 'To do'], ['email', 'Send by email'], ['manual', 'Reach out yourself'], ['done', 'Done']] as const;
+export const jobView = (v?: string) => (JOB_VIEWS.some(([k]) => k === v) ? v! : 'todo');
+export const leadView = (v?: string) => (LEAD_VIEWS.some(([k]) => k === v) ? v! : 'todo');
+export function inJobView(j: Row, v: string) {
+  if (v === 'done') return !isOpen(j);
+  if (!isOpen(j)) return false;
+  return v === 'todo' || (v === 'email' ? j.apply_method === 'email' : j.apply_method !== 'email');
+}
+export function inLeadView(l: Row, v: string) {
+  if (v === 'done') return !isOpen(l);
+  if (!isOpen(l)) return false;
+  return v === 'todo' || (v === 'email' ? l.contact_method === 'email' : l.contact_method !== 'email');
+}
+
+/** What kind of client this is, in plain words, so it never reads like a job opening. */
+export const clientKind = (kind: string) => ({ 'Brief from your site': 'Brief from your site', 'Just raised money': 'Just raised money', 'Possible client': 'From your feed' } as Record<string, string>)[kind] || kind;
+
+/** One row per listing; repeats of the same role from the same company (e.g. "(PCS946)", "(PCS947)") share a row. */
+export function groupSimilar(jobs: Row[]) {
+  const seen = new Map<string, Row & { _similar: number }>();
+  const out: (Row & { _similar: number })[] = [];
+  for (const j of jobs) {
+    const k = similarKey(j.title, j.company);
+    const first = seen.get(k);
+    if (first) { first._similar++; continue; }
+    const r = { ...j, _similar: 0 }; seen.set(k, r); out.push(r);
+  }
+  return out;
+}
+
+export function JobRow({ j, view }: { j: Row & { _similar?: number }; view: string }) {
+  const open = openToSummary(String(j.description || '').split('\n')[0]);
+  return (
+    <Link id={`j-${j.id}`} href={`/admin/autopilot/jobs/${j.id}?from=${view}`} className={u.row} scroll>
+      <span className={`${u.plat} ${u.g4}`}><Icon name="briefcase" size={16} /></span>
+      <span className={u.rowMain}>
+        <b>{j.title}</b>
+        <small>{j.company || 'Company not listed'} · {j.source}{open ? ` · ${open.short}` : ''}</small>
+        <span className={u.tags}>
+          <Tag tone="blue">Job</Tag>
+          {j.job_type === 'contract' && <Tag tone="violet">Contract</Tag>}
+          <Tag tone={j.apply_method === 'email' ? 'green' : 'amber'}>{j.apply_method === 'email' ? 'Apply by email' : 'Apply on their site'}</Tag>
+          {j._similar ? <Tag>+{j._similar} similar</Tag> : null}
+        </span>
+      </span>
+      <span className={u.rowEnd}><Pill v={j.send_state === 'sent' ? 'sent' : j.status} /><small>{j.match}% match</small></span>
+    </Link>
+  );
+}
+
+export function LeadRow({ l, view }: { l: Row; view: string }) {
+  return (
+    <Link id={`l-${l.id}`} href={`/admin/autopilot/clients/${l.id}?from=${view}`} className={u.row} scroll>
+      <span className={`${u.plat} ${u.g3}`}><Icon name="users" size={16} /></span>
+      <span className={u.rowMain}>
+        <b>{l.name}</b>
+        <small>{l.source}{l.signal ? ` · ${String(l.signal).slice(0, 90)}` : ''}</small>
+        <span className={u.tags}>
+          <Tag tone="violet">Client</Tag>
+          <Tag>{clientKind(l.kind)}</Tag>
+          <Tag tone={l.contact_method === 'email' ? 'green' : 'amber'}>{l.contact_method === 'email' ? 'Has email' : 'Reach out yourself'}</Tag>
+        </span>
+      </span>
+      <span className={u.rowEnd}><Pill v={l.status} /><small>Fit {l.fit}%</small></span>
+    </Link>
+  );
+}
+
+function DetailHead({ icon, tone, title, sub, back, children }: { icon: string; tone: string; title: string; sub: string; back: string; children?: React.ReactNode }) {
+  return (
+    <header className={u.detailHead}>
+      <BackButton fallback={back} />
+      <div className={u.detailTitle}>
+        <span className={`${u.plat} ${tone}`}><Icon name={icon} size={18} /></span>
+        <div><h1>{title}</h1><p>{sub}</p></div>
+      </div>
+      {children && <div className={u.tags}>{children}</div>}
+    </header>
+  );
+}
+
+export function JobDetail({ j, similar, back }: { j: Row; similar: Row[]; back: string }) {
+  const byEmail = j.apply_method === 'email', open = isOpen(j);
+  const applyAt = httpsOnly(j.apply_url) || httpsOnly(j.source_url);
+  const answers = cleanAnswers(j.form_answers);
+  const first = String(j.description || '').split('\n')[0];
+  const ot = openToSummary(first);
+  const body = (ot ? String(j.description).split('\n').slice(1).join('\n') : String(j.description || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return (
+    <div className={u.detail}>
+      <DetailHead icon="briefcase" tone={u.g4} title={j.title} sub={`${j.company || 'Company not listed'} · found on ${j.source} · ${j.match}% match`} back={back}>
+        <Tag tone="blue">Job</Tag>
+        {j.job_type === 'contract' && <Tag tone="violet">Contract</Tag>}
+        <Tag tone={byEmail ? 'green' : 'amber'}>{byEmail ? 'Apply by email' : 'Apply on their site'}</Tag>
+        <Pill v={j.send_state === 'sent' ? 'sent' : j.status} />
+      </DetailHead>
+
+      <div className={u.detailGrid}>
+        <aside className={u.detailSide}>
+          <section className={u.card}>
+            <h2>{byEmail ? 'Send it' : 'Apply'}</h2>
+            {byEmail && <p className={u.sendTo}>{j.send_state === 'sent' ? `Sent to ${j.apply_email} with your CV · ${when(j.sent_at)}` : `Goes to ${j.apply_email} with your CV and portfolio link.`}</p>}
+            {!byEmail && <p className={u.why}>Open the application, paste the answers below, upload your CV, then press I applied.</p>}
+            {j.send_state === 'failed' && j.send_error && <p className={u.sendErr}>Not sent: {j.send_error}</p>}
+            {byEmail && open && j.cover && <SetupNote />}
+            <div className={u.pairs}>
+              {byEmail && open && j.cover && <ResultForm action={A.sendJobAction} id={j.id} label={`Approve & send to ${j.apply_email}`} pending="Sending…" icon={<Icon name="check" size={15} />} wide />}
+              {!byEmail && open && applyAt && <a className={`${u.b} ${u.b_primary} ${u.bs}`} href={applyAt} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Open application</a>}
+              {!byEmail && open && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href="/admin/autopilot/cv" download><Icon name="download" size={14} />Download CV</a>}
+              {open && <form action={A.jobAction}><Hidden id={j.id} op="prepare" /><Submit small kind={j.cover ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="pen" size={14} />}>{j.cover ? 'Rewrite all' : byEmail ? 'Write cover letter' : 'Write letter & answers'}</Submit></form>}
+              {!byEmail && open && <form action={A.jobAction}><Hidden id={j.id} op="applied" /><Submit small kind="ghost" pending="Saving…" icon={<Icon name="check" size={14} />}>I applied</Submit></form>}
+              {open && <form action={A.jobAction}><Hidden id={j.id} op="skip" /><Submit small kind="danger" pending="Skipping…">Skip</Submit></form>}
+              {j.source_url && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={j.source_url} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Open listing</a>}
+            </div>
+          </section>
+
+          {!byEmail && open && (
+            <section className={u.card}>
+              <h2>Questions Autopilot missed</h2>
+              <p className={u.why}>Paste the form’s questions, one per line. Autopilot answers them for this role and adds them at the top of the answers.</p>
+              <PasteForm action={A.pasteQuestionsAction} id={j.id} />
+            </section>
+          )}
+
+          <section className={u.card}>
+            <h2>About the job</h2>
+            {ot && <p className={u.why}><b>{ot.short}</b>{ot.meta ? ` · ${ot.meta}` : ''}</p>}
+            {ot && ot.short !== `Open to ${ot.full}` && <details className={u.more}><summary>See every country</summary><p className={u.why}>{ot.full}</p></details>}
+            {body && <details className={u.more}><summary>Read the description</summary><p className={u.why} style={{ whiteSpace: 'pre-wrap' }}>{body.slice(0, 1600)}</p></details>}
+            {similar.length > 0 && <div className={u.similar}><b>Also listed</b>{similar.map((x) => <Link key={x.id} href={`/admin/autopilot/jobs/${x.id}`}>{x.title} <Pill v={x.status} /></Link>)}</div>}
+          </section>
+        </aside>
+
+        <div className={u.detailMain}>
+          <section className={u.card}>
+            <div className={u.cardHead}><h2>Cover letter</h2>{j.cover && <CopyButton text={j.cover} label="Copy letter" />}</div>
+            {j.cover
+              ? <form action={A.jobAction} className={u.secForm}><Hidden id={j.id} op="save" /><input className={u.input} style={{ maxWidth: 'none' }} name="subject" defaultValue={j.subject} aria-label="Email subject" /><textarea className={u.input} name="cover" defaultValue={j.cover} rows={12} aria-label="Cover letter" />{open && <div><Submit small pending="Saving…">Save changes</Submit></div>}</form>
+              : <p className={u.why}>Press “{byEmail ? 'Write cover letter' : 'Write letter & answers'}” to write one for this role.</p>}
+          </section>
+
+          {!byEmail && (
+            <section className={u.card}>
+              <div className={u.cardHead}><h2>Answers for the form</h2><span className={u.why}>{answers.filter((x) => !x.yours).length} ready to copy</span></div>
+              {answers.length === 0 && <p className={u.why}>Press “Write letter &amp; answers”. Autopilot reads the form where it can and writes answers to about 25 common questions.</p>}
+              <ul className={u.answers}>
+                {answers.map((x) => (
+                  <li key={x.q}>
+                    <b>{x.q}{x.from === 'form' ? <Tag tone="blue">From the form</Tag> : x.from === 'pasted' ? <Tag tone="violet">You added</Tag> : null}</b>
+                    {x.yours ? <span className={u.yours}>Answer this one yourself</span> : <><p>{x.a}</p><CopyButton text={x.a} label="Copy" /></>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function LeadDetail({ l, st, caseTitle, back }: { l: Row; st: APSettings; caseTitle?: string; back: string }) {
+  const byEmail = l.contact_method === 'email', open = isOpen(l);
+  const fmt = l.fmt ?? st.pitchFmt, chan = l.chan ?? st.pitchChan;
+  const link = httpsOnly(l.contact_url) || httpsOnly(l.source_url);
+  return (
+    <div className={u.detail}>
+      <DetailHead icon="users" tone={u.g3} title={l.name} sub={`${clientKind(l.kind)} · from ${l.source} · fit ${l.fit}%`} back={back}>
+        <Tag tone="violet">Client</Tag>
+        <Tag>{clientKind(l.kind)}</Tag>
+        <Tag tone={byEmail ? 'green' : 'amber'}>{byEmail ? 'Has email' : 'Reach out yourself'}</Tag>
+        <Pill v={l.status} />
+      </DetailHead>
+      <div className={u.detailGrid}>
+        <aside className={u.detailSide}>
+          <section className={u.card}>
+            <h2>{byEmail ? 'Send it' : 'Reach out'}</h2>
+            {byEmail && <p className={u.sendTo}>{l.send_state === 'sent' ? `Sent to ${l.contact} · ${when(l.sent_at)}` : `Goes to ${l.contact}${caseTitle ? ` with your ${caseTitle} case study` : ''}.`}</p>}
+            {!byEmail && <p className={u.why}>No email address was found. Open their page, paste the message, then press I sent it.</p>}
+            {l.send_state === 'failed' && l.send_error && <p className={u.sendErr}>Not sent: {l.send_error}</p>}
+            {byEmail && open && l.msg && <SetupNote />}
+            <div className={u.pairs}>
+              {byEmail && open && l.msg && <ResultForm action={A.sendLeadAction} id={l.id} label={`Approve & send to ${l.contact}`} pending="Sending…" icon={<Icon name="check" size={15} />} wide />}
+              {!byEmail && link && <a className={`${u.b} ${u.b_primary} ${u.bs}`} href={link} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Open their page</a>}
+              {open && <form action={A.leadAction}><Hidden id={l.id} op="prepare" /><Submit small kind={l.msg ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="pen" size={14} />}>{l.msg ? 'Rewrite message' : 'Write a message'}</Submit></form>}
+              {!byEmail && open && l.msg && <form action={A.leadAction}><Hidden id={l.id} op="sent" /><Submit small kind="ghost" pending="Saving…" icon={<Icon name="check" size={14} />}>I sent it</Submit></form>}
+              {open && <form action={A.leadAction}><Hidden id={l.id} op="skip" /><Submit small kind="danger" pending="Skipping…">Skip</Submit></form>}
+              {byEmail && l.status !== 'skipped' && <form action={A.leadAction}><Hidden id={l.id} op="optout" /><Submit small kind="ghost" pending="Saving…">Mark opted out</Submit></form>}
+              {byEmail && link && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={link} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Source</a>}
+            </div>
+          </section>
+          <section className={u.card}>
+            <h2>Why them</h2>
+            {l.signal && <p className={u.why}>{l.signal}</p>}
+            {l.why ? <p className={u.why}><b>Why them:</b> {l.why}<br /><b>How to approach:</b> {l.approach}</p> : <p className={u.why}>Write a message to see why they fit and how to approach them.</p>}
+          </section>
+        </aside>
+        <div className={u.detailMain}>
+          <section className={u.card}>
+            <div className={u.cardHead}><h2>Message</h2>{l.msg && <CopyButton text={l.msg} label="Copy message" />}</div>
+            {l.msg ? (
+              <form action={A.leadAction} className={u.secForm}>
+                <Hidden id={l.id} op="save" />
+                <textarea className={u.input} name="msg" defaultValue={l.msg} rows={10} aria-label="Message" />
+                {!byEmail && <>
+                  <div className={u.q}><b>Pitch format</b><div className={u.chips}>{FORMATS.map((f, i) => <label key={f.name} className={u.chip}><input type="radio" name="fmt" value={i} defaultChecked={fmt === i} />{f.short}</label>)}</div></div>
+                  <div className={u.q}><b>How to reach them</b><div className={u.chips}>{CHANNELS.map((c, i) => <label key={c.name} className={u.chip}><input type="radio" name="chan" value={i} defaultChecked={chan === i} />{c.short}</label>)}</div><small>{CHANNELS[chan]?.note}</small></div>
+                </>}
+                <input className={u.input} name="notes" defaultValue={l.notes || ''} placeholder="Your notes (only you see these)" aria-label="Your notes" />
+                {open && <div><Submit small pending="Saving…">Save changes</Submit></div>}
+              </form>
+            ) : <p className={u.why}>Press “Write a message” to draft one for this client.</p>}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

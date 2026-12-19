@@ -57,3 +57,11 @@ The workflow `.github/workflows/autopilot.yml` then runs at 06:00, 12:00 and 18:
 
 **If the Gmail token leaks:** Google Cloud → Credentials → reset the client secret, make a new refresh token (step 3.5), and replace both in Netlify.
 **Better letters:** with `AI_PROVIDER` and `AI_API_KEY` set (spend cap first), cover letters, answers and pitches are written for each role and company. Without them, the templates still name the role, the company and the skills the job asks for.
+
+## Jobs vs clients, job pages and fuller form answers (update 17)
+- **Jobs** are openings (full-time or contract), remote and open to Nigeria only. Roles that are hybrid, on-site, or limited to US, Canada, UK or EU residents or citizens are left out when Autopilot searches. Saved ones that fail the rule can be hidden with one button on the Jobs tab (they go to Done as Skipped; nothing is deleted).
+- **Clients** are people or companies who might hire you for a project: briefs from your site, newly funded startups and your own feeds. Contract roles moved to Jobs.
+- **Lists** are short rows with filters (To do, Send by email, Apply yourself / Reach out yourself, Done). Each row opens its own page; Back returns you to the same spot.
+- **Form answers:** Autopilot follows the apply link, reads the questions when the form is on Greenhouse, and writes about 25 answers for every form job. On the job's page, paste any question it missed and press “Answer these”.
+- **Your facts:** Settings → Jobs has “AI tools you use” and “Your background”. Autopilot never names an AI tool you didn't write there.
+- **Database:** run `supabase/update-17-jobs-vs-clients.sql` once, right after this code is live (it moves contract roles from Clients to Jobs).

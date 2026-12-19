@@ -4,6 +4,7 @@
 // - RunPanel: the two big buttons, a step list while they work, then a message saying what happened.
 // - SectionForm: one settings section with its own Save bar and "Saved" message.
 import React, { useActionState, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useFormStatus } from 'react-dom';
 import type { RunResult } from './actions';
 import u from './autopilot.module.css';
@@ -106,13 +107,40 @@ export function SectionForm({ action, section, children, saveLabel = 'Save chang
 }
 
 /** A button that runs a server action and shows what happened right under it (used for Approve & send). */
-export function ResultForm({ action, id, label, pending, icon }: { action: (s: RunResult, f: FormData) => Promise<RunResult>; id: string; label: string; pending: string; icon?: React.ReactNode }) {
+export function ResultForm({ action, id, label, pending, icon, wide, kind = 'primary' }: { action: (s: RunResult, f: FormData) => Promise<RunResult>; id?: string; label: string; pending: string; icon?: React.ReactNode; wide?: boolean; kind?: 'primary' | 'ghost' | 'danger' }) {
   const [result, run] = useActionState(action, null);
   return (
-    <form action={run} className={u.resultForm}>
-      <input type="hidden" name="id" value={id} />
-      <Submit small pending={pending} icon={icon}>{label}</Submit>
+    <form action={run} className={`${u.resultForm} ${wide ? u.wide : ''}`}>
+      {id && <input type="hidden" name="id" value={id} />}
+      <Submit small kind={kind} pending={pending} icon={icon}>{label}</Submit>
       {result && <span className={result.ok ? u.resultOk : u.resultErr} role="status">{result.ok ? '✓ ' : ''}{result.message}</span>}
     </form>
+  );
+}
+
+/** The roomy box on a job page where you paste questions the form asks that Autopilot didn't have. */
+export function PasteForm({ action, id }: { action: (s: RunResult, f: FormData) => Promise<RunResult>; id: string }) {
+  const [result, run] = useActionState(action, null);
+  return (
+    <form action={run} className={u.secForm} key={result?.ok ? result.at : 'paste'}>
+      <input type="hidden" name="id" value={id} />
+      <textarea className={u.input} name="questions" rows={7} maxLength={6000} placeholder={'What AI tools do you use in your work?\nWhy are you leaving your current role?'} aria-label="Questions from the form, one per line" />
+      <div><Submit small pending="Answering…" icon={<span aria-hidden="true">✦</span>}>Answer these</Submit></div>
+      {result && <span className={result.ok ? u.resultOk : u.resultErr} role="status">{result.ok ? '✓ ' : ''}{result.message}</span>}
+    </form>
+  );
+}
+
+/** Back to where you came from. Uses the browser's own Back (so the list keeps its place), or the list if you opened the page directly. */
+export function BackButton({ fallback }: { fallback: string }) {
+  const router = useRouter();
+  return (
+    <button type="button" className={`${u.b} ${u.b_ghost} ${u.bs} ${u.back}`} onClick={() => {
+      const ref = typeof document !== 'undefined' ? document.referrer : '';
+      if (ref.startsWith(`${location.origin}/admin/autopilot`) && window.history.length > 1) router.back();
+      else router.push(fallback);
+    }}>
+      <span aria-hidden="true">←</span>Back
+    </button>
   );
 }

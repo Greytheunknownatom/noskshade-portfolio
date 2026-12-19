@@ -189,3 +189,64 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; line-height
 .answers p { grid-column: 1; margin: 0; font-size: 13px; line-height: 1.5; color: #334155; white-space: pre-wrap; overflow-wrap: anywhere; }
 .answers li > :last-child:not(p):not(b) { grid-column: 2; grid-row: 1 / span 2; }
 .yours { font-size: 12.5px; font-weight: 700; color: #b45309; }
+
+/* ---------- Jobs and Clients: short rows that stay in place ---------- */
+.listNote { margin: 0 0 12px; font-size: 13.5px; color: #475569; line-height: 1.55; }
+.now:has(form) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.views { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.views::-webkit-scrollbar { display: none; }
+.view { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 50px; background: #fff; border: 1.5px solid rgba(12,29,61,.1); font-size: 13px; font-weight: 700; color: #334155; text-decoration: none; white-space: nowrap; }
+.view span { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 50px; display: inline-grid; place-items: center; font-size: 11.5px; background: #f1f5f9; color: #475569; }
+.viewOn { background: linear-gradient(135deg,#0ea5e9,#0284c7); border-color: transparent; color: #fff; }
+.viewOn span { background: rgba(255,255,255,.25); color: #fff; }
+.rows { display: grid; gap: 8px; margin-bottom: 26px; }
+.row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: rgba(255,255,255,.9); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 4px 14px rgba(12,29,61,.05); text-decoration: none; color: inherit; scroll-margin-top: 90px; transition: box-shadow .15s ease, transform .15s ease; }
+.row:hover { box-shadow: 0 8px 22px rgba(12,29,61,.09); transform: translateY(-1px); }
+.row:focus-visible { outline: 3px solid rgba(14,165,233,.45); outline-offset: 2px; }
+.row:target { box-shadow: 0 0 0 2px #0ea5e9, 0 8px 22px rgba(12,29,61,.09); }
+.rowMain { min-width: 0; display: grid; gap: 3px; }
+.rowMain b { font-size: 14.5px; font-weight: 800; color: #0c1d3d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowMain small { font-size: 12.5px; color: #64748b; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowEnd { display: grid; justify-items: end; gap: 4px; }
+.rowEnd small { font-size: 11.5px; color: #64748b; font-weight: 700; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 50px; font-size: 11px; font-weight: 800; white-space: nowrap; margin-left: 0; }
+.answers b .tag { margin-left: 6px; vertical-align: middle; }
+.tag_gray { background: #f1f5f9; color: #475569; } .tag_blue { background: #e0f2fe; color: #0369a1; } .tag_violet { background: #ede9fe; color: #6d28d9; }
+.tag_amber { background: #fef3c7; color: #92400e; } .tag_green { background: #dcfce7; color: #15803d; }
+
+/* ---------- A job or client page ---------- */
+.detail { display: grid; gap: 16px; }
+.detailHead { display: grid; gap: 12px; }
+.back { justify-self: start; }
+.detailTitle { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.detailTitle h1 { margin: 0; font-size: clamp(20px, 3vw, 26px); font-weight: 800; color: #0c1d3d; line-height: 1.2; overflow-wrap: anywhere; }
+.detailTitle p { margin: 4px 0 0; font-size: 13.5px; color: #64748b; font-weight: 600; }
+.detailGrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.detailMain, .detailSide { display: grid; gap: 16px; min-width: 0; }
+.detailSide { grid-column: 2; grid-row: 1; position: sticky; top: 84px; }
+.detailMain { grid-column: 1; grid-row: 1; }
+.card { padding: 18px; border-radius: 22px; background: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 8px 24px rgba(12,29,61,.06); display: grid; gap: 12px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16px; font-weight: 800; color: #0c1d3d; }
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+/* Two buttons side by side stay side by side on every screen size. */
+.pairs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.pairs > form, .pairs > a { min-width: 0; }
+.pairs .b, .pairs form .b { width: 100%; min-width: 0; white-space: normal; height: auto; min-height: 40px; padding: 8px 10px; line-height: 1.25; text-align: center; }
+.pairs .resultForm.wide { display: contents; }
+.pairs .wide .b { grid-column: 1 / -1; }
+.pairs .resultOk, .pairs .resultErr { grid-column: 1 / -1; }
+.similar { display: grid; gap: 6px; font-size: 13px; }
+.similar a { color: #0369a1; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+
+@media (max-width: 900px) {
+  .detailGrid { grid-template-columns: 1fr; }
+  .detailSide, .detailMain { grid-column: 1; grid-row: auto; position: static; }
+}
+@media (max-width: 560px) {
+  .row { grid-template-columns: minmax(0,1fr) auto; padding: 12px; gap: 10px; }
+  .row > .plat { display: none; }
+  .card { padding: 14px; border-radius: 18px; }
+  .answers li { grid-template-columns: 1fr; }
+  .answers li > :last-child:not(p):not(b) { grid-column: 1; grid-row: auto; justify-self: start; }
+}

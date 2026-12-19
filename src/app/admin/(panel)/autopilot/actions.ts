@@ -13,7 +13,8 @@ async function auth(): Promise<Auth> { return { token: (await requireSession()).
 const id = (f: FormData) => { const v = String(f.get('id') || ''); if (!/^[\w-]{1,64}$/.test(v)) throw new Error('Bad id'); return v; };
 const txt = (f: FormData, k: string, max: number) => String(f.get(k) || '').slice(0, max);
 const int = (f: FormData, k: string, max: number) => Math.min(max, Math.max(0, Math.round(Number(f.get(k)) || 0)));
-const done = () => revalidatePath(PATH);
+// 'layout' refreshes the list and every job and client page under it.
+const done = () => revalidatePath(PATH, 'layout');
 const log = (a: Auth, s: string) => db.log(a, s).catch(() => {});
 
 export type RunResult = { ok: boolean; message: string; at: number } | null;
@@ -70,6 +71,19 @@ export async function sendJobAction(_: RunResult, f: FormData): Promise<RunResul
 export async function sendLeadAction(_: RunResult, f: FormData): Promise<RunResult> {
   try { const a = await auth(); await engine.sendLead(a, id(f)); done(); return { ok: true, at: Date.now(), message: 'Sent from your Gmail.' }; }
   catch (e) { done(); return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }
+}
+
+// Questions you pasted from a form. Only the id and the text are read; the text is untrusted and length-limited.
+export async function pasteQuestionsAction(_: RunResult, f: FormData): Promise<RunResult> {
+  try {
+    const a = await auth(); const r = await engine.answerPasted(a, id(f), txt(f, 'questions', 6000)); done();
+    if (!r.added) return { ok: false, at: Date.now(), message: 'No new questions found. Paste one question per line.' };
+    return { ok: true, at: Date.now(), message: `Added ${r.added} question${r.added === 1 ? '' : 's'}${r.answered !== r.added ? `; ${r.added - (r.answered || 0)} marked for you to answer` : ', all answered'}.` };
+  } catch (e) { return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }
+}
+export async function hideUnfitAction(_: RunResult): Promise<RunResult> {
+  try { const a = await auth(); const n = await engine.hideUnfit(a); done(); return { ok: true, at: Date.now(), message: n ? `Hid ${n} job${n === 1 ? '' : 's'}. They're under Done, marked Skipped.` : 'Every open job already fits.' }; }
+  catch (e) { return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }
 }
 
 export async function addSourceAction(f: FormData) {

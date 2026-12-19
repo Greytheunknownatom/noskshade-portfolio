@@ -2,8 +2,8 @@ import 'server-only';
 import { db, type Auth, type Row } from './db';
 import { mergeSettings, DAYS, type APSettings } from './defaults';
 import { loadItems, type Item } from './content';
-import { draftPost, draftOutreach, draftCover, draftAnswers, replyToBrief } from './ai';
-import { findApplyEmail, companyKey, isFreeMail, buildAnswers, jobEmailText, leadEmailText, pickCaseStudy } from './apply';
+import { draftPost, draftOutreach, draftCover, draftBank, answerQuestions, replyToBrief } from './ai';
+import { findApplyEmail, companyKey, isFreeMail, buildBankAnswers, cleanAnswers, splitQuestions, matchAnswer, greenhouseIds, greenhouseQuestions, isContractRole, unfitReason, jobEmailText, leadEmailText, pickCaseStudy, type Answer } from './apply';
 import { sendMail, gmailReady, validEmail } from './mail';
 import { canPublish, publish } from './platforms';
 import { SITE_URL } from '../site';
@@ -220,10 +220,10 @@ export async function scan(a: Auth) {
   const roles = ROLE_IDS.filter((r) => s.roles[r]);
   const seen = new Set(known.map((j) => `${String(j.title).toLowerCase()}|${String(j.company).toLowerCase()}`));
   const oldest = Date.now() / 1000 - MAX_AGE_DAYS * 86400;
-  const contractPool: FoundJob[] = [];
   const keep = (j: FoundJob, open: boolean) => {
     if (!j.url || !j.title || !j.roles.some((r) => s.roles[r]) || !s.levels[j.level] || !open) return;
-    if (/\b(contract|contractor|freelance|freelancer|project[- ]based|part[- ]time)\b/i.test(`${j.type} ${j.title}`)) contractPool.push(j);
+    // Remote roles you can take from Nigeria only: not hybrid or on-site, not "US citizens only" in the description.
+    if (unfitReason({ title: j.title, location: j.location, type: j.type, text: j.text })) return;
     if (j.posted && j.posted < oldest) return;
     const key = `${j.title.toLowerCase()}|${j.company.toLowerCase()}`;
     if (haveJobs.has(j.url) || seen.has(key)) return; // same job from two boards counts once
@@ -231,7 +231,7 @@ export async function scan(a: Auth) {
     haveJobs.add(j.url); seen.add(key);
     // Where to apply: an address only if the listing itself gives one; otherwise you apply on the listing's own page.
     const to = findApplyEmail(j.text);
-    newJobs.push({ title: j.title, company: j.company, match: m, source_url: j.url, source: j.board, description: `${summary(j)}\n\n${j.text}`.slice(0, 1800), apply_method: to ? 'email' : 'form', apply_email: to, apply_url: j.url, history: hist([], `Found on ${j.board}${to ? ' · apply by email' : ' · apply on their site'}`) });
+    newJobs.push({ title: j.title, company: j.company, match: m, source_url: j.url, source: j.board, description: `${summary(j)}\n\n${j.text}`.slice(0, 1800), apply_method: to ? 'email' : 'form', apply_email: to, apply_url: j.url, job_type: isContractRole(`${j.type} ${j.title}`) ? 'contract' : '', history: hist([], `Found on ${j.board}${to ? ' · apply by email' : ' · apply on their site'}`) });
   };
 
   // 1. The built-in job boards (each read no more often than it asks).
@@ -272,12 +272,7 @@ export async function scan(a: Auth) {
     } catch (e: any) { errors++; failed.push(`${src.label || src.url} (${String(e?.message || e).slice(0, 80)})`); }
   }));
 
-  // 2b. Client leads: contract and freelance design roles from the boards, and startups that just raised money.
-  for (const j of contractPool) {
-    if (haveLeads.has(j.url)) continue; haveLeads.add(j.url);
-    const to = findApplyEmail(j.text);
-    newLeads.push({ name: `${j.company || 'A company'} · ${j.title}`.slice(0, 80), kind: 'Contract or freelance role', fit: scoreJob(j, s.skills), signal: `${j.type || 'Contract'} · ${j.location || 'Remote'}`.slice(0, 200), source: j.board, source_url: j.url, contact: to || '', contact_method: to ? 'email' : 'manual', contact_url: j.url, history: hist([], `Found on ${j.board}`) });
-  }
+  // 2b. Client leads are clients only: contract and freelance ROLES are job openings, so they stay under Jobs (labelled Contract).
   const fundingDue = now - Date.parse(runs.funding || '1970-01-01') >= 6 * 3600_000;
   if (fundingDue) {
     try {
@@ -317,19 +312,80 @@ export async function prepareLead(a: Auth, id: string) {
   const o = await draftOutreach({ lead: l as any, settings: s, projects });
   return db.update(a, 'ap_leads', id, { ...o, case_study_slug: best?.slug || null, history: hist(l.history, `Approach drafted${best ? ' · case study: ' + best.title : ''}`) });
 }
+/**
+ * LEARN (reading the real form): the saved link is often the job board's page or a redirect. Follow it to
+ * the company's hiring page; when that is Greenhouse (which publishes each form's questions), read them.
+ * The page itself is untrusted: only the Greenhouse job id is taken from it, nothing else.
+ */
+async function formQuestionsFor(url: string): Promise<string[]> {
+  try {
+    if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(url) || /^https:\/\/(localhost|127\.|10\.|192\.168\.|169\.254\.)/i.test(url)) return [];
+    let ids = greenhouseIds(url);
+    if (!ids) {
+      const res = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'NoskshadeAutopilot/1.0 (+' + SITE_URL + ')' }, signal: AbortSignal.timeout(6_000) });
+      ids = greenhouseIds(res.url) || (res.ok ? greenhouseIds((await res.text()).slice(0, 400_000)) : null);
+    }
+    if (!ids) return [];
+    const r = await fetch(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(ids.board)}/jobs/${ids.id}?questions=true`, { signal: AbortSignal.timeout(6_000) });
+    return r.ok ? greenhouseQuestions(await r.json()) : [];
+  } catch { return []; }
+}
+
 export async function prepareJob(a: Auth, id: string) {
   const s = await getSettings(a);
   const j = await db.get(a, 'ap_jobs', id); if (!j) throw new Error('Job not found');
-  const projects = (await loadItems(a)).filter((i) => i.kind === 'work').slice(0, 3).map((i) => i.title);
-  const [cover, why] = await Promise.all([
+  const projects = (await loadItems(a)).filter((i) => i.kind === 'work').slice(0, 4).map((i) => i.title);
+  const form = j.apply_method !== 'email';
+  const [cover, bank, formQs] = await Promise.all([
     draftCover({ job: j as any, settings: s, projects, siteUrl: SITE_URL }),
-    j.apply_method === 'email' ? null : draftAnswers({ job: j as any, settings: s, projects }),
+    form ? draftBank({ job: j as any, settings: s, projects, siteUrl: SITE_URL }) : null,
+    form ? formQuestionsFor(String(j.apply_url || j.source_url || '')) : Promise.resolve([] as string[]),
   ]);
+  let answers: Answer[] | null = null;
+  if (bank) {
+    const bankOnly = buildBankAnswers({ job: j as any, s, siteUrl: SITE_URL, bank: bank.bank, source: j.source });
+    const fromAi = await answerQuestions({ job: j as any, questions: formQs, settings: s, projects, siteUrl: SITE_URL });
+    const formAnswers = formQs.map((q, i) => ({ q, a: fromAi[i] || matchAnswer(q, bankOnly) }));
+    const pasted = cleanAnswers(j.form_answers).filter((x) => x.from === 'pasted'); // keep what you added yourself
+    answers = [...pasted, ...buildBankAnswers({ job: j as any, s, siteUrl: SITE_URL, bank: bank.bank, formQs: formAnswers, source: j.source }).filter((x) => !pasted.some((p) => p.q.toLowerCase() === x.q.toLowerCase()))];
+  }
   return db.update(a, 'ap_jobs', id, {
     cover, subject: `Application: ${j.title}${j.company ? ' · ' + j.company : ''}`,
-    ...(why ? { form_answers: buildAnswers({ job: j as any, s, siteUrl: SITE_URL, why }) } : {}),
-    history: hist(j.history, why ? 'Cover letter and form answers drafted' : 'Cover letter drafted'),
+    ...(answers ? { form_answers: answers } : {}),
+    history: hist(j.history, answers ? `Cover letter and ${answers.filter((x) => !x.yours).length} answers drafted${formQs.length ? ` (${formQs.length} questions read from the form)` : ''}` : 'Cover letter drafted'),
   });
+}
+
+/** Questions you pasted from the form: answered for this role, added at the top of the answers. */
+export async function answerPasted(a: Auth, id: string, text: string) {
+  const s = await getSettings(a);
+  const j = await db.get(a, 'ap_jobs', id); if (!j) throw new Error('Job not found');
+  const have = cleanAnswers(j.form_answers);
+  const qs = splitQuestions(text).filter((q) => !have.some((h) => h.q.toLowerCase() === q.toLowerCase()));
+  if (!qs.length) return { added: 0 };
+  const projects = (await loadItems(a)).filter((i) => i.kind === 'work').slice(0, 4).map((i) => i.title);
+  const fromAi = await answerQuestions({ job: j as any, questions: qs, settings: s, projects, siteUrl: SITE_URL });
+  const fresh = cleanAnswers(qs.map((q, i) => { const ans = fromAi[i] || matchAnswer(q, have); return { q, a: ans, from: 'pasted', ...(ans ? {} : { yours: true }) }; }));
+  await db.update(a, 'ap_jobs', id, { form_answers: [...fresh, ...have].slice(0, 80), history: hist(j.history, `You added ${fresh.length} question${fresh.length === 1 ? '' : 's'} from the form`) });
+  return { added: fresh.length, answered: fresh.filter((x) => x.a).length };
+}
+
+/** Open jobs that aren't remote or aren't open to Nigeria (checked again with today's rules). Nothing is deleted. */
+export function unfitOf(j: Row) {
+  const first = String(j.description || '').split('\n')[0];
+  const loc = first.startsWith('Open to:') && first.includes(' · ') ? first.replace(/^Open to:\s*/, '').split(' · ')[0] : undefined;
+  return unfitReason({ title: j.title, location: loc, text: String(j.description || '').replace(/<[^>]+>/g, ' ') });
+}
+export async function hideUnfit(a: Auth) {
+  const open = await db.list(a, 'ap_jobs', { status: { in: ['new', 'approved'] } }, { limit: 500 });
+  let n = 0;
+  for (const j of open) {
+    const why = unfitOf(j); if (!why) continue;
+    await db.update(a, 'ap_jobs', j.id, { status: 'skipped', history: hist(j.history, `Hidden by the remote-only rule: ${why}`) });
+    n++;
+  }
+  if (n) await db.log(a, `Hid ${n} job${n === 1 ? '' : 's'} that aren't remote or open to Nigeria`);
+  return n;
 }
 
 // ---- Sending (job applications and pitches) ----
