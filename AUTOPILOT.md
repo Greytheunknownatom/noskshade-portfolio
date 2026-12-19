@@ -32,3 +32,28 @@ The workflow `.github/workflows/autopilot.yml` then runs at 06:00, 12:00 and 18:
 - Brain: `src/lib/autopilot/engine.ts` (draft, approve, publish, scan).
 - Page: `src/app/admin/(panel)/autopilot/`.
 - Scheduled entry point: `src/app/api/autopilot/run/route.ts` (locked by `CRON_SECRET`).
+
+## Applying and pitching by email (update 16)
+**What Approve does now**
+- **Jobs that list an email address:** Approve sends your cover letter, your CV (PDF attached) and your portfolio link from your Gmail, then marks the job Applied.
+- **Jobs that use a website form:** they're under **Apply yourself**. “Write cover letter & answers” prepares the letter and the form answers, each with a Copy button. Press Open application, paste, upload your CV (Download CV), submit, then press **I applied**. Questions about visas, diversity, or any “I confirm” box are left for you.
+- **Clients with an email address:** Approve sends the pitch (or your reply to their brief) with your portfolio link and the closest case study. No CV.
+- **Clients without one:** under **Reach out yourself**, with the message ready to copy.
+
+**Limits the database enforces** (not just the page): 20 job emails, 20 brief replies and 10 cold pitches per 24 hours; one cold pitch per company, ever; an address marked “opted out” is never emailed. Cold pitches carry a one-line way out and your postal address, and don't send until that address is in Settings → Jobs.
+
+### One-time setup (about 15 minutes)
+1. **Database:** Supabase → SQL Editor → New query → paste `supabase/update-16-autopilot-apply.sql` → Run. Then paste `supabase/security-check.sql` → Run: every row should say PASS.
+2. **Your CV:** Supabase → Storage → `private-docs` → Upload file → your CV PDF, named exactly `cv.pdf`. (The bucket is private: only you, signed in, and the server can read it.)
+3. **Gmail permission (send only):**
+   1. Go to console.cloud.google.com → create a project called “Noskshade Autopilot”.
+   2. APIs & Services → Library → search **Gmail API** → Enable.
+   3. APIs & Services → OAuth consent screen → External → app name “Noskshade Autopilot”, your email as support and developer contact → Save. Under Scopes add only `https://www.googleapis.com/auth/gmail.send`. Then press **Publish app** (in “Testing”, Google cancels the token every 7 days). Google will show you an “unverified app” warning when you sign in; that's expected for your own private app.
+   4. APIs & Services → Credentials → Create credentials → OAuth client ID → Web application → Authorized redirect URI: `https://developers.google.com/oauthplayground` → Create. Copy the client ID and client secret.
+   5. Open developers.google.com/oauthplayground → gear icon → tick “Use your own OAuth credentials” → paste the ID and secret. In Step 1 type `https://www.googleapis.com/auth/gmail.send` → Authorize APIs → sign in as thenoskshade@gmail.com → Allow. In Step 2 press “Exchange authorization code for tokens” and copy the **refresh token**.
+   6. Back in Credentials, open the client and delete the playground redirect URI (it's no longer needed; build rule 10e).
+4. **Netlify:** Site configuration → Environment variables → add `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, scoped to **Production** only (so previews can never send), and check `SUPABASE_SERVICE_ROLE_KEY` is there. Redeploy once.
+5. **Settings → Jobs:** fill in salary expectation, notice period and your postal address for cold pitches.
+
+**If the Gmail token leaks:** Google Cloud → Credentials → reset the client secret, make a new refresh token (step 3.5), and replace both in Netlify.
+**Better letters:** with `AI_PROVIDER` and `AI_API_KEY` set (spend cap first), cover letters, answers and pitches are written for each role and company. Without them, the templates still name the role, the company and the skills the job asks for.

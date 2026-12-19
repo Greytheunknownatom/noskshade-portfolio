@@ -119,12 +119,46 @@ export function replyToBrief(b: { name: string; kind?: string; message?: string 
   };
 }
 
+/** Skills from your settings that the job text actually mentions (real overlap, nothing invented). */
+export function sharedSkills(text: string, skills: string[], max = 3) {
+  const t = String(text || '').toLowerCase();
+  return skills.filter((k) => k && t.includes(k.toLowerCase())).slice(0, max);
+}
+
+export function templateCover(o: { job: { title: string; company: string; description: string }; settings: Pick<APSettings, 'skills' | 'signature'>; projects: string[]; siteUrl: string }) {
+  const names = o.projects.slice(0, 2).join(' and ');
+  const shared = sharedSkills(o.job.description, o.settings.skills);
+  const focus = shared.length ? ` The role asks for ${shared.join(', ')}, which is the work I do every day.` : '';
+  return `Hi${o.job.company ? ' ' + o.job.company + ' team' : ''},\n\nI am applying for the ${o.job.title} role${o.job.company ? ' at ' + o.job.company : ''}. I am a product designer with 3 years in industry, and freelance work since 2021, across fintech, edtech and consumer products${names ? ', including ' + names : ''}.${focus} My portfolio is at ${o.siteUrl}.\n\nI would be glad to talk.\n\n${o.settings.signature}`;
+}
+
 export async function draftCover(o: { job: { title: string; company: string; description: string }; settings: APSettings; projects: string[]; siteUrl: string }) {
   const names = o.projects.slice(0, 2).join(' and ');
-  const fallback = `Hi,\n\nI am applying for the ${o.job.title} role${o.job.company ? ' at ' + o.job.company : ''}. I am a product designer with 3 years in industry, and freelance work since 2021, across fintech, edtech and consumer products${names ? ', including ' + names : ''}. My portfolio is at ${o.siteUrl}.\n\nI would be glad to talk.\n\n${o.settings.signature}`;
   try {
-    const out = await chat(SYSTEM(o.settings), `Write a short cover note (under 140 words) for this job. Use only facts given.\nRole: ${o.job.title}${o.job.company ? ' at ' + o.job.company : ''}\nDescription: ${untrusted(o.job.description, 1200)}\nMy projects: ${names}\nPortfolio: ${o.siteUrl}\nSign off: ${o.settings.signature}`);
-    if (out) return out.slice(0, 1500);
-  } catch { /* fall back */ }
+    const out = await chat(SYSTEM(o.settings), `Write a short cover letter (under 160 words) for this exact role and company. Say why this company and this role, using only facts given. Mention one of my projects that fits the role. Include my portfolio link.\nRole: ${o.job.title}${o.job.company ? ' at ' + o.job.company : ''}\nDescription: ${untrusted(o.job.description, 1500)}\nMy background: product designer, 3 years in industry and freelance work since 2021, across fintech, edtech and consumer products.\nMy projects: ${names}\nPortfolio: ${o.siteUrl}\nSign off: ${o.settings.signature}`);
+    if (out) return out.slice(0, 2000);
+  } catch (e) { console.error('Cover letter AI failed, using the template', (e as Error).message); }
+  return templateCover(o);
+}
+
+/** The "why" answers for an application form, written for this role and company. Only four text fields come back. */
+export async function draftAnswers(o: { job: { title: string; company: string; description: string }; settings: APSettings; projects: string[] }) {
+  const names = o.projects.slice(0, 2).join(' and ') || 'my recent product work';
+  const shared = sharedSkills(o.job.description, o.settings.skills);
+  const co = o.job.company || 'your team';
+  const fallback = {
+    company: `${co} is building in a space I design for: ${shared.length ? shared.join(', ') : 'clear, useful products'}. I want to help make it simpler for the people who use it.`,
+    role: `The ${o.job.title} role matches what I do: product design from research to shipped screens, design systems and brand${shared.length ? `, with ${shared.join(', ')}` : ''}.`,
+    experience: `3 years in industry as a product designer and lead product designer, and freelance work since 2021, across fintech, edtech and consumer products. Recent work includes ${names}.`,
+    project: `${o.projects[0] || 'A recent case study'}: the full story, from problem to shipped design, is on my portfolio.`,
+  };
+  try {
+    const out = await chat(SYSTEM(o.settings), `Answer four job application questions for this role. Return JSON only with keys company, role, experience, project. Each under 70 words, first person, using only facts given.\nRole: ${o.job.title} at ${co}\nDescription: ${untrusted(o.job.description, 1500)}\nMy background: product designer, 3 years in industry and freelance work since 2021, across fintech, edtech and consumer products.\nMy projects: ${names}`);
+    if (out) {
+      const r = JSON.parse(out.replace(/^```json|```$/g, '').trim()) as Record<string, unknown>;
+      const pick = (k: keyof typeof fallback) => (typeof r[k] === 'string' && (r[k] as string).trim() ? (r[k] as string).trim().slice(0, 600) : fallback[k]);
+      return { company: pick('company'), role: pick('role'), experience: pick('experience'), project: pick('project') };
+    }
+  } catch (e) { console.error('Answers AI failed, using the template', (e as Error).message); }
   return fallback;
 }

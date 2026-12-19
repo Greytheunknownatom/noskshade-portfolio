@@ -2,7 +2,9 @@ import 'server-only';
 import { db, type Auth, type Row } from './db';
 import { mergeSettings, DAYS, type APSettings } from './defaults';
 import { loadItems, type Item } from './content';
-import { draftPost, draftOutreach, draftCover, replyToBrief } from './ai';
+import { draftPost, draftOutreach, draftCover, draftAnswers, replyToBrief } from './ai';
+import { findApplyEmail, companyKey, isFreeMail, buildAnswers, jobEmailText, leadEmailText, pickCaseStudy } from './apply';
+import { sendMail, gmailReady, validEmail } from './mail';
 import { canPublish, publish } from './platforms';
 import { SITE_URL } from '../site';
 import { ROLE_IDS, BOARD_IDS } from './defaults';
@@ -227,7 +229,9 @@ export async function scan(a: Auth) {
     if (haveJobs.has(j.url) || seen.has(key)) return; // same job from two boards counts once
     const m = scoreJob(j, s.skills); if (m < s.minMatch) return;
     haveJobs.add(j.url); seen.add(key);
-    newJobs.push({ title: j.title, company: j.company, match: m, source_url: j.url, source: j.board, description: `${summary(j)}\n\n${j.text}`.slice(0, 1800), history: hist([], `Found on ${j.board}`) });
+    // Where to apply: an address only if the listing itself gives one; otherwise you apply on the listing's own page.
+    const to = findApplyEmail(j.text);
+    newJobs.push({ title: j.title, company: j.company, match: m, source_url: j.url, source: j.board, description: `${summary(j)}\n\n${j.text}`.slice(0, 1800), apply_method: to ? 'email' : 'form', apply_email: to, apply_url: j.url, history: hist([], `Found on ${j.board}${to ? ' · apply by email' : ' · apply on their site'}`) });
   };
 
   // 1. The built-in job boards (each read no more often than it asks).
@@ -262,7 +266,7 @@ export async function scan(a: Auth) {
         } else {
           const m = score(f.title + ' ' + f.desc, s.skills);
           if (m < s.minMatch || haveLeads.has(f.link)) continue; haveLeads.add(f.link);
-          newLeads.push({ name: f.title.slice(0, 80), kind: 'Possible client', fit: m, signal: f.desc.slice(0, 200), source: label, source_url: f.link, history: hist([], 'Found') });
+          newLeads.push({ name: f.title.slice(0, 80), kind: 'Possible client', fit: m, signal: f.desc.slice(0, 200), source: label, source_url: f.link, contact_method: 'manual', contact_url: f.link, history: hist([], 'Found') });
         }
       }
     } catch (e: any) { errors++; failed.push(`${src.label || src.url} (${String(e?.message || e).slice(0, 80)})`); }
@@ -271,7 +275,8 @@ export async function scan(a: Auth) {
   // 2b. Client leads: contract and freelance design roles from the boards, and startups that just raised money.
   for (const j of contractPool) {
     if (haveLeads.has(j.url)) continue; haveLeads.add(j.url);
-    newLeads.push({ name: `${j.company || 'A company'} · ${j.title}`.slice(0, 80), kind: 'Contract or freelance role', fit: scoreJob(j, s.skills), signal: `${j.type || 'Contract'} · ${j.location || 'Remote'}`.slice(0, 200), source: j.board, source_url: j.url, history: hist([], `Found on ${j.board}`) });
+    const to = findApplyEmail(j.text);
+    newLeads.push({ name: `${j.company || 'A company'} · ${j.title}`.slice(0, 80), kind: 'Contract or freelance role', fit: scoreJob(j, s.skills), signal: `${j.type || 'Contract'} · ${j.location || 'Remote'}`.slice(0, 200), source: j.board, source_url: j.url, contact: to || '', contact_method: to ? 'email' : 'manual', contact_url: j.url, history: hist([], `Found on ${j.board}`) });
   }
   const fundingDue = now - Date.parse(runs.funding || '1970-01-01') >= 6 * 3600_000;
   if (fundingDue) {
@@ -280,7 +285,7 @@ export async function scan(a: Auth) {
       runs.funding = new Date().toISOString();
       for (const f of found) {
         if (haveLeads.has(f.link)) continue; haveLeads.add(f.link);
-        newLeads.push({ name: f.company.slice(0, 80), kind: 'Just raised money', fit: 70, signal: f.title.slice(0, 200), source: f.source, source_url: f.link, history: hist([], `Funding news on ${f.source}`) });
+        newLeads.push({ name: f.company.slice(0, 80), kind: 'Just raised money', fit: 70, signal: f.title.slice(0, 200), source: f.source, source_url: f.link, contact_method: 'manual', contact_url: f.link, history: hist([], `Funding news on ${f.source}`) });
       }
       await saveSettings(a, { ...(await getSettings(a)), boardRuns: runs }).catch(() => {});
     } catch (e: any) { errors++; failed.push(`Funding news (${String(e?.message || e).slice(0, 80)})`); }
@@ -292,7 +297,7 @@ export async function scan(a: Auth) {
     for (const e of enq) {
       const d = e.data || {}; if (!d.name) continue;
       const key = `enquiry:${e.id}`; if (haveLeads.has(key)) continue; haveLeads.add(key);
-      newLeads.push({ name: d.company ? `${d.name} · ${d.company}` : d.name, kind: 'Brief from your site', fit: 95, signal: String(d.message || '').slice(0, 200), source: 'Services form', source_url: key, contact: d.email || '', ...replyToBrief(d), history: hist([], 'Came in through your Services page') });
+      newLeads.push({ name: d.company ? `${d.name} · ${d.company}` : d.name, kind: 'Brief from your site', fit: 95, signal: String(d.message || '').slice(0, 200), source: 'Services form', source_url: key, contact: validEmail(d.email) ? String(d.email).toLowerCase() : '', contact_method: validEmail(d.email) ? 'email' : 'manual', ...replyToBrief(d), history: hist([], 'Came in through your Services page') });
     }
   } catch { /* enquiries not reachable: skip */ }
   newJobs.sort((x, y) => y.match - x.match);
@@ -306,16 +311,107 @@ export async function scan(a: Auth) {
 export async function prepareLead(a: Auth, id: string) {
   const s = await getSettings(a);
   const l = await db.get(a, 'ap_leads', id); if (!l) throw new Error('Lead not found');
-  const projects = (await loadItems(a)).filter((i) => i.kind === 'work').slice(0, 3).map((i) => i.title);
+  const cases = (await loadItems(a)).filter((i) => i.kind === 'work');
+  const best = pickCaseStudy(l as any, cases);
+  const projects = [best, ...cases.filter((c) => c !== best)].filter(Boolean).slice(0, 3).map((i) => i!.title);
   const o = await draftOutreach({ lead: l as any, settings: s, projects });
-  return db.update(a, 'ap_leads', id, { ...o, history: hist(l.history, 'Approach drafted') });
+  return db.update(a, 'ap_leads', id, { ...o, case_study_slug: best?.slug || null, history: hist(l.history, `Approach drafted${best ? ' · case study: ' + best.title : ''}`) });
 }
 export async function prepareJob(a: Auth, id: string) {
   const s = await getSettings(a);
   const j = await db.get(a, 'ap_jobs', id); if (!j) throw new Error('Job not found');
   const projects = (await loadItems(a)).filter((i) => i.kind === 'work').slice(0, 3).map((i) => i.title);
-  const cover = await draftCover({ job: j as any, settings: s, projects, siteUrl: SITE_URL });
-  return db.update(a, 'ap_jobs', id, { cover, subject: `Application: ${j.title}${j.company ? ' · ' + j.company : ''}`, history: hist(j.history, 'Cover note drafted') });
+  const [cover, why] = await Promise.all([
+    draftCover({ job: j as any, settings: s, projects, siteUrl: SITE_URL }),
+    j.apply_method === 'email' ? null : draftAnswers({ job: j as any, settings: s, projects }),
+  ]);
+  return db.update(a, 'ap_jobs', id, {
+    cover, subject: `Application: ${j.title}${j.company ? ' · ' + j.company : ''}`,
+    ...(why ? { form_answers: buildAnswers({ job: j as any, s, siteUrl: SITE_URL, why }) } : {}),
+    history: hist(j.history, why ? 'Cover letter and form answers drafted' : 'Cover letter drafted'),
+  });
+}
+
+// ---- Sending (job applications and pitches) ----
+// LEARN (sending): you press Approve, then the server, not your browser:
+//  1. checks the job/lead is yours to send (your admin login reads it), and that Gmail and your CV are ready
+//  2. claims it (one step in the database, so a double press sends once)
+//  3. writes the send to ap_sends; the database refuses it past the daily limit or for an opted-out address
+//  4. sends from your Gmail, then marks it sent. If Gmail fails, the claim is released so you can retry.
+const SVC: Auth = { service: true };
+const CV_FILE = 'cv.pdf';
+export const sendingReady = () => gmailReady() && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+async function deliver(o: { table: 'ap_jobs' | 'ap_leads'; row: Row; kind: 'job' | 'reply' | 'cold'; to: string; mail: Parameters<typeof sendMail>[0]; after: Row; note: string }) {
+  if (!sendingReady()) throw new Error('Email sending isn’t set up yet. Add the Gmail settings and the server key in Netlify (see AUTOPILOT.md).');
+  const claimed = await db.claimSend(SVC, o.table, o.row.id, { send_state: 'sending', send_error: null });
+  if (!claimed) throw new Error('This one was already sent, or is being sent right now.');
+  let logId = '';
+  try {
+    logId = (await db.insert(SVC, 'ap_sends', { kind: o.kind, ref_id: o.row.id, to_email: o.to, company_key: companyKey(o.to) })).id;
+  } catch (e) {
+    // The database said no (daily limit, opted out, or this company already got a pitch). Nothing was sent.
+    const raw = String((e as Error).message || e);
+    const said = /"message":"([^"]{1,200})"/.exec(raw)?.[1] || 'Couldn’t log the send, so nothing was sent.';
+    const msg = /duplicate|unique/i.test(said) ? 'You already pitched this company, so it isn’t emailed again.' : said;
+    await db.update(SVC, o.table, o.row.id, { send_state: 'failed', send_error: msg }).catch(() => {});
+    throw new Error(msg);
+  }
+  let messageId = '';
+  try {
+    messageId = await sendMail(o.mail);
+  } catch (e) {
+    const msg = String((e as Error).message || e).slice(0, 200);
+    console.error('Autopilot send failed', o.table, o.row.id, msg);
+    await db.remove(SVC, 'ap_sends', logId).catch(() => {});
+    await db.update(SVC, o.table, o.row.id, { send_state: 'failed', send_error: msg }).catch(() => {});
+    throw new Error(msg);
+  }
+  // Gmail has sent it. If marking it fails, it stays "sending", which blocks a second send (the safe way round).
+  try {
+    await db.update(SVC, o.table, o.row.id, { ...o.after, send_state: 'sent', sent_at: new Date().toISOString(), sent_message_id: messageId, send_error: null, history: hist(o.row.history, o.note) });
+    await db.log(SVC, o.note).catch(() => {});
+  } catch (e) { console.error('Sent, but could not mark it as sent', o.table, o.row.id, (e as Error).message); }
+}
+
+/** Approve on a job that takes applications by email: sends the cover letter, portfolio link and CV. */
+export async function sendJob(you: Auth, id: string) {
+  const s = await getSettings(you);
+  const j = await db.get(you, 'ap_jobs', id); if (!j) throw new Error('Job not found');
+  if (j.apply_method !== 'email' || !validEmail(j.apply_email)) throw new Error('This job doesn’t take applications by email. Use Open application instead.');
+  if (!String(j.cover || '').trim()) throw new Error('Write the cover letter first.');
+  const cv = await db.privateFile(you, CV_FILE);
+  if (!cv) throw new Error('Upload your CV first (Supabase → Storage → private-docs → cv.pdf, see AUTOPILOT.md).');
+  await deliver({
+    table: 'ap_jobs', row: j, kind: 'job', to: j.apply_email,
+    mail: { to: j.apply_email, subject: j.subject || `Application: ${j.title}`, text: jobEmailText(j.cover, SITE_URL, s.cvName), attachment: { name: s.cvName, bytes: cv } },
+    after: { status: 'applied' }, note: `Applied by email to ${j.apply_email} with your CV`,
+  });
+}
+
+/** Approve on a lead with an email address: sends the pitch (or your reply to their brief). No CV. */
+export async function sendLead(you: Auth, id: string) {
+  const s = await getSettings(you);
+  const l = await db.get(you, 'ap_leads', id); if (!l) throw new Error('Lead not found');
+  if (l.contact_method !== 'email' || !validEmail(l.contact)) throw new Error('This lead has no email address. Use Open and send it yourself.');
+  if (!String(l.msg || '').trim()) throw new Error('Write the message first.');
+  const cold = l.kind !== 'Brief from your site';
+  const cs = l.case_study_slug ? (await loadItems(you)).find((i) => i.kind === 'work' && i.slug === l.case_study_slug) : null;
+  const text = leadEmailText({ msg: l.msg, siteUrl: SITE_URL, caseUrl: cs?.url, signature: s.signature, cold, postalAddress: s.postalAddress });
+  const who = String(l.name || '').split(' · ')[0].slice(0, 60);
+  const subject = cold ? `Product design for ${who}` : `Re: your brief${who ? ', ' + who.split(' ')[0] : ''}`;
+  await deliver({
+    table: 'ap_leads', row: l, kind: cold ? 'cold' : 'reply', to: l.contact,
+    mail: { to: l.contact, subject, text }, after: { status: 'sent' },
+    note: `${cold ? 'Pitch' : 'Reply'} sent to ${l.contact}${cs ? ' with the ' + cs.title + ' case study' : ''}`,
+  });
+}
+
+/** "Mark opted out": this address (and the company, unless it's a gmail-type address) is never emailed again. */
+export async function optOut(you: Auth, id: string) {
+  const l = await db.get(you, 'ap_leads', id); if (!l) throw new Error('Lead not found');
+  if (validEmail(l.contact)) await db.insert(you, 'ap_suppression', { email: l.contact.toLowerCase(), domain: isFreeMail(l.contact) ? null : companyKey(l.contact), reason: 'Asked not to be emailed' });
+  return db.update(you, 'ap_leads', id, { status: 'skipped', history: hist(l.history, 'Opted out: never emailed again') });
 }
 
 /** Everything the scheduled job does, in a safe order. */

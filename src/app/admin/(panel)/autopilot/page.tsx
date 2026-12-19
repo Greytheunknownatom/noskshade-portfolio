@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import { requireSessionForPage } from '@/lib/admin/page';
 import { autopilotReady, db, type Row } from '@/lib/autopilot/db';
-import { getSettings } from '@/lib/autopilot/engine';
+import { getSettings, sendingReady } from '@/lib/autopilot/engine';
+import { cleanAnswers } from '@/lib/autopilot/apply';
 import { loadItems } from '@/lib/autopilot/content';
 import { aiProvider } from '@/lib/autopilot/ai';
 import { canPublish } from '@/lib/autopilot/platforms';
 import { PLATFORMS, TONES, LEVELS, FORMATS, CHANNELS, DAYS, LIMITS, type APSettings } from '@/lib/autopilot/defaults';
 import { ROLE_GROUPS, LEVEL_IDS, LEVEL_LABEL, BOARDS } from '@/lib/autopilot/jobsearch';
 import * as A from './actions';
-import { Submit, RunPanel, SectionForm } from './ui';
+import { Submit, RunPanel, SectionForm, ResultForm } from './ui';
 import CopyButton from '../enquiries/CopyButton';
 import Icon from '../Icon';
 import u from './autopilot.module.css';
@@ -54,6 +55,9 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
   const queued = posts.filter((p) => ['scheduled', 'prepared', 'failed'].includes(p.status));
   const done = posts.filter((p) => p.status === 'published').slice(-6).reverse();
   const newLeads = leads.filter((l) => l.status === 'new').length, newJobs = jobs.filter((j) => j.status === 'new').length;
+  const open = (x: Row) => ['new', 'approved'].includes(x.status) && x.send_state !== 'sent';
+  const jobsEmail = jobs.filter((j) => open(j) && j.apply_method === 'email'), jobsYours = jobs.filter((j) => open(j) && j.apply_method !== 'email'), jobsDone = jobs.filter((j) => !open(j));
+  const leadsEmail = leads.filter((l) => open(l) && l.contact_method === 'email'), leadsYours = leads.filter((l) => open(l) && l.contact_method !== 'email'), leadsDone = leads.filter((l) => !open(l));
   const link = (t: string) => `/admin/autopilot?tab=${t}`;
   const TABS: [string, string, string, number][] = [['posts', 'Posts', 'pen', pending.length], ['leads', 'Clients', 'users', newLeads], ['jobs', 'Jobs', 'briefcase', newJobs], ['settings', 'Settings', 'shield', 0]];
 
@@ -63,7 +67,7 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
         <div>
           <h1>Autopilot</h1>
           <p>Turns your journal posts and case studies into social posts, and finds clients and jobs that match your skills. You stay in charge: drafts wait for your OK.</p>
-          <span className={u.safe}><Icon name="shield" size={14} />Posting: {LEVELS[st.autonomy.publish]} · messages are always sent by you</span>
+          <span className={u.safe}><Icon name="shield" size={14} />Posting: {LEVELS[st.autonomy.publish]} · emails go only when you press Approve</span>
         </div>
         <RunPanel draft={A.generateAction} scan={A.scanAction} draftIcon={<Icon name="pen" size={17} />} searchIcon={<Icon name="search" size={17} />} />
       </section>
@@ -91,11 +95,21 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
 
       {tab === 'leads' && (leads.length === 0
         ? <div className={u.empty}><b>No clients yet</b><p>Briefs from your Services page show up here when you press “Find clients & jobs”. Add a clients feed in Settings → Where it looks to find more.</p></div>
-        : <div className={u.list}>{leads.map((l) => <LeadCard key={l.id} l={l} st={st} />)}</div>)}
+        : <>
+          {leadsYours.length > 0 && <div className={u.now}>{leadsYours.length === 1 ? '1 client has' : `${leadsYours.length} clients have`} no email address, so you reach out yourself. The message is ready to copy.</div>}
+          <LeadGroup title="Send by email" note="Approve sends it from your Gmail with your portfolio link and closest case study." list={leadsEmail} st={st} />
+          <LeadGroup title="Reach out yourself" note="Open their page, paste the message, then press I sent it." list={leadsYours} st={st} />
+          <LeadGroup title="Done" note="" list={leadsDone} st={st} />
+        </>)}
 
       {tab === 'jobs' && (jobs.length === 0
         ? <div className={u.empty}><b>No jobs yet</b><p>Press “Find clients & jobs”. Autopilot searches seven remote job boards for design roles open to Nigeria. Choose roles and boards in Settings → Jobs.</p></div>
-        : <div className={u.list}>{jobs.map((j) => <JobCard key={j.id} j={j} />)}</div>)}
+        : <>
+          {jobsYours.length > 0 && <div className={u.now}>{jobsYours.length === 1 ? '1 job needs' : `${jobsYours.length} jobs need`} you to apply on the company’s site. Press “Write cover letter & answers”, then copy them into the form.</div>}
+          <JobGroup title="Send by email" note="Approve sends your cover letter, CV and portfolio link from your Gmail." list={jobsEmail} />
+          <JobGroup title="Apply yourself" note="Open the application, paste the answers, upload your CV, then press I applied." list={jobsYours} />
+          <JobGroup title="Done" note="" list={jobsDone} />
+        </>)}
 
       {tab === 'settings' && <Settings st={st} sources={sources} a={a} sec={SECTIONS.some(([k]) => k === sp.sec) ? sp.sec! : 'schedule'} />}
     </>
@@ -138,8 +152,21 @@ function PostCard({ p }: { p: Row }) {
   );
 }
 
+function LeadGroup({ title, note, list, st }: { title: string; note: string; list: Row[]; st: APSettings }) {
+  if (!list.length) return null;
+  return (<><div className={u.group}><h2>{title}</h2><span>{list.length}{note ? ` · ${note}` : ''}</span></div><div className={u.list}>{list.map((l) => <LeadCard key={l.id} l={l} st={st} />)}</div></>);
+}
+function JobGroup({ title, note, list }: { title: string; note: string; list: Row[] }) {
+  if (!list.length) return null;
+  return (<><div className={u.group}><h2>{title}</h2><span>{list.length}{note ? ` · ${note}` : ''}</span></div><div className={u.list}>{list.map((j) => <JobCard key={j.id} j={j} />)}</div></>);
+}
+const httpsOnly = (v: unknown) => (typeof v === 'string' && /^https:\/\//.test(v) ? v : '');
+const SetupNote = () => (sendingReady() ? null : <p className={u.why}>Email sending isn’t set up yet, so Approve will tell you what’s missing (Settings → Connections).</p>);
+
 function LeadCard({ l, st }: { l: Row; st: APSettings }) {
   const fmt = l.fmt ?? st.pitchFmt, chan = l.chan ?? st.pitchChan;
+  const byEmail = l.contact_method === 'email', isOpen = ['new', 'approved'].includes(l.status) && l.send_state !== 'sent';
+  const link = httpsOnly(l.contact_url) || httpsOnly(l.source_url);
   return (
     <article className={u.item}>
       <div className={u.itemTop}><span className={`${u.plat} ${u.g3}`}><Icon name="users" size={17} /></span><div className={u.itemTitle}><b>{l.name}</b><small>{l.kind} · from {l.source}</small></div><Pill v={l.status} /></div>
@@ -147,21 +174,27 @@ function LeadCard({ l, st }: { l: Row; st: APSettings }) {
       {l.signal && <p className={u.why}>{l.signal}</p>}
       {l.why && <p className={u.why}><b>Why them:</b> {l.why}<br /><b>How to approach:</b> {l.approach}</p>}
       {l.msg && <div className={u.textBox}><p className={u.text}>{l.msg}</p></div>}
+      {byEmail && <p className={u.sendTo}>{l.send_state === 'sent' ? `Sent to ${l.contact} · ${when(l.sent_at)}` : `Sends to ${l.contact}${l.case_study_slug ? ` · with your ${String(l.case_study_slug).replace(/-/g, ' ')} case study` : ''}`}</p>}
+      {l.send_state === 'failed' && l.send_error && <p className={u.sendErr}>Not sent: {l.send_error}</p>}
+      {byEmail && isOpen && l.msg && <SetupNote />}
       <div className={u.actions}>
-        <form action={A.leadAction}><Hidden id={l.id} op="prepare" /><Submit small kind={l.msg ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="pen" size={14} />}>{l.msg ? 'Rewrite message' : 'Write a message'}</Submit></form>
+        {isOpen && <form action={A.leadAction}><Hidden id={l.id} op="prepare" /><Submit small kind={l.msg ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="pen" size={14} />}>{l.msg ? 'Rewrite message' : 'Write a message'}</Submit></form>}
         {l.msg && <CopyButton text={l.msg} label="Copy message" />}
-        {l.status === 'new' && l.msg && <form action={A.leadAction}><Hidden id={l.id} op="approve" /><Submit small pending="Saving…">Approve</Submit></form>}
-        {l.status === 'approved' && <form action={A.leadAction}><Hidden id={l.id} op="sent" /><Submit small pending="Saving…">I sent it</Submit></form>}
-        {['new', 'approved'].includes(l.status) && <form action={A.leadAction}><Hidden id={l.id} op="skip" /><Submit small kind="danger" pending="Skipping…">Skip</Submit></form>}
-        {l.source_url?.startsWith('http') && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={l.source_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Source</a>}
+        {byEmail && isOpen && l.msg && <ResultForm action={A.sendLeadAction} id={l.id} label={`Approve & send to ${l.contact}`} pending="Sending…" icon={<Icon name="check" size={15} />} />}
+        {!byEmail && isOpen && l.msg && <form action={A.leadAction}><Hidden id={l.id} op="sent" /><Submit small pending="Saving…">I sent it</Submit></form>}
+        {isOpen && <form action={A.leadAction}><Hidden id={l.id} op="skip" /><Submit small kind="danger" pending="Skipping…">Skip</Submit></form>}
+        {byEmail && l.status !== 'skipped' && <form action={A.leadAction}><Hidden id={l.id} op="optout" /><Submit small kind="ghost" pending="Saving…">Mark opted out</Submit></form>}
+        {link && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={link} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />{byEmail ? 'Source' : 'Open'}</a>}
       </div>
-      {l.msg && (
-        <details className={u.more}><summary>Edit message and how to send it</summary>
+      {l.msg && isOpen && (
+        <details className={u.more}><summary>Edit message{byEmail ? '' : ' and how to send it'}</summary>
           <form action={A.leadAction} className={u.secForm}>
             <Hidden id={l.id} op="save" />
             <textarea className={u.input} name="msg" defaultValue={l.msg} rows={6} />
-            <div className={u.q}><b>Pitch format</b><div className={u.chips}>{FORMATS.map((f, i) => <label key={f.name} className={u.chip}><input type="radio" name="fmt" value={i} defaultChecked={fmt === i} />{f.short}</label>)}</div></div>
-            <div className={u.q}><b>How to reach them</b><div className={u.chips}>{CHANNELS.map((c, i) => <label key={c.name} className={u.chip}><input type="radio" name="chan" value={i} defaultChecked={chan === i} />{c.short}</label>)}</div><small>{CHANNELS[chan]?.note}{l.contact ? ` Contact: ${l.contact}.` : ''}</small></div>
+            {!byEmail && <>
+              <div className={u.q}><b>Pitch format</b><div className={u.chips}>{FORMATS.map((f, i) => <label key={f.name} className={u.chip}><input type="radio" name="fmt" value={i} defaultChecked={fmt === i} />{f.short}</label>)}</div></div>
+              <div className={u.q}><b>How to reach them</b><div className={u.chips}>{CHANNELS.map((c, i) => <label key={c.name} className={u.chip}><input type="radio" name="chan" value={i} defaultChecked={chan === i} />{c.short}</label>)}</div><small>{CHANNELS[chan]?.note}</small></div>
+            </>}
             <input className={u.input} name="notes" defaultValue={l.notes || ''} placeholder="Your notes (only you see these)" />
             <div><Submit small pending="Saving…">Save</Submit></div>
           </form>
@@ -172,22 +205,37 @@ function LeadCard({ l, st }: { l: Row; st: APSettings }) {
 }
 
 function JobCard({ j }: { j: Row }) {
+  const byEmail = j.apply_method === 'email', isOpen = ['new', 'approved'].includes(j.status) && j.send_state !== 'sent';
+  const applyAt = httpsOnly(j.apply_url) || httpsOnly(j.source_url);
+  const answers = cleanAnswers(j.form_answers);
   return (
     <article className={u.item}>
       <div className={u.itemTop}><span className={`${u.plat} ${u.g4}`}><Icon name="briefcase" size={17} /></span><div className={u.itemTitle}><b>{j.title}</b><small>{j.company || 'Company not listed'} · {j.source}</small></div><Pill v={j.status} /></div>
       <div><small style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Matches your skills {j.match}%</small><div className={u.meter}><i style={{ width: `${Math.min(100, j.match)}%` }} /></div></div>
       {String(j.description || '').startsWith('Open to:') && <p className={u.why} style={{ fontWeight: 700, color: '#0f172a' }}>{String(j.description).split('\n')[0]}</p>}
       {j.cover ? <div className={u.textBox}><p className={u.text}>{j.cover}</p></div> : <p className={u.why}>{String(j.description || '').replace(/^Open to:[^\n]*\n+/, '').slice(0, 220)}</p>}
+      {byEmail && <p className={u.sendTo}>{j.send_state === 'sent' ? `Sent to ${j.apply_email} with your CV · ${when(j.sent_at)}` : `Sends to ${j.apply_email} with your CV and portfolio link`}</p>}
+      {j.send_state === 'failed' && j.send_error && <p className={u.sendErr}>Not sent: {j.send_error}</p>}
+      {byEmail && isOpen && j.cover && <SetupNote />}
       <div className={u.actions}>
-        <form action={A.jobAction}><Hidden id={j.id} op="prepare" /><Submit small kind={j.cover ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="pen" size={14} />}>{j.cover ? 'Rewrite cover note' : 'Write a cover note'}</Submit></form>
-        {j.cover && <CopyButton text={j.cover} label="Copy note" />}
-        {j.status === 'new' && j.cover && <form action={A.jobAction}><Hidden id={j.id} op="approve" /><Submit small pending="Saving…">Approve</Submit></form>}
-        {j.status === 'approved' && <form action={A.jobAction}><Hidden id={j.id} op="applied" /><Submit small pending="Saving…">I applied</Submit></form>}
-        {['new', 'approved'].includes(j.status) && <form action={A.jobAction}><Hidden id={j.id} op="skip" /><Submit small kind="danger" pending="Skipping…">Skip</Submit></form>}
-        {j.source_url && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={j.source_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Open listing</a>}
+        {isOpen && <form action={A.jobAction}><Hidden id={j.id} op="prepare" /><Submit small kind={j.cover ? 'ghost' : 'primary'} pending="Writing…" icon={<Icon name="pen" size={14} />}>{j.cover ? 'Rewrite' : byEmail ? 'Write cover letter' : 'Write cover letter & answers'}</Submit></form>}
+        {j.cover && <CopyButton text={j.cover} label="Copy letter" />}
+        {byEmail && isOpen && j.cover && <ResultForm action={A.sendJobAction} id={j.id} label={`Approve & send to ${j.apply_email}`} pending="Sending…" icon={<Icon name="check" size={15} />} />}
+        {!byEmail && isOpen && applyAt && <a className={`${u.b} ${u.b_primary} ${u.bs}`} href={applyAt} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Open application</a>}
+        {!byEmail && isOpen && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href="/admin/autopilot/cv" download><Icon name="download" size={14} />Download CV</a>}
+        {!byEmail && isOpen && <form action={A.jobAction}><Hidden id={j.id} op="applied" /><Submit small kind="ghost" pending="Saving…">I applied</Submit></form>}
+        {isOpen && <form action={A.jobAction}><Hidden id={j.id} op="skip" /><Submit small kind="danger" pending="Skipping…">Skip</Submit></form>}
+        {(byEmail || !isOpen) && j.source_url && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={j.source_url} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Open listing</a>}
       </div>
-      {j.cover && (
-        <details className={u.more}><summary>Edit subject and cover note</summary>
+      {!byEmail && answers.length > 0 && isOpen && (
+        <details className={u.more} open><summary>Answers for the form ({answers.filter((x) => !x.yours).length} ready to copy)</summary>
+          <ul className={u.answers}>
+            {answers.map((x) => <li key={x.q}><b>{x.q}</b>{x.yours ? <span className={u.yours}>Answer this one yourself</span> : <><p>{x.a}</p><CopyButton text={x.a} label="Copy" /></>}</li>)}
+          </ul>
+        </details>
+      )}
+      {j.cover && isOpen && (
+        <details className={u.more}><summary>Edit subject and cover letter</summary>
           <form action={A.jobAction} className={u.secForm}><Hidden id={j.id} op="save" /><input className={u.input} style={{ maxWidth: 'none' }} name="subject" defaultValue={j.subject} /><textarea className={u.input} name="cover" defaultValue={j.cover} rows={8} /><div><Submit small pending="Saving…">Save</Submit></div></form>
         </details>
       )}
@@ -248,6 +296,13 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
             <div className={u.q}><b>Only keep jobs that match at least</b>
               <div className={u.chips}>{[40, 50, 60, 70, 80].map((n) => <label key={n} className={`${u.chip} ${u.num}`}><input type="radio" name="minMatch" value={n} defaultChecked={st.minMatch === n || (n === 60 && ![40, 50, 60, 70, 80].includes(st.minMatch))} />{n}%</label>)}</div></div>
             <label className={u.q}><b>Sign-off</b><input className={u.input} name="signature" defaultValue={st.signature} /></label>
+            <div className={u.q}><b>Your answers for application forms</b><small>Used exactly as you write them. Leave one empty and that question is marked “answer yourself”.</small></div>
+            <label className={u.q}><b>Salary expectation</b><input className={u.input} name="salary" defaultValue={st.salary} placeholder="For example: open to discuss, or a range in USD" /></label>
+            <label className={u.q}><b>Notice period / earliest start</b><input className={u.input} name="notice" defaultValue={st.notice} /></label>
+            <label className={u.q}><b>Location, time zone and availability</b><input className={u.input} name="availability" defaultValue={st.availability} /></label>
+            <label className={u.q}><b>LinkedIn</b><input className={u.input} name="linkedin" defaultValue={st.linkedin} /></label>
+            <label className={u.q}><b>CV file name in emails</b><small>The PDF itself is uploaded once in Supabase (see Connections).</small><input className={u.input} name="cvName" defaultValue={st.cvName} /></label>
+            <label className={u.q}><b>Postal address for cold pitches</b><small>Business emails to people who didn’t contact you first carry a postal address (US law expects one). A P.O. box works. Until this is filled in, cold pitches don’t send.</small><textarea className={u.input} name="postalAddress" rows={2} defaultValue={st.postalAddress} /></label>
           </SectionForm>
         </>)}
 
@@ -276,6 +331,8 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
             <Conn icon="clock" title="Runs by itself 3 times a day" note="Needs SUPABASE_SERVICE_ROLE_KEY and CRON_SECRET in Netlify, and AUTOPILOT_URL and CRON_SECRET in GitHub." on={!!process.env.SUPABASE_SERVICE_ROLE_KEY && !!process.env.CRON_SECRET} />
             <Conn icon="plug" title={`AI writing${aiProvider() !== 'none' ? ` (${aiProvider()})` : ''}`} note="Without it, posts use your own captions and simple templates." on={aiProvider() !== 'none'} />
             {(['LinkedIn', 'X', 'Instagram'] as const).map((p) => <Conn key={p} plat={p} title={`${p} posting`} note={p === 'LinkedIn' ? 'New journal posts go out by themselves with their PDF carousel, and approved drafts at the planned time. Needs LINKEDIN_TOKEN in Netlify.' : 'Lets approved posts go out by themselves at the planned time.'} on={canPublish(p)} />)}
+            <Conn icon="mail" title="Sending from your Gmail" note="Approve sends job applications (with your CV) and client pitches from your Gmail. Needs GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN and SUPABASE_SERVICE_ROLE_KEY in Netlify." on={sendingReady()} />
+            <Conn icon="file" title="Your CV" note="Upload it once in Supabase → Storage → private-docs, named cv.pdf. Only you and the server can read it." on={null} />
             <Conn icon="copy" title="TikTok, Behance, Dribbble" note="These don’t allow posting from other apps. Autopilot writes the post; you copy it." on={null} />
           </div>
         </>)}

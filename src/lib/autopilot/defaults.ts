@@ -29,6 +29,8 @@ export interface APSettings {
   privacy: Record<string, 'share' | 'blur' | 'never'>; // item key → how it may be posted
   roles: Record<string, boolean>; levels: Record<string, boolean>; boards: Record<string, boolean>;
   boardRuns: Record<string, string>; // when each board was last read (set by the search itself, never by a form)
+  // Applying and pitching: your own answers, used as they are (Autopilot never makes these up).
+  salary: string; notice: string; availability: string; linkedin: string; postalAddress: string; cvName: string;
 }
 
 export const DEFAULT_SETTINGS: APSettings = {
@@ -44,6 +46,8 @@ export const DEFAULT_SETTINGS: APSettings = {
   levels: { junior: false, mid: true, senior: true, lead: true },
   boards: { himalayas: true, jobicy: true, remoteok: true, wwr: true, remotive: true, dribbble: true, jobspresso: true },
   boardRuns: {},
+  salary: '', notice: '', availability: 'Remote, West Africa Time (UTC+1)', linkedin: 'https://www.linkedin.com/in/philipnosike',
+  postalAddress: '', cvName: 'Philip-Nosike-CV.pdf',
 };
 
 export function mergeSettings(saved: Partial<APSettings> | null | undefined): APSettings {
@@ -62,8 +66,15 @@ export function mergeSettings(saved: Partial<APSettings> | null | undefined): AP
 }
 
 /** The Jobs settings form. Only these named fields are read; anything else sent with the form (boardRuns, privacy…) is ignored. */
-export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, 'skills' | 'minMatch' | 'signature' | 'roles' | 'levels' | 'boards'> {
+export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, 'skills' | 'minMatch' | 'signature' | 'roles' | 'levels' | 'boards' | 'salary' | 'notice' | 'availability' | 'linkedin' | 'postalAddress' | 'cvName'> {
+  const line = (k: string, max: number) => String(f.get(k) ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
+  const link = line('linkedin', 200);
+  const cv = line('cvName', 80).replace(/[^\w .-]/g, '');
   return {
+    salary: line('salary', 120), notice: line('notice', 120), availability: line('availability', 160),
+    linkedin: /^https:\/\/(www\.)?linkedin\.com\/in\/[\w-]{2,100}\/?$/i.test(link) ? link : DEFAULT_SETTINGS.linkedin,
+    postalAddress: String(f.get('postalAddress') ?? '').trim().slice(0, 240),
+    cvName: /\.pdf$/i.test(cv) ? cv : DEFAULT_SETTINGS.cvName,
     skills: String(f.get('skills') || '').split(',').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 40),
     minMatch: Math.min(95, Math.max(30, Number(f.get('minMatch')) || 60)),
     signature: String(f.get('signature') || '').slice(0, 120),

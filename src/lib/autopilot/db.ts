@@ -12,17 +12,21 @@ const anon = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NE
 
 export const autopilotReady = supabaseOn;
 
-async function rest<T = Row[]>(a: Auth, p: string, init: RequestInit = {}): Promise<T> {
+function authHeaders(a: Auth): Record<string, string> {
   let key = anon, bearer = '';
   if ('service' in a) {
     key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
     if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set');
     bearer = key;
   } else bearer = a.token;
+  // New-style secret keys (sb_secret_...) are not JWTs: send them as the apikey only.
+  return { apikey: key, ...(bearer.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${bearer}` }) };
+}
+
+async function rest<T = Row[]>(a: Auth, p: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${url}/rest/v1/${p}`, {
     ...init, cache: 'no-store',
-    // New-style secret keys (sb_secret_...) are not JWTs: send them as the apikey only.
-    headers: { apikey: key, ...(bearer.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${bearer}` }), 'Content-Type': 'application/json', Prefer: 'return=representation', ...(init.headers || {}) },
+    headers: { ...authHeaders(a), 'Content-Type': 'application/json', Prefer: 'return=representation', ...(init.headers || {}) },
   });
   const text = await res.text();
   if (!res.ok) throw new Error(`Database error ${res.status}: ${text.slice(0, 200)}`);
@@ -70,6 +74,21 @@ export const db = {
     await rest(a, 'ap_settings?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ id: 1, data, updated_at: new Date().toISOString() }) });
   },
   log: (a: Auth, text: string) => rest(a, 'ap_activity', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ text }) }),
+  /**
+   * LEARN (no double sends): changes a row only if it isn't already being sent or sent. The database does the
+   * check and the change in one step, so pressing Approve twice (or two tabs at once) sends one email.
+   */
+  async claimSend(a: Auth, table: 'ap_jobs' | 'ap_leads', id: string, patch: Row) {
+    return (await rest(a, `${table}?id=eq.${encodeURIComponent(id)}&send_state=in.(idle,failed)`, { method: 'PATCH', body: JSON.stringify(patch) }))[0] || null;
+  },
+  /** A file from the private bucket (your CV). Only you, signed in, or the server can read it. */
+  async privateFile(a: Auth, name: string): Promise<Uint8Array | null> {
+    if (!/^[\w.-]{1,80}$/.test(name)) return null;
+    const res = await fetch(`${url}/storage/v1/object/authenticated/private-docs/${name}`, { headers: authHeaders(a), cache: 'no-store', signal: AbortSignal.timeout(15_000) });
+    if (res.status === 400 || res.status === 404) return null;
+    if (!res.ok) throw new Error(`Couldn't read your CV (${res.status})`);
+    return new Uint8Array(await res.arrayBuffer());
+  },
   /** Public published rows (the same data your site shows). Works with either kind of access. */
   rawPublic: (a: Auth, p: string) => rest<Row[]>(a, p),
 };

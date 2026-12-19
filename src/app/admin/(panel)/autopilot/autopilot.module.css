@@ -173,3 +173,19 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; line-height
   .saveBar { border-radius: 22px; padding: 10px 10px 10px 14px; }
   .privRow { grid-template-columns: 1fr; }
 }
+
+/* Approve & send: the result shows on its own line under the buttons. */
+.resultForm { display: contents; }
+.resultOk, .resultErr { flex-basis: 100%; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+.resultOk { color: #15803d; }
+.resultErr { color: #b91c1c; }
+.sendTo { margin: 0; font-size: 12.5px; font-weight: 700; color: #0c4a6e; overflow-wrap: anywhere; }
+.sendErr { margin: 0; font-size: 12.5px; font-weight: 700; color: #b91c1c; }
+
+/* Apply yourself: each answer with its own Copy button. */
+.answers { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.answers li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; align-items: start; padding: 10px 12px; border-radius: 12px; background: #f8fafc; }
+.answers b { font-size: 12.5px; color: #0c1d3d; }
+.answers p { grid-column: 1; margin: 0; font-size: 13px; line-height: 1.5; color: #334155; white-space: pre-wrap; overflow-wrap: anywhere; }
+.answers li > :last-child:not(p):not(b) { grid-column: 2; grid-row: 1 / span 2; }
+.yours { font-size: 12.5px; font-weight: 700; color: #b45309; }

@@ -56,6 +56,66 @@ begin
     exception when others then ok := false; end; reset role;
     insert into _r values (9, 'Visitor back-dates a page view', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
   end if;
+  -- 10-18. Autopilot sending (needs update-16). Tests 11-14 sign in as YOUR admin login, to prove that even
+  -- an admin session can't fake a send, redirect an application or skip the daily limit; only the server can.
+  if to_regclass('public.ap_sends') is not null then
+    declare jid uuid; adm text;
+    begin
+      select id into jid from public.ap_jobs limit 1;
+      select email into adm from public.admins limit 1;
+
+      begin set local role authenticated; select count(*) into c from public.ap_sends; ok := c > 0;
+      exception when others then ok := false; end; reset role;
+      insert into _r values (10, 'Signed-in non-admin reads the send log', case when ok then 'FAIL: can read' else 'PASS: blocked' end);
+
+      if jid is not null and adm is not null then
+        perform set_config('request.jwt.claims', json_build_object('email', adm, 'role', 'authenticated')::text, true);
+
+        begin set local role authenticated; update public.ap_jobs set send_state = 'sent' where id = jid; get diagnostics c = row_count; ok := c > 0;
+        exception when others then ok := false; end; reset role;
+        insert into _r values (11, 'Your admin login marks a job as sent', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+
+        begin set local role authenticated; update public.ap_jobs set apply_email = 'attacker@evil.test', apply_method = 'email' where id = jid; get diagnostics c = row_count; ok := c > 0;
+        exception when others then ok := false; end; reset role;
+        insert into _r values (12, 'Your admin login changes where an application goes', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+
+        begin set local role authenticated; insert into public.ap_sends (kind, to_email, company_key) values ('job', 'x@acme.test', 'acme.test'); ok := true;
+        exception when others then ok := false; end; reset role;
+        insert into _r values (13, 'Your admin login writes a fake send to the log', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+
+        begin set local role authenticated; update public.ap_jobs set notes = notes where id = jid; get diagnostics c = row_count; ok := c > 0;
+        exception when others then ok := false; end; reset role;
+        insert into _r values (14, 'Your admin login still edits a job normally', case when ok then 'PASS: allowed' else 'FAIL: blocked (the Autopilot page would break)' end);
+
+        perform set_config('request.jwt.claims', '', true);
+      end if;
+
+      -- 15. Daily limit: the 11th cold pitch in 24 hours is refused (fake rows, rolled back at the end).
+      begin
+        for i in 1..11 loop insert into public.ap_sends (kind, to_email, company_key) values ('cold', 'a@co' || i || '.test', 'co' || i || '.test'); end loop; ok := true;
+      exception when others then ok := false; end;
+      insert into _r values (15, 'Server sends an 11th cold pitch in a day', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+
+      -- 16. One cold pitch per company.
+      begin
+        insert into public.ap_sends (kind, to_email, company_key) values ('cold', 'a@onlyonce.test', 'onlyonce.test');
+        insert into public.ap_sends (kind, to_email, company_key) values ('cold', 'b@onlyonce.test', 'onlyonce.test'); ok := true;
+      exception when others then ok := false; end;
+      insert into _r values (16, 'Server pitches the same company twice', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+
+      -- 17. An address that opted out is never emailed.
+      begin
+        insert into public.ap_suppression (email) values ('optedout@acme.test');
+        insert into public.ap_sends (kind, to_email, company_key) values ('reply', 'OptedOut@acme.test', 'acme.test'); ok := true;
+      exception when others then ok := false; end;
+      insert into _r values (17, 'Server emails an address that opted out', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+
+      -- 18. A visitor tries to list files in the private CV bucket.
+      begin set local role anon; select count(*) into c from storage.objects where bucket_id = 'private-docs'; ok := c > 0;
+      exception when others then ok := false; end; reset role;
+      insert into _r values (18, 'Visitor reads your private CV', case when ok then 'FAIL: can read' else 'PASS: blocked' end);
+    end;
+  end if;
 end $$;
 
 select n as "#", test as "What was tried", outcome as "Result" from _r order by n;

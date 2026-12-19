@@ -104,3 +104,15 @@ export function SectionForm({ action, section, children, saveLabel = 'Save chang
     </form>
   );
 }
+
+/** A button that runs a server action and shows what happened right under it (used for Approve & send). */
+export function ResultForm({ action, id, label, pending, icon }: { action: (s: RunResult, f: FormData) => Promise<RunResult>; id: string; label: string; pending: string; icon?: React.ReactNode }) {
+  const [result, run] = useActionState(action, null);
+  return (
+    <form action={run} className={u.resultForm}>
+      <input type="hidden" name="id" value={id} />
+      <Submit small pending={pending} icon={icon}>{label}</Submit>
+      {result && <span className={result.ok ? u.resultOk : u.resultErr} role="status">{result.ok ? '✓ ' : ''}{result.message}</span>}
+    </form>
+  );
+}

@@ -47,6 +47,7 @@ export async function leadAction(f: FormData) {
   else if (op === 'approve') await db.update(a, 'ap_leads', i, { status: 'approved' });
   else if (op === 'skip') await db.update(a, 'ap_leads', i, { status: 'skipped' });
   else if (op === 'sent') await db.update(a, 'ap_leads', i, { status: 'sent' });
+  else if (op === 'optout') { await engine.optOut(a, i); await log(a, 'You marked a lead as opted out'); }
   else if (op === 'save') await db.update(a, 'ap_leads', i, { msg: txt(f, 'msg', 2000), fmt: int(f, 'fmt', 2), chan: int(f, 'chan', 2), notes: txt(f, 'notes', 2000) });
   done();
 }
@@ -58,6 +59,17 @@ export async function jobAction(f: FormData) {
   else if (op === 'applied') await db.update(a, 'ap_jobs', i, { status: 'applied' });
   else if (op === 'save') await db.update(a, 'ap_jobs', i, { cover: txt(f, 'cover', 4000), subject: txt(f, 'subject', 200) });
   done();
+}
+
+// Approve on a job or lead with an email address: the server sends it from your Gmail and reports back.
+// Only the id is read from the form; where it goes and what it says come from the saved row.
+export async function sendJobAction(_: RunResult, f: FormData): Promise<RunResult> {
+  try { const a = await auth(); await engine.sendJob(a, id(f)); done(); return { ok: true, at: Date.now(), message: 'Sent from your Gmail with your CV and portfolio link.' }; }
+  catch (e) { done(); return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }
+}
+export async function sendLeadAction(_: RunResult, f: FormData): Promise<RunResult> {
+  try { const a = await auth(); await engine.sendLead(a, id(f)); done(); return { ok: true, at: Date.now(), message: 'Sent from your Gmail.' }; }
+  catch (e) { done(); return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }
 }
 
 export async function addSourceAction(f: FormData) {

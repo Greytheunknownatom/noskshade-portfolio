@@ -74,7 +74,7 @@ describe('Jobs settings form only accepts its own fields', () => {
     f.set('skills', 'figma, fintech'); f.set('minMatch', '999'); f.set('role_product', 'on'); f.set('lvl_mid', 'on'); f.set('board_himalayas', 'on');
     f.set('boardRuns', '{"himalayas":"2099-01-01"}'); f.set('role', 'admin'); f.set('isAdmin', 'true'); f.set('role_hacker', 'on'); f.set('board_evil', 'on');
     const out = readJobsForm(f) as Record<string, unknown>;
-    expect(Object.keys(out).sort()).toEqual(['boards', 'levels', 'minMatch', 'roles', 'signature', 'skills']);
+    expect(Object.keys(out).sort()).toEqual(['availability', 'boards', 'cvName', 'levels', 'linkedin', 'minMatch', 'notice', 'postalAddress', 'roles', 'salary', 'signature', 'skills']);
     expect(out.minMatch).toBe(95);
     expect(Object.keys(out.roles as object)).toEqual(['product', 'engineer', 'brand', 'systems']);
     expect(Object.keys(out.boards as object)).not.toContain('evil');
