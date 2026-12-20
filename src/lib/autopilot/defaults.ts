@@ -19,7 +19,7 @@ export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 // Job search: which design roles, levels and job boards to use (labels live in jobsearch.ts).
 export const ROLE_IDS = ['product', 'engineer', 'brand', 'systems'] as const;
 export const JOB_LEVEL_IDS = ['junior', 'mid', 'senior', 'lead'] as const;
-export const BOARD_IDS = ['himalayas', 'jobicy', 'remoteok', 'wwr', 'remotive', 'dribbble', 'jobspresso'] as const;
+export const BOARD_IDS = ['himalayas', 'jobicy', 'remoteok', 'wwr', 'remotive', 'dribbble', 'jobspresso', 'hn'] as const;
 
 export interface APSettings {
   tone: number; avoid: string; perWeek: number; days: Record<string, boolean>; postTime: string; utcOffsetHours: number;
@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS: APSettings = {
   minMatch: 60, signature: 'Philip Nosike, Product Designer', privacy: {},
   roles: { product: true, engineer: true, brand: true, systems: true },
   levels: { junior: false, mid: true, senior: true, lead: true },
-  boards: { himalayas: true, jobicy: true, remoteok: true, wwr: true, remotive: true, dribbble: true, jobspresso: true },
+  boards: { himalayas: true, jobicy: true, remoteok: true, wwr: true, remotive: true, dribbble: true, jobspresso: true, hn: true },
   boardRuns: {},
   salary: '', notice: '', availability: 'Remote, West Africa Time (UTC+1)', linkedin: 'https://www.linkedin.com/in/philipnosike',
   postalAddress: '', cvName: 'Philip-Nosike-CV.pdf',

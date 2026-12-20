@@ -74,3 +74,13 @@ The workflow `.github/workflows/autopilot.yml` then runs at 06:00, 12:00 and 18:
 - **Pitch links** look like `/p/` plus a 32-character code, made by the server. Switch one off and the page is gone at once. Search engines are told never to list them.
 - **Database:** run `supabase/update-18-pitch-links.sql` once (safe before or after the code is live, and safe to run again). It also gives the server key read-only access to posts, case studies and briefs, which the 3-a-day runs need: without it they fail with “permission denied” on case_studies.
 - **Pictures:** each case-study cover has a JPEG copy next to it (`.jpg` beside the `.webp`), because the renderer reads JPEG and PNG only. Add one for a new case study's cover. This also fixes the link-preview pictures of the built-in case studies, which pointed at JPEG files that didn't exist.
+
+## Step-by-step client outreach, job contacts and email-apply jobs (update 19)
+- **Clients you found** (funding news, your feeds) get four short steps instead of one pitch: 1 a first hello about their news, 2 three things measured on their own website, 3 your intro card (smaller startups) or one-pager (raised $50M or more) with one small offer from your Services page, 4 a last friendly note. Days 0, 3, 7 and 14, never closer than 2 days.
+- **Nothing goes on its own.** Each step is a draft. With an email address, Approve & send sends it from your Gmail in the same thread; without one, copy the short message to LinkedIn or X and press “I sent it myself”. Scheduled runs only write the next step's draft when it's due.
+- **The steps stop** when you press “They replied”, “Stop the steps” or “Mark opted out”. Autopilot can't read your inbox (it only has permission to send), so a reply has to be marked by you.
+- **Database rules** (update 19): one cold email per step per company, in order, at least 2 days apart, still at most 10 cold emails a day and never to an address that opted out. Only the server moves a client to the next step.
+- **Briefs from your site** still get one reply, as before.
+- **Jobs: a person to follow up with.** Each job page shows the person named in the post, if any, or one-tap LinkedIn searches for the design lead and recruiter, plus a 3-line note with your closest case study. Autopilot never guesses an email and can't read LinkedIn itself.
+- **Jobs: Hacker News “Who is hiring”.** Read every 12 hours. Only remote design posts open to Nigeria are kept; posts that give an email to apply go out from your Gmail on Approve.
+- **Database:** run `supabase/update-19-outreach-steps.sql` once, right after this code is live.

@@ -260,3 +260,20 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; line-height
 .pitchLink { display: block; font-size: 12.5px; padding: 8px 10px; border-radius: 10px; background: #f1f5f9; color: #0c1d3d; overflow-wrap: anywhere; user-select: all; }
 .ruleList { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: #475569; line-height: 1.45; }
 .ruleList b { color: #0c1d3d; }
+
+/* A ready-to-copy note (follow-up to a person, or an outreach step) */
+.noteBox { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: #f8fafc; border: 1px solid rgba(12,29,61,.08); }
+.noteBox p { margin: 0; white-space: pre-line; font-size: 13.5px; line-height: 1.55; color: #1e293b; overflow-wrap: anywhere; }
+.noteBox > button { justify-self: start; }
+
+/* Outreach steps: a short vertical stepper */
+.fieldLabel { font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: -4px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.steps li { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 10px; align-items: start; }
+.steps li b { display: block; font-size: 14px; color: #0c1d3d; }
+.steps li small { display: block; font-size: 12.5px; line-height: 1.45; color: #64748b; }
+.stepDot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; background: #f1f5f9; color: #64748b; border: 1.5px solid rgba(12,29,61,.1); }
+.step_done .stepDot { background: #dcfce7; color: #15803d; border-color: #86efac; }
+.step_now .stepDot { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+.step_next .stepDot { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+.step_later { opacity: .72; }

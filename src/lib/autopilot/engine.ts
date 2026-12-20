@@ -2,11 +2,13 @@ import 'server-only';
 import { db, type Auth, type Row } from './db';
 import { mergeSettings, DAYS, type APSettings } from './defaults';
 import { loadItems, type Item } from './content';
-import { pickFormat } from './pitch';
+import { pickFormat, companyOf } from './pitch';
+import { SEQ, LAST_STEP, nextStep, dueAfter, companySize, offerFor, stepTemplate, siteFindings, websiteFromArticle, cleanDrafts, cleanWebsite } from './sequence';
+import services from '../../../content/services.json';
 import { attachmentFor, ensurePitchLink } from './pitch-server';
-import { draftPost, draftOutreach, draftCover, draftBank, answerQuestions, replyToBrief } from './ai';
+import { draftPost, draftOutreach, draftCover, draftBank, answerQuestions, replyToBrief, draftStep } from './ai';
 import { findApplyEmail, companyKey, isFreeMail, buildBankAnswers, cleanAnswers, splitQuestions, matchAnswer, greenhouseIds, greenhouseQuestions, isContractRole, unfitReason, jobEmailText, leadEmailText, pickCaseStudy, type Answer } from './apply';
-import { sendMail, gmailReady, validEmail } from './mail';
+import { sendMailThread, gmailReady, validEmail } from './mail';
 import { canPublish, publish } from './platforms';
 import { SITE_URL } from '../site';
 import { ROLE_IDS, BOARD_IDS } from './defaults';
@@ -400,24 +402,24 @@ const SVC: Auth = { service: true };
 const CV_FILE = 'cv.pdf';
 export const sendingReady = () => gmailReady() && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-async function deliver(o: { table: 'ap_jobs' | 'ap_leads'; row: Row; kind: 'job' | 'reply' | 'cold'; to: string; mail: Parameters<typeof sendMail>[0]; after: Row; note: string }) {
+async function deliver(o: { table: 'ap_jobs' | 'ap_leads'; row: Row; kind: 'job' | 'reply' | 'cold'; to: string; mail: Parameters<typeof sendMailThread>[0]; after: Row; note: string; step?: number; afterSent?: (r: { id: string; threadId: string }) => Row }) {
   if (!sendingReady()) throw new Error('Email sending isn’t set up yet. Add the Gmail settings and the server key in Netlify (see AUTOPILOT.md).');
   const claimed = await db.claimSend(SVC, o.table, o.row.id, { send_state: 'sending', send_error: null });
   if (!claimed) throw new Error('This one was already sent, or is being sent right now.');
   let logId = '';
   try {
-    logId = (await db.insert(SVC, 'ap_sends', { kind: o.kind, ref_id: o.row.id, to_email: o.to, company_key: companyKey(o.to) })).id;
+    logId = (await db.insert(SVC, 'ap_sends', { kind: o.kind, ref_id: o.row.id, to_email: o.to, company_key: companyKey(o.to), ...(o.step ? { step: o.step } : {}) })).id;
   } catch (e) {
     // The database said no (daily limit, opted out, or this company already got a pitch). Nothing was sent.
     const raw = String((e as Error).message || e);
     const said = /"message":"([^"]{1,200})"/.exec(raw)?.[1] || 'Couldn’t log the send, so nothing was sent.';
-    const msg = /duplicate|unique/i.test(said) ? 'You already pitched this company, so it isn’t emailed again.' : said;
+    const msg = /duplicate|unique/i.test(said) ? (o.step ? `Step ${o.step} already went to this company, so it isn’t sent again.` : 'You already pitched this company, so it isn’t emailed again.') : said;
     await db.update(SVC, o.table, o.row.id, { send_state: 'failed', send_error: msg }).catch(() => {});
     throw new Error(msg);
   }
-  let messageId = '';
+  let sent = { id: '', threadId: '' };
   try {
-    messageId = await sendMail(o.mail);
+    sent = await sendMailThread(o.mail);
   } catch (e) {
     const msg = String((e as Error).message || e).slice(0, 200);
     console.error('Autopilot send failed', o.table, o.row.id, msg);
@@ -427,7 +429,7 @@ async function deliver(o: { table: 'ap_jobs' | 'ap_leads'; row: Row; kind: 'job'
   }
   // Gmail has sent it. If marking it fails, it stays "sending", which blocks a second send (the safe way round).
   try {
-    await db.update(SVC, o.table, o.row.id, { ...o.after, send_state: 'sent', sent_at: new Date().toISOString(), sent_message_id: messageId, send_error: null, history: hist(o.row.history, o.note) });
+    await db.update(SVC, o.table, o.row.id, { ...o.after, send_state: 'sent', sent_at: new Date().toISOString(), sent_message_id: sent.id, send_error: null, history: hist(o.row.history, o.note), ...(o.afterSent ? o.afterSent(sent) : {}) });
     await db.log(SVC, o.note).catch(() => {});
   } catch (e) { console.error('Sent, but could not mark it as sent', o.table, o.row.id, (e as Error).message); }
 }
@@ -454,6 +456,7 @@ export async function sendLead(you: Auth, id: string, origin: string = SITE_URL)
   if (l.contact_method !== 'email' || !validEmail(l.contact)) throw new Error('This lead has no email address. Use Open and send it yourself.');
   if (!String(l.msg || '').trim()) throw new Error('Write the message first.');
   const cold = l.kind !== 'Brief from your site';
+  if (cold) throw new Error('Clients you found go out in steps now: use “Approve & send step” on the client’s page.');
   const cs = l.case_study_slug ? (await loadItems(you)).find((i) => i.kind === 'work' && i.slug === l.case_study_slug) : null;
   // LEARN: the one-pager (PDF) or intro card (PNG) goes with the email, by the client's format.
   // The pitch-page format sends a private link instead. If the file can't be drawn, the email still goes.
@@ -471,6 +474,124 @@ export async function sendLead(you: Auth, id: string, origin: string = SITE_URL)
   });
 }
 
+// ---------- Step-by-step outreach (clients you found, not briefs) ----------
+// LEARN: see lib/autopilot/sequence.ts for the four steps. Here the server drafts a step, sends it (email) or
+// records that you sent it (DM), and moves the client on. Which step a client is on is written with the server
+// key only; the database refuses it from anywhere else and keeps steps in order, 2 days apart.
+const isCold = (l: Row) => l.kind !== 'Brief from your site';
+
+/** Reads a company's home page for step 2. https only, public hosts only, at most two redirects, 2 MB, 8 seconds. */
+async function readSite(url: string): Promise<{ html: string; ms: number; bytes: number } | null> {
+  let u = cleanWebsite(url); const t0 = Date.now();
+  for (let hop = 0; u && hop < 3; hop++) {
+    try {
+      const res = await fetch(u, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NoskshadeAutopilot/1.0; +' + SITE_URL + ')', Accept: 'text/html' }, signal: AbortSignal.timeout(8_000) });
+      if (res.status >= 300 && res.status < 400) { u = cleanWebsite(new URL(res.headers.get('location') || '', u).toString()); continue; }
+      if (!res.ok || !/html/i.test(res.headers.get('content-type') || '')) return null;
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (buf.byteLength > 2_000_000) return { html: '', ms: Date.now() - t0, bytes: buf.byteLength };
+      return { html: new TextDecoder().decode(buf), ms: Date.now() - t0, bytes: buf.byteLength };
+    } catch { return null; }
+  }
+  return null;
+}
+
+/** Drafts the next step for one client from your facts (and the AI, when it's set up). Sends nothing. */
+export async function prepareStep(a: Auth, id: string) {
+  const s = await getSettings(a);
+  const l = await db.get(a, 'ap_leads', id); if (!l) throw new Error('Lead not found');
+  if (!isCold(l)) throw new Error('Briefs from your site get one reply, not steps.');
+  const { n } = nextStep(l); if (!n) throw new Error('This client has no steps left.');
+  let website: string | null = l.website || null;
+  if (!website && /^https:\/\//.test(String(l.source_url || ''))) {
+    try {
+      const res = await fetch(l.source_url, { headers: { 'User-Agent': 'NoskshadeAutopilot/1.0 (+' + SITE_URL + ')' }, signal: AbortSignal.timeout(8_000) });
+      if (res.ok) website = cleanWebsite(websiteFromArticle((await res.text()).slice(0, 800_000), companyOf(l.name)));
+    } catch { /* their website stays empty: you can add it on the client's page */ }
+  }
+  const findings = n === 2 && website ? await readSite(website).then((r) => (r ? siteFindings(r.html, r.ms, r.bytes) : [])) : [];
+  const cases = (await loadItems(a)).filter((i) => i.kind === 'work');
+  const best = (l.case_study_slug && cases.find((c) => c.slug === l.case_study_slug)) || pickCaseStudy(l as any, cases);
+  const size = companySize(l);
+  const ctx = { name: l.name, signal: l.signal, size, website: website || undefined, findings, caseTitle: best?.title, caseUrl: best?.url, firstName: (s.signature.split(/[ ,]/)[0] || 'Philip'), siteUrl: SITE_URL, offer: offerFor(size, services as any) };
+  const draft = await draftStep(n, ctx, stepTemplate(n, ctx), s);
+  const drafts = { ...cleanDrafts(l.seq_drafts), [String(n)]: draft };
+  return db.update(a, 'ap_leads', id, {
+    seq_drafts: drafts, ...(website && !l.website ? { website } : {}), case_study_slug: best?.slug || l.case_study_slug || null,
+    history: hist(l.history, `Step ${n} drafted${n === 2 ? (findings.length ? ` · ${findings.length} things noted on their site` : ' · add their website for site notes') : ''}`),
+  });
+}
+
+/** Sends the next step by email (clients with an address). Only on your Approve; the database checks order, gap, limit and opt-outs. */
+export async function sendStep(you: Auth, id: string, origin: string = SITE_URL) {
+  const s = await getSettings(you);
+  const l = await db.get(you, 'ap_leads', id); if (!l) throw new Error('Lead not found');
+  if (!isCold(l)) throw new Error('Briefs from your site get one reply: use Approve & send.');
+  if (l.contact_method !== 'email' || !validEmail(l.contact)) throw new Error('This client has no email address. Send the message yourself, then press I sent it.');
+  const step = nextStep(l);
+  if (!step.n) throw new Error('This client has no steps left.');
+  if (!step.ready) throw new Error(`Step ${step.n} is due on ${step.due!.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' })}.`);
+  const drafts = cleanDrafts(l.seq_drafts), d = drafts[String(step.n)];
+  if (!d?.email.trim()) throw new Error(`Write step ${step.n} first.`);
+  const size = companySize(l);
+  // Step 3 carries the card (smaller startups) or the one-pager (bigger ones).
+  const file = step.n === 3 ? await attachmentFor(you, { ...l, fmt: size === 'big' ? 0 : 2 }, origin).catch((e) => { console.error('Pitch file failed', id, (e as Error).message); return null; }) : null;
+  const cs = l.case_study_slug ? (await loadItems(you)).find((i) => i.kind === 'work' && i.slug === l.case_study_slug) : null;
+  const text = leadEmailText({ msg: d.email, siteUrl: SITE_URL, caseUrl: step.n === 3 ? cs?.url : undefined, signature: s.signature, cold: true, postalAddress: s.postalAddress });
+  const first = drafts['1']?.subject || d.subject;
+  const subject = step.n === 1 ? d.subject : `Re: ${first}`;
+  const firstAt = l.seq_first_at ? new Date(l.seq_first_at) : new Date();
+  const next = dueAfter(step.n, firstAt);
+  await deliver({
+    table: 'ap_leads', row: l, kind: 'cold', step: step.n, to: l.contact,
+    mail: { to: l.contact, subject, text, threadId: l.seq_thread || undefined, ...(file ? { attachment: { name: file.name, bytes: file.bytes, type: file.type } } : {}) },
+    after: { status: step.n >= LAST_STEP ? 'sent' : 'approved' },
+    note: `Step ${step.n} (${SEQ[step.n - 1].label}) sent to ${l.contact}${file ? (file.type === 'application/pdf' ? ' with your one-pager' : ' with your intro card') : ''}`,
+    afterSent: (r) => ({ seq_step: step.n, seq_first_at: firstAt.toISOString(), seq_next_at: next ? next.toISOString() : null, seq_thread: r.threadId || l.seq_thread || null, send_state: step.n! >= LAST_STEP ? 'sent' : 'idle' }),
+  });
+}
+
+/** You sent the step yourself (LinkedIn or X). Your login reads the client first; the server key moves it on. */
+export async function markStepSent(you: Auth, id: string) {
+  const l = await db.get(you, 'ap_leads', id); if (!l) throw new Error('Lead not found');
+  if (!isCold(l)) throw new Error('Briefs from your site get one reply, not steps.');
+  const { n } = nextStep(l); if (!n) throw new Error('This client has no steps left.');
+  const firstAt = l.seq_first_at ? new Date(l.seq_first_at) : new Date();
+  const next = dueAfter(n, firstAt);
+  await db.update(SVC, 'ap_leads', id, {
+    seq_step: n, seq_first_at: firstAt.toISOString(), seq_next_at: next ? next.toISOString() : null, status: n >= LAST_STEP ? 'sent' : 'approved',
+    history: hist(l.history, `You sent step ${n} (${SEQ[n - 1].label}) yourself`),
+  });
+}
+
+/** Stops the steps: they replied, or you'd rather not continue. */
+export async function stopSteps(you: Auth, id: string, why: 'replied' | 'stopped') {
+  const l = await db.get(you, 'ap_leads', id); if (!l) throw new Error('Lead not found');
+  const reason = why === 'replied' ? 'They replied' : 'You stopped the steps';
+  return db.update(you, 'ap_leads', id, { seq_stopped: reason, history: hist(l.history, reason) });
+}
+
+/** Your edits to a step's draft. Only that step's three fields change. */
+export async function saveStepDraft(you: Auth, id: string, n: number, draft: { subject: string; email: string; dm: string }) {
+  const l = await db.get(you, 'ap_leads', id); if (!l) throw new Error('Lead not found');
+  return db.update(you, 'ap_leads', id, { seq_drafts: { ...cleanDrafts(l.seq_drafts), ...cleanDrafts({ [n]: draft }) } });
+}
+/** Their website, for step 2's notes. https and a public address only; empty clears it. */
+export async function saveWebsite(you: Auth, id: string, raw: string) {
+  const w = cleanWebsite(raw);
+  if (raw.trim() && !w) throw new Error('Use their https website address, like https://example.com');
+  return db.update(you, 'ap_leads', id, { website: w });
+}
+
+/** Scheduled runs draft any step that is due and not written yet, so it's ready when you look. Nothing is sent. */
+export async function draftDueSteps(a: Auth) {
+  const leads = await db.list(a, 'ap_leads', {}, { select: 'id,kind,status,seq_step,seq_next_at,seq_stopped,seq_drafts', limit: 500 }).catch(() => [] as Row[]);
+  const due = leads.filter((l) => isCold(l) && l.status !== 'skipped' && (Number(l.seq_step) || 0) > 0).filter((l) => { const x = nextStep(l); return x.n && x.ready && !cleanDrafts(l.seq_drafts)[String(x.n)]; }).slice(0, 8);
+  let drafted = 0;
+  for (const l of due) { try { await prepareStep(a, l.id); drafted++; } catch { /* try again next run */ } }
+  return { drafted };
+}
+
 /** "Mark opted out": this address (and the company, unless it's a gmail-type address) is never emailed again. */
 export async function optOut(you: Auth, id: string) {
   const l = await db.get(you, 'ap_leads', id); if (!l) throw new Error('Lead not found');
@@ -484,6 +605,7 @@ export async function runAll(a: Auth) {
   try { out.scan = await scan(a); } catch (e: any) { out.scan = { error: e.message }; }
   try { out.generate = await generate(a); } catch (e: any) { out.generate = { error: e.message }; }
   try { out.publish = await publishDue(a); } catch (e: any) { out.publish = { error: e.message }; }
+  try { out.steps = await draftDueSteps(a); } catch (e: any) { out.steps = { error: e.message }; }
   return out;
 }
 export { hasKey };
