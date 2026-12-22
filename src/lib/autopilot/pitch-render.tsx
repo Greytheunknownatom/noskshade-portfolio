@@ -66,11 +66,13 @@ export async function renderCard(d: PitchData): Promise<Uint8Array> {
         <div style={{ display: 'flex', fontSize: 24, fontWeight: 700, color: '#fff', background: C.accent, padding: '10px 22px', borderRadius: 999 }}>For {d.company}</div>
       </div>
       <div style={{ ...S, display: 'flex', marginTop: 40 }}>{c ? <Photo c={c} w={952} h={560} r={28} /> : null}</div>
-      {c ? <div style={{ ...S, display: 'flex', marginTop: 18, fontSize: 24, color: C.soft, fontWeight: 500 }}>{c.title} · {c.kind}</div> : null}
+      {c ? <div style={{ ...S, display: 'flex', flexWrap: 'wrap', marginTop: 18, fontSize: 24, lineHeight: 1.35, color: C.soft, fontWeight: 500, maxHeight: 68, overflow: 'hidden' }}>{c.title} · {c.kind}</div> : null}
       <div style={{ ...S, display: 'flex', marginTop: 34, fontSize: 58, fontWeight: 800, lineHeight: 1.1 }}>Hi {d.company}, I’m {firstName(d.who)}.</div>
       <div style={{ ...S, display: 'flex', marginTop: 18, fontSize: 31, lineHeight: 1.4, color: C.muted, fontWeight: 500, maxHeight: 175, overflow: 'hidden' }}>{clamp(d.intro, 170)}</div>
-      <div style={{ ...S, display: 'flex', marginTop: 'auto', gap: 12 }}>
-        {d.cases.map((x) => <div key={x.slug} style={{ display: 'flex', fontSize: 23, fontWeight: 700, padding: '10px 20px', borderRadius: 999, background: C.card, border: `1px solid ${C.line}` }}>{x.title}</div>)}
+      {/* Chips hold the short name only (KOYNX, not its full title), and wrap to a second row if they must,
+          so none runs past the card's edge. */}
+      <div style={{ ...S, display: 'flex', flexWrap: 'wrap', marginTop: 'auto', gap: 12, width: 952 }}>
+        {d.cases.map((x) => <div key={x.slug} style={{ display: 'flex', fontSize: 23, fontWeight: 700, padding: '10px 20px', borderRadius: 999, background: C.card, border: `1px solid ${C.line}`, whiteSpace: 'nowrap', maxWidth: 952 }}>{x.short}</div>)}
       </div>
       <div style={{ ...S, display: 'flex', marginTop: 24, justifyContent: 'space-between', alignItems: 'center', background: C.deep, color: '#fff', borderRadius: 24, padding: '26px 32px' }}>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -87,7 +89,8 @@ export async function renderCard(d: PitchData): Promise<Uint8Array> {
 function CaseCaption({ c, size = 26 }: { c: PitchData['cases'][number]; size?: number }) {
   return (
     <div style={{ ...S, display: 'flex', flexDirection: 'column', marginTop: 12 }}>
-      <div style={{ display: 'flex', fontSize: size, fontWeight: 800 }}>{c.title}<span style={{ color: C.soft, fontWeight: 500, marginLeft: 12 }}>{c.kind}</span></div>
+      <div style={{ display: 'flex', fontSize: size, fontWeight: 800, lineHeight: 1.25 }}>{c.title}</div>
+      <div style={{ display: 'flex', fontSize: size - 4, color: C.soft, fontWeight: 500, marginTop: 4 }}>{c.kind}</div>
       <div style={{ display: 'flex', fontSize: size - 4, color: C.muted, fontWeight: 500, marginTop: 6, lineHeight: 1.35, maxHeight: (size - 4) * 1.35 * 2 + 2, overflow: 'hidden' }}>{c.description}</div>
     </div>
   );
@@ -108,9 +111,9 @@ export async function renderOnePagerPng(d: PitchData): Promise<Uint8Array> {
       <div style={{ ...S, display: 'flex', marginTop: 16, fontSize: 26, lineHeight: 1.45, color: C.muted, fontWeight: 500, maxHeight: 115, overflow: 'hidden' }}>{d.intro}</div>
 
       <div style={{ ...S, display: 'flex', marginTop: 40 }}><Label>WORK CLOSEST TO YOURS</Label></div>
-      {a ? <div style={{ ...S, display: 'flex', flexDirection: 'column', marginTop: 16 }}><Photo c={a} w={1096} h={420} /><CaseCaption c={a} /></div> : null}
+      {a ? <div style={{ ...S, display: 'flex', flexDirection: 'column', marginTop: 16 }}><Photo c={a} w={1096} h={350} /><CaseCaption c={a} /></div> : null}
       <div style={{ ...S, display: 'flex', gap: 32, marginTop: 26 }}>
-        {rest.map((x) => <div key={x.slug} style={{ display: 'flex', flexDirection: 'column', width: 532 }}><Photo c={x} w={532} h={250} r={20} /><CaseCaption c={x} size={23} /></div>)}
+        {rest.map((x) => <div key={x.slug} style={{ display: 'flex', flexDirection: 'column', width: 532 }}><Photo c={x} w={532} h={220} r={20} /><CaseCaption c={x} size={23} /></div>)}
       </div>
 
       <div style={{ ...S, display: 'flex', flexDirection: 'column', marginTop: 'auto', background: C.card, borderRadius: 24, padding: '26px 28px', border: `1px solid ${C.line}` }}>

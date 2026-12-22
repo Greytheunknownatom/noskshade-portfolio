@@ -14,13 +14,14 @@ import { pitchUrl } from '@/lib/autopilot/pitch-server';
 import * as A from './actions';
 import { Submit, ResultForm, PasteForm, BackButton } from './ui';
 import CopyButton from '../enquiries/CopyButton';
+import FormatPreview from './FormatPreview';
 import Icon from '../Icon';
 import u from './autopilot.module.css';
 
 export const when = (d?: string) => (d ? new Date(d).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' }) : '');
 const STATUS: Record<string, [string, string]> = {
   pending: ['Needs your OK', '#c2410c'], scheduled: ['Scheduled', '#0369a1'], prepared: ['Ready for you to post', '#6d28d9'], published: ['Posted', '#15803d'],
-  rejected: ['Rejected', '#64748b'], failed: ['Didn’t post', '#b91c1c'], new: ['New', '#c2410c'], approved: ['Approved', '#0369a1'], skipped: ['Skipped', '#64748b'], sent: ['Sent', '#15803d'], applied: ['Applied', '#15803d'],
+  rejected: ['Rejected', '#64748b'], failed: ['Didn’t post', '#b91c1c'], new: ['New', '#c2410c'], approved: ['Approved', '#0369a1'], skipped: ['Skipped', '#64748b'], sent: ['Sent', '#15803d'], applied: ['Applied', '#15803d'], deleted: ['Deleted', '#64748b'],
 };
 export const Pill = ({ v }: { v: string }) => { const [t, c] = STATUS[v] || [v, '#64748b']; return <span className={u.pill} style={{ background: c + '1a', color: c }}>{t}</span>; };
 const Tag = ({ children, tone = 'gray' }: { children: React.ReactNode; tone?: 'gray' | 'blue' | 'violet' | 'amber' | 'green' }) => <span className={`${u.tag} ${u['tag_' + tone]}`}>{children}</span>;
@@ -218,30 +219,13 @@ const ATTACH = ['your one-pager (PDF)', 'a link to your pitch page', 'your intro
  *  DMs, and the private pitch link. */
 function PitchCard({ l }: { l: Row }) {
   const pick = pickFormat(l), base = `/admin/autopilot/clients/${l.id}/asset`;
-  const file = pick.fmt === 2 ? 'card' : 'onepager';
+  const autoFmt = pickFormat({ ...l, fmt: null }).fmt;
   const linkReady = 'pitch_token' in l, on = !!l.pitch_on && validToken(l.pitch_token);
   return (
     <section className={u.card}>
       <div className={u.cardHead}><h2>What they get</h2><Tag tone={pick.chosen ? 'violet' : 'blue'}>{pick.chosen ? 'You chose this' : 'Picked for them'}</Tag></div>
       <p className={u.pitchFmt}><b>{FORMATS[pick.fmt].short}</b> {pick.reason}</p>
-      <a className={u.pitchPreview} href={`${base}?kind=${file}`} target="_blank" rel="noopener">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${base}?kind=${file}`} alt={`Preview of the ${file === 'card' ? 'intro card' : 'one-pager'}`} loading="lazy" decoding="async" width={file === 'card' ? 1080 : 1240} height={file === 'card' ? 1350 : 1754} />
-      </a>
-      <div className={u.pairs}>
-        {file === 'card'
-          ? <a className={`${u.b} ${u.b_primary} ${u.bs}`} href={`${base}?kind=card&dl=1`}><Icon name="download" size={14} />Card (PNG)</a>
-          : <><a className={`${u.b} ${u.b_primary} ${u.bs}`} href={`${base}?kind=onepager&format=pdf&dl=1`}><Icon name="download" size={14} />One-pager (PDF)</a>
-             <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={`${base}?kind=onepager&format=png&dl=1`}><Icon name="file" size={14} />As an image</a></>}
-      </div>
-      <form action={A.leadAction} className={u.secForm}>
-        <Hidden id={l.id} op="format" />
-        <div className={u.q}><b>Format</b><div className={u.chips}>
-          <label className={u.chip}><input type="radio" name="fmt" value="auto" defaultChecked={!pick.chosen} />Auto</label>
-          {FORMATS.map((f, i) => <label key={f.name} className={u.chip}><input type="radio" name="fmt" value={i} defaultChecked={pick.chosen && pick.fmt === i} />{f.short}</label>)}
-        </div><small>Auto picks by who they are: a brief gets the one-pager, a founder who just raised gets the card.</small></div>
-        <div><Submit small kind="ghost" pending="Saving…">Use this format</Submit></div>
-      </form>
+      <FormatPreview id={l.id} saved={pick.fmt} chosen={pick.chosen} autoFmt={autoFmt} base={base} pitchUrl={on ? pitchUrl(l.pitch_token) : ''} />
       <div className={u.q}>
         <b>Pitch page link</b>
         {!linkReady ? <small>Run update 18 in Supabase to switch on pitch links (see AUTOPILOT.md).</small>

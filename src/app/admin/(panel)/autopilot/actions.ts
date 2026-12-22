@@ -41,6 +41,9 @@ export async function scanAction(_: RunResult): Promise<RunResult> {
 
 export async function approvePostAction(f: FormData) { const a = await auth(); await engine.approvePost(a, id(f)); await log(a, 'You approved a post'); done(); }
 export async function rejectPostAction(f: FormData) { const a = await auth(); await engine.rejectPost(a, id(f)); done(); }
+// Delete and Restore read only the post's id from the form; the time is stamped by the database.
+export async function deletePostAction(f: FormData) { const a = await auth(); await engine.deletePost(a, id(f)); await log(a, 'You deleted a post (kept 30 days)'); done(); }
+export async function restorePostAction(f: FormData) { const a = await auth(); await engine.restorePost(a, id(f)); await log(a, 'You restored a deleted post'); done(); }
 export async function postedAction(f: FormData) { const a = await auth(); await engine.markPosted(a, id(f), /^https:\/\/\S{1,500}$/.test(String(f.get('url') || '')) ? String(f.get('url')) : ''); await log(a, 'You marked a post as posted'); done(); }
 export async function editPostAction(f: FormData) { const a = await auth(); await engine.editPost(a, id(f), String(f.get('text') || '').trim().slice(0, 3000)); done(); }
 export async function publishNowAction() { const a = await auth(); await engine.publishDue(a); done(); }

@@ -33,11 +33,11 @@ async function rest<T = Row[]>(a: Auth, p: string, init: RequestInit = {}): Prom
   return (text ? JSON.parse(text) : []) as T;
 }
 
-type Filter = Record<string, string | number | boolean | { in: string[] } | { lte: string }>;
+type Filter = Record<string, string | number | boolean | { in: string[] } | { lte: string } | { not: null }>;
 function qs(f: Filter = {}, o: { order?: string; limit?: number; select?: string } = {}) {
   const p: string[] = [];
   for (const [k, v] of Object.entries(f)) {
-    if (typeof v === 'object') p.push('in' in v ? `${k}=in.(${v.in.map(encodeURIComponent).join(',')})` : `${k}=lte.${encodeURIComponent(v.lte)}`);
+    if (typeof v === 'object') p.push('in' in v ? `${k}=in.(${v.in.map(encodeURIComponent).join(',')})` : 'not' in v ? `${k}=not.is.null` : `${k}=lte.${encodeURIComponent(v.lte)}`);
     else p.push(`${k}=eq.${encodeURIComponent(String(v))}`);
   }
   if (o.select) p.push(`select=${o.select}`);

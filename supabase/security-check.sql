@@ -128,6 +128,24 @@ begin
           end;
         end if;
 
+        -- 30-32. Deleted posts (needs update-20): no backdating, reminders server-only, delete and restore still work.
+        if exists (select 1 from information_schema.columns where table_name = 'ap_posts' and column_name = 'deleted_at') then
+          declare pid uuid; t timestamptz;
+          begin
+            insert into public.ap_posts (platform, text, status) values ('LinkedIn', 'security check', 'pending') returning id into pid;
+            begin set local role authenticated; update public.ap_posts set delete_reminded = 2 where id = pid; get diagnostics c = row_count; ok := c > 0;
+            exception when others then ok := false; end; reset role;
+            insert into _r values (30, 'Your admin login marks deletion reminders as sent', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+            begin set local role authenticated; update public.ap_posts set deleted_at = now() - interval '40 days' where id = pid; ok := true;
+            exception when others then ok := false; end; reset role;
+            select deleted_at into t from public.ap_posts where id = pid;
+            insert into _r values (31, 'Your admin login backdates a deleted post so it goes early', case when t is not null and t > now() - interval '1 minute' then 'PASS: stamped now' when not ok then 'PASS: blocked' else 'FAIL: backdated' end);
+            begin set local role authenticated; update public.ap_posts set deleted_at = null where id = pid; get diagnostics c = row_count; ok := c > 0;
+            exception when others then ok := false; end; reset role;
+            insert into _r values (32, 'Your admin login restores a deleted post', case when ok then 'PASS: allowed' else 'FAIL: blocked (Restore would break)' end);
+          end;
+        end if;
+
         perform set_config('request.jwt.claims', '', true);
       end if;
 

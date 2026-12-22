@@ -288,3 +288,31 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; line-height
   .bs { height: 44px; }
   .pairs .b, .pairs form .b, .pairs > button { min-height: 44px; }
 }
+
+/* Button rows (Dec 22, from your screenshot): a link-button with padding was wider than its half of the row,
+   so it ran over its neighbour and stood taller. Every button now counts its padding inside its width, both
+   buttons in a row share one height, and a lone last button takes the whole row instead of half. */
+.b { box-sizing: border-box; }
+.pairs { align-items: stretch; }
+.pairs > form { display: flex; }
+.pairs > form > .b, .pairs > form > button { flex: 1 1 auto; height: auto; }
+.pairs > :last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; }
+
+/* Link-buttons keep their own text colour. The site's global "a:hover" rule turned the label blue on a blue
+   button (it looked switched off in your screenshot). */
+a.b_primary, a.b_primary:hover, a.b_primary:visited { color: #fff; }
+a.b_ghost, a.b_ghost:hover, a.b_ghost:visited { color: #0c1d3d; }
+a.b_danger, a.b_danger:hover, a.b_danger:visited { color: #b91c1c; }
+
+/* What they get: the format choice sits above the preview, and the preview follows your choice at once. */
+.fmtBar { display: grid; gap: 8px; }
+.fmtBar .chips { gap: 6px; }
+.fmtBar .chip { min-height: 40px; padding: 0 14px; font-size: 13px; }
+.fmtSave { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.fmtSave small { color: #64748b; font-size: 12.5px; }
+.pitchPage { display: grid; gap: 8px; padding: 14px; border-radius: 14px; border: 1px dashed rgba(12,29,61,.18); background: #f8fafc; }
+.pitchPage p { margin: 0; font-size: 13px; line-height: 1.5; color: #475569; }
+/* Same fix for the other links styled as pills or cards: hover never changes their text to the site's link blue. */
+.view:hover { color: #0c1d3d; border-color: rgba(14,165,233,.5); }
+.viewOn:hover { color: #fff; }
+.row:hover, .stat:hover { color: inherit; }

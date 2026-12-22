@@ -10,6 +10,7 @@ import { draftPost, draftOutreach, draftCover, draftBank, answerQuestions, reply
 import { findApplyEmail, companyKey, isFreeMail, buildBankAnswers, cleanAnswers, splitQuestions, matchAnswer, greenhouseIds, greenhouseQuestions, isContractRole, unfitReason, jobEmailText, leadEmailText, pickCaseStudy, type Answer } from './apply';
 import { sendMailThread, gmailReady, validEmail } from './mail';
 import { canPublish, publish } from './platforms';
+import { toPurge, remindersDue, reminderEmail } from './trash';
 import { SITE_URL } from '../site';
 import { ROLE_IDS, BOARD_IDS } from './defaults';
 import { BOARDS, READERS, MIN_GAP_HOURS, MAX_AGE_DAYS, openToNigeria, companyBoard, readCompanyBoard, companyJobOpen, rolesOf, levelOf, scoreJob, summary, type FoundJob } from './jobsearch';
@@ -98,6 +99,36 @@ export async function approvePost(a: Auth, id: string) {
 }
 export const rejectPost = async (a: Auth, id: string) => { const p = await db.get(a, 'ap_posts', id); return db.update(a, 'ap_posts', id, { status: 'rejected', history: hist(p?.history, 'Rejected') }); };
 export const markPosted = async (a: Auth, id: string, url = '') => { const p = await db.get(a, 'ap_posts', id); return db.update(a, 'ap_posts', id, { status: 'published', published_at: new Date().toISOString(), external_url: url || null, history: hist(p?.history, 'Marked as posted by you') }); };
+/** Moves a post to Deleted. The database stamps the time itself; it can be restored for 30 days. */
+export async function deletePost(a: Auth, id: string) {
+  const p = await db.get(a, 'ap_posts', id); if (!p) throw new Error('Post not found');
+  if (p.deleted_at) return p;
+  return db.update(a, 'ap_posts', id, { deleted_at: new Date().toISOString(), history: hist(p.history, 'Deleted by you (kept 30 days)') });
+}
+/** Brings a deleted post back to the group it was in. */
+export async function restorePost(a: Auth, id: string) {
+  const p = await db.get(a, 'ap_posts', id); if (!p) throw new Error('Post not found');
+  if (!p.deleted_at) return p;
+  return db.update(a, 'ap_posts', id, { deleted_at: null, history: hist(p.history, 'Restored by you') });
+}
+
+/** Scheduled runs only: emails you 7 and 3 days before deleted posts go, then removes the ones past 30 days. */
+export async function tidyDeleted(a: Auth) {
+  const rows = await db.list(a, 'ap_posts', { deleted_at: { not: null } }, { select: 'id,deleted_at,delete_reminded,platform,text', limit: 500 }).catch(() => [] as Row[]);
+  const now = new Date();
+  let reminded = 0, removed = 0;
+  const due = remindersDue(rows as never, now);
+  const to = String((services as Row).contact?.email || '');
+  if (due.length && gmailReady() && validEmail(to)) {
+    const m = reminderEmail(due, `${SITE_URL}/admin/autopilot?tab=posts&view=deleted`);
+    await sendMailThread({ to, subject: m.subject, text: m.text });
+    for (const x of due) { await db.update(a, 'ap_posts', x.row.id, { delete_reminded: x.stage }); reminded++; }
+  }
+  for (const r of toPurge(rows as never, now)) { await db.remove(a, 'ap_posts', r.id); removed++; }
+  if (reminded || removed) await db.log(a, `Deleted posts: ${reminded ? `reminder sent for ${reminded}` : ''}${reminded && removed ? ', ' : ''}${removed ? `${removed} removed for good` : ''}`);
+  return { reminded, removed };
+}
+
 export async function editPost(a: Auth, id: string, text: string) {
   const p = await db.get(a, 'ap_posts', id); if (!p) throw new Error('Post not found');
   return db.update(a, 'ap_posts', id, { text, history: hist(p.history, 'Edited by you') });
@@ -606,6 +637,7 @@ export async function runAll(a: Auth) {
   try { out.generate = await generate(a); } catch (e: any) { out.generate = { error: e.message }; }
   try { out.publish = await publishDue(a); } catch (e: any) { out.publish = { error: e.message }; }
   try { out.steps = await draftDueSteps(a); } catch (e: any) { out.steps = { error: e.message }; }
+  if ('service' in a) { try { out.deleted = await tidyDeleted(a); } catch (e: any) { out.deleted = { error: e.message }; } }
   return out;
 }
 export { hasKey };
