@@ -1,0 +1,6 @@
+390px: no overlaps, nothing sticks out, rows even
+390px: download label colour on hover = rgb(255, 255, 255)
+768px: no overlaps, nothing sticks out, rows even
+768px: download label colour on hover = rgb(255, 255, 255)
+1280px: no overlaps, nothing sticks out, rows even
+1280px: download label colour on hover = rgb(255, 255, 255)
