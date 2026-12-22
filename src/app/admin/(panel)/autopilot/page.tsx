@@ -151,11 +151,11 @@ function PostCard({ p }: { p: Row }) {
         <p className={u.why}>{p.why}{over && <span className={u.warn}> Too long for {p.platform}: shorten it before posting.</span>}{p.error && <span className={u.warn}> {p.error}</span>}</p>
       </div>
       {gone ? (
-        <div className={u.actions}>
+        <div className={u.pairs}>
           <form action={A.restorePostAction}><Hidden id={p.id} /><Submit small pending="Restoring…" icon={<Icon name="check" size={15} />}>Restore</Submit></form>
-          <span className={u.why}>{daysLeft(p.deleted_at) === 0 ? 'Goes for good today.' : `${daysLeft(p.deleted_at)} day${daysLeft(p.deleted_at) === 1 ? '' : 's'} left.`}</span>
+          <span className={`${u.why} ${u.left}`}>{daysLeft(p.deleted_at) === 0 ? 'Goes for good today.' : `${daysLeft(p.deleted_at)} day${daysLeft(p.deleted_at) === 1 ? '' : 's'} left.`}</span>
         </div>
-      ) : <div className={u.actions}>
+      ) : <div className={u.pairs}>
         {p.status === 'pending' && <form action={A.approvePostAction}><Hidden id={p.id} /><Submit small pending="Approving…" icon={<Icon name="check" size={15} />}>Approve</Submit></form>}
         {['prepared', 'failed', 'scheduled'].includes(p.status) && <><PostButton platform={p.platform} text={p.text} link={p.link} art={p.art_url} /><CopyButton text={p.text} label="Copy text" /><form action={A.postedAction}><Hidden id={p.id} /><Submit small kind="ghost" pending="Saving…">I posted it</Submit></form></>}
         {p.external_url && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={p.external_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Open</a>}

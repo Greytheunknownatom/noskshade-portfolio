@@ -56,11 +56,11 @@ export default function PostButton({ platform, text, link, art }: { platform: st
   };
 
   return (
-    <>
+    <div className={u.postWrap}>
       <button type="button" className={`${u.b} ${u.b_primary} ${u.bs}`} onClick={go}>
         Post on {platform} <span aria-hidden="true">↗</span><span className={u.srOnly}> (opens in a new tab)</span>
       </button>
       {msg && <p role="status" className={u.postMsg}>{msg}</p>}
-    </>
+    </div>
   );
 }

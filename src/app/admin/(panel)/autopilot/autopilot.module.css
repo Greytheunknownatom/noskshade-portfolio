@@ -320,3 +320,11 @@ a.b_danger, a.b_danger:hover, a.b_danger:visited { color: #b91c1c; }
 /* Post on <network>: the note under the buttons after you press it. */
 .postMsg { flex: 1 1 100%; margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(14,165,233,.08); color: #0c4a6e; font-size: 13px; font-weight: 600; line-height: 1.5; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* A button alone in its row takes the whole row. After a full-width button (Approve & send), the next two still
+   sit side by side, and only a leftover last one takes the whole row. A note under Post spans the row. */
+.pairs > :only-child { grid-column: 1 / -1; }
+.pairs:has(> .wide) > :last-child:nth-child(odd):not(:first-child) { grid-column: auto; }
+.pairs:has(> .wide) > :last-child:nth-child(even):not(.wide) { grid-column: 1 / -1; }
+.postWrap { display: contents; }
+.pairs .postMsg { grid-column: 1 / -1; order: 99; }
+.left { align-self: center; margin: 0; }
