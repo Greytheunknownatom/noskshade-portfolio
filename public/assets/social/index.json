@@ -18,7 +18,26 @@
   "tiktok": "With El Niño in the news and my days packed with work, I kept noticing the heat only after it had already got to me. Full story: link in bio. #productdesign #uxdesign #uidesign #heatbud #nigeria #elnino #heatwave #ux #pwa #designtok",
   "url": "https://thenoskshade.netlify.app/blog/heatbud-el-nino/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "For weeks, everyone was talking about El Niño. Hotter months. Heavier afternoons.\n\nAnd I was too busy to notice any of it.\n\nI'd look up mid-afternoon with a headache, see my water bottle still full, and only then realise how hot it had become.\n\nWeather apps gave me a number. None of them told me what to do with it. When is it safe to step out? How much water do I actually need today?\n\nSo I designed and built HeatBud ☀️\n\n→ It shows how hot it really feels, not just the air temperature\n→ It tells you the safest time to go out, in one plain sentence\n→ It gives you a daily water plan based on your body, your routine and the forecast\n→ And it comes with a little buddy, because heat is serious but it shouldn't feel scary\n\nI work indoors. Millions of Nigerians don't. Riders, traders, builders, students walking to class. They're who I want this to help most.\n\nIt's live, works on any phone, and I'm still improving it.\n\nTry it: heatbud.netlify.app\nRead the full story 👉 https://thenoskshade.netlify.app/blog/heatbud-el-nino/\n\nIf you spend your day outdoors, I'd love your honest feedback 👇\n\n#ProductDesign #UXDesign #ClimateAction #Nigeria #DesignEngineering"
+  "linkedin": "For weeks, everyone was talking about El Niño. Hotter months. Heavier afternoons.\n\nAnd I was too busy to notice any of it.\n\nI'd look up mid-afternoon with a headache, see my water bottle still full, and only then realise how hot it had become.\n\nWeather apps gave me a number. None of them told me what to do with it. When is it safe to step out? How much water do I actually need today?\n\nSo I designed and built HeatBud ☀️\n\n→ It shows how hot it really feels, not just the air temperature\n→ It tells you the safest time to go out, in one plain sentence\n→ It gives you a daily water plan based on your body, your routine and the forecast\n→ And it comes with a little buddy, because heat is serious but it shouldn't feel scary\n\nI work indoors. Millions of Nigerians don't. Riders, traders, builders, students walking to class. They're who I want this to help most.\n\nIt's live, works on any phone, and I'm still improving it.\n\nTry it: heatbud.netlify.app\nRead the full story 👉 https://thenoskshade.netlify.app/blog/heatbud-el-nino/\n\nIf you spend your day outdoors, I'd love your honest feedback 👇\n\n#ProductDesign #UXDesign #ClimateAction #Nigeria #DesignEngineering",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-04.jpg",
+    "slide-06.jpg",
+    "slide-08.jpg",
+    "slide-09.jpg"
+   ],
+   "thread": [
+    "I kept forgetting to drink water in the heat, so I designed and built HeatBud, a heat-safety app for Abuja 🧵",
+    "Every weather app gave me a number. 34°. 36°. Partly cloudy.\n\nBut a number doesn't tell you what to do. Is it safe to go out at 1PM? How much water do I need today?",
+    "So I designed a buddy, not a dashboard:\n\n→ Lead with how hot it feels, not the air temperature\n→ Always say what to do next, in one plain sentence\n→ Make it feel made here: Abuja, Nigerian time, everyday English",
+    "The water bottle took three tries.\n\nA glass that filled the whole page looked fun in a mockup, but in use it buried everything else. Now it's a real bottle with a side scale, on Home.",
+    "The part I didn't expect: safety.\n\n\"Drink more water\" isn't safe for everyone. People with heart, kidney or liver conditions, or on water pills, can be harmed by drinking too much. So HeatBud asks.",
+    "Designing for health means designing for the person the feature could hurt, not just the person it helps.\n\nThe full story:\nhttps://thenoskshade.netlify.app/blog/heatbud-el-nino"
+   ],
+   "perPost": true
+  }
  },
  "ai-designs-everywhere-consulting": {
   "slides": [
@@ -35,7 +54,22 @@
   "tiktok": "Last month a founder showed me 40 screens he’d generated over a weekend. They looked great. Full story: link in bio. #productdesign #uxdesign #uidesign #designer #africandesign #designtok",
   "url": "https://thenoskshade.netlify.app/blog/ai-designs-everywhere-consulting/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "A founder sent me a Figma link on a Monday morning.\n\n“I did the whole app over the weekend with AI. Can you just polish it?”\n\nForty screens. Clean spacing. Nice gradients. Honestly, it looked better than a lot of first drafts I’ve seen from people.\n\nThen I asked him one question: “What should a new user do first?”\n\nHe scrolled for a while. He couldn’t point to it. Neither could the app.\n\nMaking screens is no longer the hard part\n\nThis is the shift nobody really talks about. AI didn’t make design easy. It made making things easy.\n\nYou can now produce a hundred good-looking screens before lunch. What you can’t produce that fast is the judgement behind them: which ten screens actually matter, what to cut, what your users don’t trust yet, and what will fall apart when a real person with a slow phone and a full inbox tries to use it.\n\n“When everyone can make something that looks finished, deciding what it should be becomes the real work.”\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/ai-designs-everywhere-consulting/\n\nWhat would you add? 👇\n\n#ProductDesign #UXDesign #UIDesign #Noskshade"
+  "linkedin": "A founder sent me a Figma link on a Monday morning.\n\n“I did the whole app over the weekend with AI. Can you just polish it?”\n\nForty screens. Clean spacing. Nice gradients. Honestly, it looked better than a lot of first drafts I’ve seen from people.\n\nThen I asked him one question: “What should a new user do first?”\n\nHe scrolled for a while. He couldn’t point to it. Neither could the app.\n\nMaking screens is no longer the hard part\n\nThis is the shift nobody really talks about. AI didn’t make design easy. It made making things easy.\n\nYou can now produce a hundred good-looking screens before lunch. What you can’t produce that fast is the judgement behind them: which ten screens actually matter, what to cut, what your users don’t trust yet, and what will fall apart when a real person with a slow phone and a full inbox tries to use it.\n\n“When everyone can make something that looks finished, deciding what it should be becomes the real work.”\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/ai-designs-everywhere-consulting/\n\nWhat would you add? 👇\n\n#ProductDesign #UXDesign #UIDesign #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-04.jpg",
+    "slide-05.jpg"
+   ],
+   "thread": [
+    "AI can design a screen in ten seconds. That's exactly why you still need a designer 🧵",
+    "AI didn't make design easy. It made making things easy: a hundred good-looking screens before lunch.\n\nWhen everyone can make something that looks finished, deciding what it should be becomes the real work.",
+    "What design consulting looks like now:\n\n→ Saying clearly what to keep and what to throw away\n→ Making the one flow that decides whether people stay excellent first\n→ Turning a pile of screens into a small system\n→ Bringing context a prompt can't",
+    "AI isn't the enemy. I use it every day to explore faster and test ideas I'd never have time for.\n\nBut a tool that can make anything still needs someone to decide what's worth making.\n\nhttps://thenoskshade.netlify.app/blog/ai-designs-everywhere-consulting"
+   ],
+   "perPost": true
+  }
  },
  "designing-trust-into-savings": {
   "slides": [
@@ -52,7 +86,24 @@
   "tiktok": "I thought I was designing for people who wanted to save money. I was really designing for people who had already lost it. Full story: link in bio. #productdesign #uxdesign #uidesign #designer #africandesign #designtok",
   "url": "https://thenoskshade.netlify.app/blog/designing-trust-into-savings/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "Ten minutes into a research call, a woman stopped answering my questions and started telling me a story.\n\nYears ago she’d joined a savings group with people she trusted. One day the person holding the money stopped picking up calls.\n\n“So,” she said, “why would I trust an app?”\n\nI didn’t have an answer. That was the moment the KOYNX project changed for me.\n\nPeople had heard every promise already\n\nAlmost everyone we spoke to had a version of that story. A group that collapsed. An app that suddenly froze withdrawals. A friend who “would pay back next month.”\n\nBig words like “secure” and “guaranteed” didn’t calm anyone down. They’d heard all of that before.\n\n“Trust isn’t something you say. It’s something people can check, again and again, without asking you.”\n\nSo we stopped promising and started showing\n\n→ Put the boring details right where people look: when the money unlocks, and what happens if you need it early.\n→ Let group members see who has paid this round, so nobody has to chase anyone.\n→ Show the name on the receiving account before the PIN, so there’s no doubt about where money is going.\n\nNone of these were exciting to design. All of them came straight from people’s fears.\n\nWhat I took away\n\nNext time you start a fintech project, ask people about money they’ve lost, not just money they want to save.\n\nTheir answers will show you exactly which screens need to work hardest.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/designing-trust-into-savings/\n\nWhat would you add? 👇\n\n#ProductDesign #UXDesign #UIDesign #Noskshade"
+  "linkedin": "Ten minutes into a research call, a woman stopped answering my questions and started telling me a story.\n\nYears ago she’d joined a savings group with people she trusted. One day the person holding the money stopped picking up calls.\n\n“So,” she said, “why would I trust an app?”\n\nI didn’t have an answer. That was the moment the KOYNX project changed for me.\n\nPeople had heard every promise already\n\nAlmost everyone we spoke to had a version of that story. A group that collapsed. An app that suddenly froze withdrawals. A friend who “would pay back next month.”\n\nBig words like “secure” and “guaranteed” didn’t calm anyone down. They’d heard all of that before.\n\n“Trust isn’t something you say. It’s something people can check, again and again, without asking you.”\n\nSo we stopped promising and started showing\n\n→ Put the boring details right where people look: when the money unlocks, and what happens if you need it early.\n→ Let group members see who has paid this round, so nobody has to chase anyone.\n→ Show the name on the receiving account before the PIN, so there’s no doubt about where money is going.\n\nNone of these were exciting to design. All of them came straight from people’s fears.\n\nWhat I took away\n\nNext time you start a fintech project, ask people about money they’ve lost, not just money they want to save.\n\nTheir answers will show you exactly which screens need to work hardest.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/designing-trust-into-savings/\n\nWhat would you add? 👇\n\n#ProductDesign #UXDesign #UIDesign #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-04.jpg",
+    "slide-03.jpg",
+    "slide-05.jpg"
+   ],
+   "thread": [
+    "Nobody told me the hardest part of designing a savings app would be fear 🧵",
+    "Almost everyone we spoke to had a story: a group that collapsed, an app that froze withdrawals, a friend who'd \"pay back next month\".\n\nWords like \"secure\" and \"guaranteed\" didn't calm anyone.",
+    "So we stopped promising and started showing:\n\n→ When money unlocks, right where people look\n→ Who in the group has paid this round, so nobody chases anyone\n→ The name on the receiving account, before the PIN",
+    "Trust isn't something you say. It's something people can check, again and again, without asking you.",
+    "Next fintech project, ask people about money they've lost, not just money they want to save. Their answers show which screens must work hardest.\n\nhttps://thenoskshade.netlify.app/blog/designing-trust-into-savings"
+   ],
+   "perPost": true
+  }
  },
  "tokens-first": {
   "slides": [
@@ -68,7 +119,22 @@
   "tiktok": "I started with buttons and cards. Three weeks later I had three versions of every button and a developer who had stopped asking me… Full story: link in bio. #designsystems #figma #uidesign #designer #africandesign #designtok",
   "url": "https://thenoskshade.netlify.app/blog/tokens-first/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "Three products. One small team. One deadline that didn’t care about either.\n\nI did what felt natural: I designed the components first. Buttons, cards, inputs. Beautiful ones.\n\nThen the admin dashboard needed tighter tables. The mobile app needed bigger tap areas. Every “small exception” created a new version of something.\n\nWithin a few weeks the system wasn’t a system. It was a collection.\n\nThe fix was making decisions before shapes\n\nI went back and started with tokens: the small, named decisions underneath everything. Which colour means “do this.” How much space sits between related things. How big a heading is.\n\nEach product could then use those same decisions at its own size. Same language, different density.\n\n“If a developer has to ask which grey to use, the system has already let them down.”\n\nTwo mistakes I won’t repeat\n\n→ Naming things by how they look (“blue-500”) instead of what they do (“action-primary”). One brand change meant editing hundreds of layers.\n→ Writing the documentation in a separate file nobody opened. Notes inside the components did more than any handbook.\n\nIf you’re starting a system this month, start smaller than feels right. Ten good decisions beat a hundred pretty components.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/tokens-first/\n\nWhat would you add? 👇\n\n#DesignSystems #UIDesign #Figma #Noskshade"
+  "linkedin": "Three products. One small team. One deadline that didn’t care about either.\n\nI did what felt natural: I designed the components first. Buttons, cards, inputs. Beautiful ones.\n\nThen the admin dashboard needed tighter tables. The mobile app needed bigger tap areas. Every “small exception” created a new version of something.\n\nWithin a few weeks the system wasn’t a system. It was a collection.\n\nThe fix was making decisions before shapes\n\nI went back and started with tokens: the small, named decisions underneath everything. Which colour means “do this.” How much space sits between related things. How big a heading is.\n\nEach product could then use those same decisions at its own size. Same language, different density.\n\n“If a developer has to ask which grey to use, the system has already let them down.”\n\nTwo mistakes I won’t repeat\n\n→ Naming things by how they look (“blue-500”) instead of what they do (“action-primary”). One brand change meant editing hundreds of layers.\n→ Writing the documentation in a separate file nobody opened. Notes inside the components did more than any handbook.\n\nIf you’re starting a system this month, start smaller than feels right. Ten good decisions beat a hundred pretty components.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/tokens-first/\n\nWhat would you add? 👇\n\n#DesignSystems #UIDesign #Figma #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-04.jpg",
+    "slide-03.jpg"
+   ],
+   "thread": [
+    "I built my first design system backwards. Here's what I'd do instead 🧵",
+    "Start with tokens: small, named decisions underneath everything.\n\nWhich colour means \"do this\". How much space sits between related things. How big a heading is.\n\nThen each product uses the same decisions at its own size.",
+    "Two mistakes I won't repeat:\n\n→ Naming things by how they look (\"blue-500\") instead of what they do (\"action-primary\")\n→ Docs in a separate file nobody opened. Notes inside the components did more.",
+    "If a developer has to ask which grey to use, the system has already let them down.\n\nhttps://thenoskshade.netlify.app/blog/tokens-first"
+   ],
+   "perPost": true
+  }
  },
  "designer-learning-to-code": {
   "slides": [
@@ -84,7 +150,22 @@
   "tiktok": "I thought the hard part would be the syntax. It was realising how many of my designs were missing half their screens. Full story: link in bio. #designengineer #webdev #learntocode #designer #africandesign #designtok",
   "url": "https://thenoskshade.netlify.app/blog/designer-learning-to-code/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "I’ve “started learning to code” more times than I’d like to admit.\n\nA bit of C years ago. Some terminal commands. Tutorials I finished without really understanding.\n\nThis time I made one rule: only build things I designed myself. If I write a line of code, I should know exactly why it’s there.\n\nThe first thing code taught me had nothing to do with code\n\nIn Figma, a screen is a picture. In code, a screen is the result of some information: who the user is, what they’ve done, what’s still loading.\n\nThat one line showed me two screens I had never drawn. The waiting one, and the empty one.\n\n“Learning to code didn’t make me less of a designer. It showed me which parts of my designs were just wishful thinking.”\n\nWhat I do differently now\n\n→ Design the loading, empty and error screens next to the main one, not later.\n→ Name layers the way a developer would name things.\n→ Put rough work on a live link early, even when it’s embarrassing.\n\nIf you’re a designer thinking about learning to code: start with something you already designed. It hits differently.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/designer-learning-to-code/\n\nWhat would you add? 👇\n\n#DesignEngineering #WebDevelopment #LearnToCode #Noskshade"
+  "linkedin": "I’ve “started learning to code” more times than I’d like to admit.\n\nA bit of C years ago. Some terminal commands. Tutorials I finished without really understanding.\n\nThis time I made one rule: only build things I designed myself. If I write a line of code, I should know exactly why it’s there.\n\nThe first thing code taught me had nothing to do with code\n\nIn Figma, a screen is a picture. In code, a screen is the result of some information: who the user is, what they’ve done, what’s still loading.\n\nThat one line showed me two screens I had never drawn. The waiting one, and the empty one.\n\n“Learning to code didn’t make me less of a designer. It showed me which parts of my designs were just wishful thinking.”\n\nWhat I do differently now\n\n→ Design the loading, empty and error screens next to the main one, not later.\n→ Name layers the way a developer would name things.\n→ Put rough work on a live link early, even when it’s embarrassing.\n\nIf you’re a designer thinking about learning to code: start with something you already designed. It hits differently.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/designer-learning-to-code/\n\nWhat would you add? 👇\n\n#DesignEngineering #WebDevelopment #LearnToCode #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-04.jpg",
+    "slide-03.jpg"
+   ],
+   "thread": [
+    "I'm a designer learning to code. Week one humbled me in a way I didn't expect 🧵",
+    "In Figma, a screen is a picture.\n\nIn code, a screen is the result of information: who the user is, what they've done, what's still loading.",
+    "What I do differently now:\n\n→ Design the loading, empty and error screens next to the main one\n→ Name layers the way a developer would\n→ Put rough work on a live link early, even when it's embarrassing",
+    "Learning to code didn't make me less of a designer. It showed me which parts of my designs were just wishful thinking.\n\nhttps://thenoskshade.netlify.app/blog/designer-learning-to-code"
+   ],
+   "perPost": true
+  }
  },
  "rebrand-without-erasing-history": {
   "slides": [
@@ -101,7 +182,24 @@
   "tiktok": "Everyone had an opinion. Alumni loved the old look, parents wanted clarity, students just wanted the portal to work. Full story: link in bio. #branding #brandidentity #logodesign #designer #africandesign #designtok",
   "url": "https://thenoskshade.netlify.app/blog/rebrand-without-erasing-history/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "When people hear “rebrand,” they picture a shiny new logo.\n\nWhen I started working on a college’s brand, my first job was the opposite. I had to figure out what people would be upset to lose.\n\nA school brand belongs to a lot of people\n\nFormer students remember the colours from their uniform. Parents remember the fees page. Current students mostly remember whether the portal let them log in.\n\nA brand refresh that only pleases the marketing team won’t last a semester.\n\nSo I went looking for what was already working\n\nI collected everything: signs, social posts, the website, printed forms, the student portal. The name and colours were genuinely recognised. That was worth protecting.\n\nWhat felt tired was everything around them: too many fonts, random icons, and a homepage trying to say ten things at once.\n\n→ Kept the colours, but gave them clear rules.\n→ Went from four fonts to one family.\n→ Gave announcements a proper home, so admission news stops taking over everything.\n\n“A good refresh makes people think “they got their act together,” not “who is this?””\n\nMy test was simple: can a former student recognise the college’s post in their feed before reading the name? If yes, we kept what mattered.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/rebrand-without-erasing-history/\n\nWhat would you add? 👇\n\n#Branding #BrandIdentity #Design #Noskshade"
+  "linkedin": "When people hear “rebrand,” they picture a shiny new logo.\n\nWhen I started working on a college’s brand, my first job was the opposite. I had to figure out what people would be upset to lose.\n\nA school brand belongs to a lot of people\n\nFormer students remember the colours from their uniform. Parents remember the fees page. Current students mostly remember whether the portal let them log in.\n\nA brand refresh that only pleases the marketing team won’t last a semester.\n\nSo I went looking for what was already working\n\nI collected everything: signs, social posts, the website, printed forms, the student portal. The name and colours were genuinely recognised. That was worth protecting.\n\nWhat felt tired was everything around them: too many fonts, random icons, and a homepage trying to say ten things at once.\n\n→ Kept the colours, but gave them clear rules.\n→ Went from four fonts to one family.\n→ Gave announcements a proper home, so admission news stops taking over everything.\n\n“A good refresh makes people think “they got their act together,” not “who is this?””\n\nMy test was simple: can a former student recognise the college’s post in their feed before reading the name? If yes, we kept what mattered.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/rebrand-without-erasing-history/\n\nWhat would you add? 👇\n\n#Branding #BrandIdentity #Design #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-03.jpg",
+    "slide-04.jpg",
+    "slide-05.jpg"
+   ],
+   "thread": [
+    "The hardest part of refreshing a school's brand was deciding what not to change 🧵",
+    "A school brand belongs to a lot of people.\n\nFormer students remember the uniform colours. Parents remember the fees page. Students remember whether the portal let them log in.",
+    "So I collected everything: signs, social posts, the website, printed forms, the student portal.\n\nThe name and colours were genuinely recognised. That was worth protecting.",
+    "What changed:\n\n→ Kept the colours, gave them clear rules\n→ Four fonts became one family\n→ Announcements got a proper home, so admission news stops taking over everything",
+    "A good refresh makes people think \"they got their act together\", not \"who is this?\"\n\nhttps://thenoskshade.netlify.app/blog/rebrand-without-erasing-history"
+   ],
+   "perPost": true
+  }
  },
  "onboarding-five-people": {
   "slides": [
@@ -117,7 +215,22 @@
   "tiktok": "I was proud of those eight setup questions. By question four, every single tester was tapping skip without reading. Full story: link in bio. #productdesign #uxdesign #uidesign #designer #africandesign #designtok",
   "url": "https://thenoskshade.netlify.app/blog/onboarding-five-people/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "For WeMove, a fitness app, I designed an onboarding I was genuinely proud of.\n\nEight thoughtful questions. Clean layout. Friendly copy.\n\nThen I watched five real people use it.\n\nBy question four, everyone was tapping “Skip” without reading. One person said, “I just want to see a workout.”\n\nWhy I test with five people, not fifty\n\nFive people won’t tell you everything. But they’ll show you the biggest problem almost immediately, and that’s what you need first.\n\n→ Find five people who actually match your users, not your colleagues.\n→ Give one simple task: “Set this up so it’s useful to you.”\n→ Watch. Say nothing. The awkward silences are where the lessons are.\n→ Fix the top three problems, then do it again.\n\n“Testing isn’t about proving your design works. It’s about finding out where it doesn’t, as early and cheaply as possible.”\n\nWe cut onboarding down to three questions and moved the rest into the first week of using the app. The one question we kept up front was the one that mattered most: how active are you right now?\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/onboarding-five-people/\n\nWhat would you add? 👇\n\n#ProductDesign #UXDesign #UIDesign #Noskshade"
+  "linkedin": "For WeMove, a fitness app, I designed an onboarding I was genuinely proud of.\n\nEight thoughtful questions. Clean layout. Friendly copy.\n\nThen I watched five real people use it.\n\nBy question four, everyone was tapping “Skip” without reading. One person said, “I just want to see a workout.”\n\nWhy I test with five people, not fifty\n\nFive people won’t tell you everything. But they’ll show you the biggest problem almost immediately, and that’s what you need first.\n\n→ Find five people who actually match your users, not your colleagues.\n→ Give one simple task: “Set this up so it’s useful to you.”\n→ Watch. Say nothing. The awkward silences are where the lessons are.\n→ Fix the top three problems, then do it again.\n\n“Testing isn’t about proving your design works. It’s about finding out where it doesn’t, as early and cheaply as possible.”\n\nWe cut onboarding down to three questions and moved the rest into the first week of using the app. The one question we kept up front was the one that mattered most: how active are you right now?\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/onboarding-five-people/\n\nWhat would you add? 👇\n\n#ProductDesign #UXDesign #UIDesign #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-03.jpg",
+    "slide-04.jpg"
+   ],
+   "thread": [
+    "Five people broke my onboarding in one afternoon. Best afternoon of the project 🧵",
+    "Why five people, not fifty?\n\nFive won't tell you everything. But they'll show you the biggest problem almost immediately, and that's what you need first.",
+    "How I run it:\n\n1. Five people who match your users, not your colleagues\n2. One task: \"Set this up so it's useful to you\"\n3. Watch. Say nothing. The awkward silences are the lessons\n4. Fix the top three, then do it again",
+    "Testing isn't about proving your design works. It's about finding out where it doesn't, as early and cheaply as possible.\n\nhttps://thenoskshade.netlify.app/blog/onboarding-five-people"
+   ],
+   "perPost": true
+  }
  },
  "logo-is-not-brand": {
   "slides": [
@@ -133,7 +246,22 @@
   "tiktok": "Most small businesses don’t lose customers because of their logo. They lose them because nothing they post looks like it comes from the… Full story: link in bio. #branding #brandidentity #logodesign #designer #africandesign #designtok",
   "url": "https://thenoskshade.netlify.app/blog/logo-is-not-brand/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "Nearly every new brand enquiry I get starts the same way.\n\n“I need a logo.”\n\nAfter years of freelance work, I now reply with a question: where will people actually see your business this month?\n\nThe answer is usually a WhatsApp status, a few Instagram posts, a flyer and maybe a shop sign.\n\nThe logo isn’t what makes those work\n\nIt helps. But what makes people remember you is seeing the same colours, the same tone and the same feel everywhere they meet you.\n\nWhat I suggest starting with instead\n\n→ One sentence that says what you do and who it’s for.\n→ Two brand colours and one neutral. Used every single time.\n→ One font for headings, one for everything else.\n→ Three ready-to-use templates: a post, a status and a flyer.\n→ Then the logo, designed to sit comfortably inside all of that.\n\n“Consistency beats cleverness. A simple mark used everywhere does more than a brilliant one used once.”\n\nIf you’re a small business owner reading this, look at your last five posts side by side. Do they look like they came from the same business?\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/logo-is-not-brand/\n\nWhat would you add? 👇\n\n#Branding #BrandIdentity #Design #Noskshade"
+  "linkedin": "Nearly every new brand enquiry I get starts the same way.\n\n“I need a logo.”\n\nAfter years of freelance work, I now reply with a question: where will people actually see your business this month?\n\nThe answer is usually a WhatsApp status, a few Instagram posts, a flyer and maybe a shop sign.\n\nThe logo isn’t what makes those work\n\nIt helps. But what makes people remember you is seeing the same colours, the same tone and the same feel everywhere they meet you.\n\nWhat I suggest starting with instead\n\n→ One sentence that says what you do and who it’s for.\n→ Two brand colours and one neutral. Used every single time.\n→ One font for headings, one for everything else.\n→ Three ready-to-use templates: a post, a status and a flyer.\n→ Then the logo, designed to sit comfortably inside all of that.\n\n“Consistency beats cleverness. A simple mark used everywhere does more than a brilliant one used once.”\n\nIf you’re a small business owner reading this, look at your last five posts side by side. Do they look like they came from the same business?\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/logo-is-not-brand/\n\nWhat would you add? 👇\n\n#Branding #BrandIdentity #Design #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-03.jpg",
+    "slide-04.jpg"
+   ],
+   "thread": [
+    "\"I just need a logo.\" Why I usually say no to that first 🧵",
+    "A logo helps. But what makes people remember you is seeing the same colours, the same tone and the same feel everywhere they meet you.",
+    "Start with this instead:\n\n→ One sentence: what you do and who it's for\n→ Two brand colours and one neutral, every time\n→ One font for headings, one for everything else\n→ Three templates: a post, a status and a flyer",
+    "Consistency beats cleverness. A simple mark used everywhere does more than a brilliant one used once.\n\nhttps://thenoskshade.netlify.app/blog/logo-is-not-brand"
+   ],
+   "perPost": true
+  }
  },
  "naming-components": {
   "slides": [
@@ -148,7 +276,20 @@
   "tiktok": "“Is Card/Large the same as Tile/Primary?” It was. I just never told anyone, and the names didn’t either. Full story: link in bio. #designsystems #figma #uidesign #designer #africandesign #designtok",
   "url": "https://thenoskshade.netlify.app/blog/naming-components/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "Halfway through a build, my developer sent me a message.\n\n“Quick one. Is Card/Large the same as Tile/Primary?”\n\nThey were the same thing. I’d just named them on different days, in different moods.\n\nThat question cost us an afternoon. Multiply it across a project and you lose weeks.\n\nNames are the cheapest documentation you’ll ever write\n\n→ Name things by their job, not their look: “PaymentSummary,” not “BlueCard.”\n→ Agree on one word with your developer and use it in both Figma and code.\n→ Use variants for state and size: default, pressed, disabled; small, medium, large.\n→ If a name needs explaining, it’s the wrong name.\n\n“A design system is a shared language. The names are its vocabulary.”\n\nAfter one afternoon of renaming, the questions almost stopped. Even better, my developer started suggesting names in the comments. That’s when you know you’re speaking the same language.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/naming-components/\n\nWhat would you add? 👇\n\n#DesignSystems #UIDesign #Figma #Noskshade"
+  "linkedin": "Halfway through a build, my developer sent me a message.\n\n“Quick one. Is Card/Large the same as Tile/Primary?”\n\nThey were the same thing. I’d just named them on different days, in different moods.\n\nThat question cost us an afternoon. Multiply it across a project and you lose weeks.\n\nNames are the cheapest documentation you’ll ever write\n\n→ Name things by their job, not their look: “PaymentSummary,” not “BlueCard.”\n→ Agree on one word with your developer and use it in both Figma and code.\n→ Use variants for state and size: default, pressed, disabled; small, medium, large.\n→ If a name needs explaining, it’s the wrong name.\n\n“A design system is a shared language. The names are its vocabulary.”\n\nAfter one afternoon of renaming, the questions almost stopped. Even better, my developer started suggesting names in the comments. That’s when you know you’re speaking the same language.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/naming-components/\n\nWhat would you add? 👇\n\n#DesignSystems #UIDesign #Figma #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-03.jpg"
+   ],
+   "thread": [
+    "The day I realised my developer didn't understand my Figma file 🧵",
+    "Names are the cheapest documentation you'll ever write:\n\n→ Name things by their job: \"PaymentSummary\", not \"BlueCard\"\n→ Use the same word in Figma and in code\n→ Variants for state and size\n→ If a name needs explaining, it's wrong",
+    "A design system is a shared language. The names are its vocabulary.\n\nhttps://thenoskshade.netlify.app/blog/naming-components"
+   ],
+   "perPost": true
+  }
  },
  "design-for-states": {
   "slides": [
@@ -163,7 +304,20 @@
   "tiktok": "The first time I shipped something myself, the internet in Abuja taught me more about design than any tutorial. Full story: link in bio. #designengineer #webdev #learntocode #designer #africandesign #designtok",
   "url": "https://thenoskshade.netlify.app/blog/design-for-states/",
   "pdf": "linkedin-carousel.pdf",
-  "linkedin": "In Figma, my little web app had five screens. All of them looked perfect.\n\nThen I opened it on my phone, on a normal Abuja network, and watched it struggle.\n\nHalf-loaded images. A blank white screen for four seconds. A button I tapped twice because nothing seemed to happen.\n\nThe screens nobody designs\n\n→ Offline: what still works, and how do you say so without scaring anyone?\n→ Slow: a grey outline of the page feels faster than a spinning circle.\n→ Half-loaded: the text arrived, but one image didn’t.\n→ First visit vs. returning: the same screen with two very different jobs.\n\n“A design isn’t finished when it looks right. It’s finished when it still feels right on a bad connection.”\n\nNow I draw the empty, loading and error screens beside every main screen, before I call anything done.\n\nThat’s the real reason I want to become a design engineer. Not to replace developers, but to hand them designs that already know how they’ll be used.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/design-for-states/\n\nWhat would you add? 👇\n\n#DesignEngineering #WebDevelopment #LearnToCode #Noskshade"
+  "linkedin": "In Figma, my little web app had five screens. All of them looked perfect.\n\nThen I opened it on my phone, on a normal Abuja network, and watched it struggle.\n\nHalf-loaded images. A blank white screen for four seconds. A button I tapped twice because nothing seemed to happen.\n\nThe screens nobody designs\n\n→ Offline: what still works, and how do you say so without scaring anyone?\n→ Slow: a grey outline of the page feels faster than a spinning circle.\n→ Half-loaded: the text arrived, but one image didn’t.\n→ First visit vs. returning: the same screen with two very different jobs.\n\n“A design isn’t finished when it looks right. It’s finished when it still feels right on a bad connection.”\n\nNow I draw the empty, loading and error screens beside every main screen, before I call anything done.\n\nThat’s the real reason I want to become a design engineer. Not to replace developers, but to hand them designs that already know how they’ll be used.\n\nRead the full story 👉 https://thenoskshade.netlify.app/blog/design-for-states/\n\nWhat would you add? 👇\n\n#DesignEngineering #WebDevelopment #LearnToCode #Noskshade",
+  "x": {
+   "images": [
+    "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-03.jpg"
+   ],
+   "thread": [
+    "My app had five screens in Figma and twenty on a real phone 🧵",
+    "The screens nobody designs:\n\n→ Offline: what still works, and how do you say so without scaring anyone?\n→ Slow: a grey outline feels faster than a spinner\n→ Half-loaded: the text arrived, one image didn't\n→ First visit vs returning",
+    "A design isn't finished when it looks right. It's finished when it still feels right on a bad connection.\n\nhttps://thenoskshade.netlify.app/blog/design-for-states"
+   ],
+   "perPost": true
+  }
  },
  "how-i-rebuilt-my-portfolio": {
   "slides": [
@@ -188,9 +342,10 @@
   "x": {
    "images": [
     "slide-01.jpg",
-    "slide-03.jpg",
+    "slide-04.jpg",
     "slide-05.jpg",
-    "slide-08.jpg"
+    "slide-07.jpg",
+    "slide-03.jpg"
    ],
    "thread": [
     "My portfolio was one 766 KB HTML file.\n\nEvery typo fix meant editing the whole thing and hoping nothing broke.\n\nSo I rebuilt it into a real product. Here's what changed, and everything that broke on launch day 🧵",
@@ -198,7 +353,8 @@
     "Then launch day.\n\nEvery page said \"not found\". The first client brief crashed. Git asked the same question forever. I locked myself out.\n\nNone of it was hard. It was just invisible until a real person used the site.",
     "What came out of it:\n\n→ A price estimate clients can do in two minutes\n→ Story mode: a 3D hall with one exhibit per case study\n→ A site I can update without touching code",
     "Lesson: the design was never the problem. Everything behind it was.\n\nThe full story, mistakes included:\nhttps://thenoskshade.netlify.app/blog/how-i-rebuilt-my-portfolio"
-   ]
+   ],
+   "perPost": true
   }
  },
  "i-tried-to-break-my-own-site": {
@@ -224,9 +380,10 @@
   "x": {
    "images": [
     "slide-01.jpg",
+    "slide-02.jpg",
+    "slide-03.jpg",
     "slide-04.jpg",
-    "slide-05.jpg",
-    "slide-06.jpg"
+    "slide-09.jpg"
    ],
    "thread": [
     "I tried to break my own website.\n\nThree things worked.\n\nNo private data leaked, but a stranger could fake my numbers. Here's how, and the 4 fixes 🧵",
@@ -234,7 +391,8 @@
     "On my site, someone could:\n\n→ Mark their own brief as \"Won\"\n→ Back-date a brief to 2020\n→ Add fake visits with any date",
     "The fixes:\n\n1. Save only the boxes the form has. Throw the rest away.\n2. Two walls: the website checks, then the database checks again.\n3. A speed limit: ten briefs every ten minutes, then \"try again\".\n4. Links can only send you to places I listed.",
     "And every launch, 9 security checks try the same tricks again. All blocked. If one fails, I don't ship.\n\nAsk your AI one question today: which of my endpoints save the whole request?\n\nFull write-up:\nhttps://thenoskshade.netlify.app/blog/i-tried-to-break-my-own-site"
-   ]
+   ],
+   "perPost": true
   }
  },
  "heatbud-1-5": {
@@ -262,7 +420,8 @@
     "slide-01.jpg",
     "slide-03.jpg",
     "slide-04.jpg",
-    "slide-06.jpg"
+    "slide-06.jpg",
+    "slide-09.jpg"
    ],
    "thread": [
     "HeatBud 1.5 is out, the biggest update to my heat-safety app so far.\n\nReal photos of your city, the places you've really been, and a weather map you choose to join 🧵",
@@ -270,7 +429,8 @@
     "2. The places you've really been.\n\nA place is added only when you've actually been there, with 90 days of how each day felt.\n\nSearching a city never adds it. All of it stays on your phone.",
     "3. A community map, off until you tap Join.\n\nIt shares only:\n→ A nickname you choose\n→ Your area, rounded to about 10 km\n→ Four quick-tap messages\n\nNo exact location. No typing.",
     "Helpful without being nosy.\n\nTry it free on your phone: heatbud.netlify.app\n\nHow I designed it:\nhttps://thenoskshade.netlify.app/blog/heatbud-1-5"
-   ]
+   ],
+   "perPost": true
   }
  },
  "designing-nnoo": {
@@ -287,7 +447,7 @@
    "slide-10.jpg"
   ],
   "video": "tiktok.mp4",
-  "seconds": 27,
+  "seconds": 28,
   "instagram": "Nnọọ: a hotel stay that lives on your phone 🏨📱\n\nBook with a guide called Onye Ozi, look around your room in 360°, then use the same app as your key, room service, rides and bill.\n\nSwipe through the journey →\n\nFull story (link in bio):\nhttps://thenoskshade.netlify.app/blog/designing-nnoo/\n\n#productdesign #uxdesign #hospitality #hotelapp #appdesign #nigeria #lagos #noskshade",
   "tiktok": "I designed a hotel app where a guide books your room and the same app becomes your key, room service and rides. Meet Nnọọ. #productdesign #appdesign #hotel #uxdesign #nigeria #designtok",
   "url": "https://thenoskshade.netlify.app/blog/designing-nnoo/",
@@ -298,7 +458,8 @@
     "slide-01.jpg",
     "slide-03.jpg",
     "slide-05.jpg",
-    "slide-07.jpg"
+    "slide-07.jpg",
+    "slide-09.jpg"
    ],
    "thread": [
     "Your last hotel stay lived in 5 places: a booking site, a phone call, a front desk, a paper menu, a driver's number.\n\nI designed Nnọọ (Igbo for \"welcome\") to put all of it in one app 🧵",
@@ -306,7 +467,8 @@
     "Every room has its own 360° view, so you can look around before you pay.\n\nBooking is three steps: your details, payment by card, transfer or USSD, done.",
     "Then the same app becomes your room:\n\n→ Your key\n→ Lights, temperature, TV, do not disturb\n→ Food, services and rides\n→ Your bill",
     "Every part of the stay in one place, and a guide that remembers you.\n\nRun a hotel, apartment or resort? I can build this for you.\n\nThe case study:\nhttps://thenoskshade.netlify.app/blog/designing-nnoo"
-   ]
+   ],
+   "perPost": true
   }
  },
  "designing-blissbill": {
@@ -332,9 +494,10 @@
   "x": {
    "images": [
     "slide-01.jpg",
-    "slide-03.jpg",
+    "slide-04.jpg",
     "slide-06.jpg",
-    "slide-08.jpg"
+    "slide-08.jpg",
+    "slide-05.jpg"
    ],
    "thread": [
     "In Nigeria, a normal week of small bills means a bank app, a USSD code and an agent down the road.\n\nI redesigned BlissBill to put airtime, data, electricity, cable and a virtual card behind one balance 🧵",
@@ -342,7 +505,8 @@
     "Sign-up is three steps, one question each. Every screen says \"Step 1 of 3\" and Next stays off until the step is done.\n\nThe selfie check explains what to do before the camera opens, then lets you proceed or retake.",
     "One app, two moods. The gold pattern, illustrations and colours stay the same in light and dark. Only surfaces and text switch.\n\nA tester: \"I pay most bills at night. Dark mode is easier on my eyes.\"",
     "7 flows, 33 key screens, 2 themes, 1 design system.\n\nNext I'd test whether the Pidgin still feels friendly when a payment fails.\n\nFull story:\nhttps://thenoskshade.netlify.app/blog/designing-blissbill"
-   ]
+   ],
+   "perPost": true
   }
  },
  "designing-eatfootball": {
@@ -370,6 +534,7 @@
     "slide-01.jpg",
     "slide-03.jpg",
     "slide-06.jpg",
+    "slide-07.jpg",
     "slide-08.jpg"
    ],
    "thread": [
@@ -378,7 +543,8 @@
     "The hardest flow wasn't in the app. It was the admin's prediction flow, where every prediction starts.\n\nOne long form meant mistakes got published. So: match → category → forecast → review and publish.",
     "We reviewed with the developers every week. They pushed back on animations, so every screen had to read clearly standing still: glass cards, stadium light, a colour for every state.",
     "Last came fantasy football, the company's idea that I got to bring to life: league home, squads on a pitch, standings and head to head.\n\nLive: https://web.eatfootball.club\n\nThe story:\nhttps://thenoskshade.netlify.app/blog/designing-eatfootball"
-   ]
+   ],
+   "perPost": true
   }
  },
  "nnoo-ready": {
@@ -406,7 +572,8 @@
     "slide-01.jpg",
     "slide-02.jpg",
     "slide-04.jpg",
-    "slide-08.jpg"
+    "slide-08.jpg",
+    "slide-09.jpg"
    ],
    "thread": [
     "My hotel guest app looked finished on a laptop. On my phone, it wasn't.\n\nNnọọ is now done and live as a test site. Here's what testing it in my hand changed 🧵",
@@ -414,7 +581,8 @@
     "No Door tab any more. The key floats over every screen and flips open, and locked and unlocked look different.\n\nFood comes first, with a cart that pops up and a tracker to your door. Rides got their own tab.",
     "Sign-up rules that protect the business:\n\n→ Under 18 can't create an account, checked twice\n→ A live password strength meter with tips\n→ A 6 digit email code\n→ Phone number only at booking",
     "Try it on your phone: https://nnnoo.netlify.app\n\nThe full story:\nhttps://thenoskshade.netlify.app/blog/nnoo-ready"
-   ]
+   ],
+   "perPost": true
   }
  },
  "heatbud-buddies-and-water": {
@@ -440,9 +608,10 @@
   "x": {
    "images": [
     "slide-01.jpg",
-    "slide-03.jpg",
+    "slide-08.jpg",
     "slide-05.jpg",
-    "slide-08.jpg"
+    "slide-04.jpg",
+    "slide-02.jpg"
    ],
    "thread": [
     "Someone logged 29 litres of water in one day on my heat-safety app. Just by tapping.\n\nIn a heat app, that's dangerous. Here's what HeatBud does now 🧵",
@@ -450,7 +619,8 @@
     "That glass person fills with water as you log drinks. Nine gestures: he waves, looks parched, nudges you, gives a thumbs up at your goal, and gets sleepy at night.",
     "Twelve buddies now react to the weather too: fanning with an abaniko in the heat, asleep at night, by the window when it rains.\n\nAnd Home shows one thing to plan around: the best time to go out.",
     "Try it on your phone: https://heatbud.netlify.app\n\nThe full story:\nhttps://thenoskshade.netlify.app/blog/heatbud-buddies-and-water"
-   ]
+   ],
+   "perPost": true
   }
  },
  "whats-new-december-2026": {
@@ -478,7 +648,8 @@
     "slide-01.jpg",
     "slide-03.jpg",
     "slide-04.jpg",
-    "slide-05.jpg"
+    "slide-05.jpg",
+    "slide-02.jpg"
    ],
    "thread": [
     "Four products on my portfolio this month. Quick roundup 🧵",
@@ -486,7 +657,8 @@
     "Nnọọ is ready: a hotel guest app where an AI guide runs your stay. A floating key, order tracking, bank approval and safe sign-up rules.\n\nhttps://nnnoo.netlify.app",
     "HeatBud gets twelve buddies that react to the weather, and a glass person who fills up as you drink, then stops you at too much.\n\nAnd BlissBill, a bill payment app that talks like its users.",
     "Everything, with links to each story:\nhttps://thenoskshade.netlify.app/blog/whats-new-december-2026"
-   ]
+   ],
+   "perPost": true
   }
  }
 }

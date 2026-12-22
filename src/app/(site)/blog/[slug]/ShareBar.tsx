@@ -8,7 +8,8 @@ import React, { useEffect, useRef, useState, useTransition } from 'react';
 import { ownerStatus } from './owner';
 import { postToLinkedInAction } from '@/app/admin/actions';
 
-export interface XThread { images: string[]; thread: string[] }
+// perPost: images[i] belongs to thread post i (one picture per post, matching what that post says).
+export interface XThread { images: string[]; thread: string[]; perPost?: boolean }
 export interface SocialEntry { slides: string[]; video: string; seconds: number; instagram: string; tiktok: string; url: string; pdf?: string; linkedin?: string; x?: XThread }
 type Kind = 'ig' | 'tt' | 'li' | 'x';
 type Fmt = '' | 'pdf' | 'video' | 'link';
@@ -119,6 +120,7 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
 
   const ig = kind === 'ig', tt = kind === 'tt', li = kind === 'li', xx = kind === 'x';
   const thread = d?.x?.thread ?? [];
+  const perPost = !!d?.x?.perPost;
   const app = kind ? APP[kind] : '';
   const nSlides = d?.slides.length ?? 0, secs = d?.seconds ?? 0;
   const FM: { id: Fmt; label: string; sub: string }[] = [
@@ -126,7 +128,9 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
     { id: 'video', label: 'Video', sub: `${secs} seconds, vertical` },
     { id: 'link', label: 'Link only', sub: 'Text + picture card' },
   ];
-  const step3 = xx ? 'In X, attach the 4 images to the first post. Then tap + under it to add each next post below in order: copy them one by one from the list. Post all.'
+  const step3 = xx ? (perPost
+      ? 'Post 1’s text is filled in: attach image 1 and post. Then tap Reply under your own post, paste post 2 (Copy below) and attach image 2. Keep going in order. Each post is under 280 characters, so it fits a free X account.'
+      : 'In X, attach the 4 images to the first post. Then tap + under it to add each next post below in order: copy them one by one from the list. Post all.')
     : ig ? 'Tap + › Post, pick the slides from your gallery in order, then paste the caption. It’s already copied.'
     : tt ? 'Tap + › Upload, pick the video from your gallery, then paste the caption. It’s already copied.'
     : fmt === 'pdf' ? 'In the post box, tap + › Add a document, choose the PDF and give it a title. Your text is filled in (if not, paste it: it’s copied). Post.'
@@ -134,7 +138,7 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
     : 'Your text is filled in, with the picture card that links to the post. If the text is missing, paste it: it’s copied. Post.';
   const accent = xx ? '#111111' : ig ? '#be185d' : tt ? '#111111' : '#0a66c2';
   const btnBg = xx ? '#111111' : ig ? 'linear-gradient(135deg,#f58529,#dd2a7b 50%,#8134af)' : tt ? '#111111' : '#0a66c2';
-  const saveLabel = xx ? 'Save the 4 images to your phone' : ig ? `Save all ${nSlides} slides to your phone` : tt ? 'Save the video to your phone' : fmt === 'pdf' ? 'Save the carousel (PDF)' : fmt === 'video' ? 'Save the video' : 'Copy the post text';
+  const saveLabel = xx ? (perPost ? `Save the ${thread.length} images (one per post)` : 'Save the 4 images to your phone') : ig ? `Save all ${nSlides} slides to your phone` : tt ? 'Save the video to your phone' : fmt === 'pdf' ? 'Save the carousel (PDF)' : fmt === 'video' ? 'Save the video' : 'Copy the post text';
   const appUrl = xx ? xIntent(thread[0] ?? '') : ig ? 'https://www.instagram.com/' : tt ? 'https://www.tiktok.com/upload' : liUrl;
   const showSlides = ig || fmt === 'pdf', showX = xx, showVideo = tt || fmt === 'video', showLink = fmt === 'link';
   const showMore = tt || (li && fmt !== 'link');
@@ -166,7 +170,7 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
               <div>
                 <div style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em', color: accent }}>{xx ? `X thread · ${thread.length} posts` : ig ? `Instagram carousel · ${nSlides} slides` : tt ? `TikTok video · ${secs} seconds` : 'LinkedIn post'}</div>
                 <h2 style={{ margin: '6px 0 0', fontSize: '24px', fontWeight: 800, letterSpacing: '-0.02em', color: '#111111' }}>Share to {app}</h2>
-                <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.6, color: '#4b5563' }}>{xx ? 'A ready-made thread. The first post carries 4 images, the rest are short follow-ups, and the last one links here. Every post fits X’s 280 characters.' : ig ? 'A ready-made carousel. Instagram doesn’t accept a full carousel from a website, so save the slides, then post them from the app. Tap any single slide to send just that one to Instagram.' : tt ? 'A ready-made vertical video. TikTok only takes uploads inside its app, so save the video, then post it from TikTok.' : 'Choose what to post with the story. LinkedIn carousels are PDFs people swipe through.'}</p>
+                <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.6, color: '#4b5563' }}>{xx ? (perPost ? `A ready-made thread of ${thread.length} short posts. Each one has its own picture that matches what it says, and the last links here.` : 'A ready-made thread. The first post carries 4 images, the rest are short follow-ups, and the last one links here. Every post fits X’s 280 characters.') : ig ? 'A ready-made carousel. Instagram doesn’t accept a full carousel from a website, so save the slides, then post them from the app. Tap any single slide to send just that one to Instagram.' : tt ? 'A ready-made vertical video. TikTok only takes uploads inside its app, so save the video, then post it from TikTok.' : 'Choose what to post with the story. LinkedIn carousels are PDFs people swipe through.'}</p>
               </div>
               <button data-blogbtn="1" type="button" aria-label="Close" onClick={close} style={{ flex: '0 0 auto', cursor: 'pointer', width: '40px', height: '40px', borderRadius: '50%', border: '1.5px solid rgba(0,0,0,0.1)', background: '#ffffff', fontSize: '18px', fontWeight: 700, color: '#111111' }}>✕</button>
             </div>
@@ -191,7 +195,7 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
               </div>
             )}
 
-            {showX && (
+            {showX && !perPost && (
               <div style={{ marginTop: '20px', display: 'flex', flexWrap: 'wrap', gap: '6px', maxWidth: '420px', borderRadius: '18px', overflow: 'hidden' }}>
                 {(d.x?.images ?? []).map((s, i) => (
                   <button key={s} data-blogbtn="1" type="button" aria-label={`Share image ${i + 1} on its own`} onClick={() => share('x', '', i)} style={{ flex: '0 0 calc(50% - 3px)', padding: 0, border: 'none', background: 'none', cursor: 'pointer' }}>
@@ -232,11 +236,19 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
                 {thread.map((p, i) => (
                   <li key={i} style={{ padding: '14px 16px', borderRadius: '16px', border: '1.5px solid rgba(0,0,0,0.1)', background: '#ffffff' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#374151' }}>Post {i + 1} of {thread.length}{i === 0 ? ' · with the 4 images' : ''}</span>
+                      <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#374151' }}>Post {i + 1} of {thread.length}{perPost ? (i === 0 ? ' · start here' : ' · reply') : i === 0 ? ' · with the 4 images' : ''}</span>
                       <button data-blogbtn="1" type="button" onClick={() => copyX(i)} style={{ flex: '0 0 auto', cursor: 'pointer', height: '32px', padding: '0 14px', borderRadius: '50px', border: '1.5px solid rgba(0,0,0,0.12)', background: xCopied === i ? 'rgba(34,197,94,0.12)' : '#ffffff', fontSize: '12px', fontWeight: 800, color: xCopied === i ? '#15803d' : '#111111' }}>{xCopied === i ? '✓ Copied' : 'Copy'}</button>
                     </div>
-                    <p style={{ margin: '8px 0 0', whiteSpace: 'pre-line', fontSize: '14px', lineHeight: 1.55, color: '#1f2937', overflowWrap: 'anywhere' }}>{p}</p>
-                    <div style={{ marginTop: '6px', fontSize: '11.5px', fontWeight: 700, color: '#6b7280' }}>{xLen(p)} / 280</div>
+                    <div style={{ marginTop: '8px', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                      <p style={{ flex: 1, minWidth: 0, margin: 0, whiteSpace: 'pre-line', fontSize: '14px', lineHeight: 1.55, color: '#1f2937', overflowWrap: 'anywhere', textAlign: 'left' }}>{p}</p>
+                      {perPost && d.x?.images[i] && (
+                        <button data-blogbtn="1" type="button" aria-label={`Save or share the image for post ${i + 1}`} onClick={() => share('x', '', i)} style={{ flex: '0 0 auto', width: '84px', padding: 0, border: 'none', background: 'none', cursor: 'pointer', textAlign: 'center' }}>
+                          <img src={base + d.x.images[i]} alt="" draggable={false} loading="lazy" style={{ display: 'block', width: '84px', aspectRatio: '4 / 5', objectFit: 'cover', borderRadius: '10px', boxShadow: '0 4px 12px rgba(0,0,0,0.12)' }} />
+                          <span style={{ display: 'block', marginTop: '4px', fontSize: '11px', fontWeight: 800, color: '#374151' }}>Image {i + 1}</span>
+                        </button>
+                      )}
+                    </div>
+                    <div style={{ marginTop: '6px', fontSize: '11.5px', fontWeight: 700, color: xLen(p) > 280 ? '#b91c1c' : '#6b7280' }}>{xLen(p)} / 280{xLen(p) <= 280 ? ' · fits a free account' : ' · too long for a free account'}</div>
                   </li>
                 ))}
               </ol>
@@ -247,6 +259,7 @@ export default function ShareBar({ url, title, liText, slug, social }: { url: st
                 <button data-blogbtn="1" type="button" onClick={() => { const done = () => setCapCopied(true); navigator.clipboard?.writeText(text(kind)).then(done, done); }} style={{ cursor: 'pointer', height: '32px', padding: '0 14px', borderRadius: '50px', border: '1.5px solid rgba(0,0,0,0.12)', background: '#ffffff', fontSize: '12px', fontWeight: 800, color: '#111111' }}>{capCopied ? '✓ Copied' : li ? 'Copy text' : 'Copy caption'}</button>
               </div>
               <textarea id="socCaption" readOnly value={text(kind)} rows={li ? 10 : 6} style={{ marginTop: '8px', width: '100%', boxSizing: 'border-box', padding: '14px 16px', borderRadius: '16px', border: '1.5px solid rgba(0,0,0,0.1)', background: '#ffffff', fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: '13px', lineHeight: 1.6, color: '#1f2937', resize: 'vertical' }}></textarea>
+              {(() => { const n = text(kind).length; const max = li ? 3000 : ig ? 2200 : 0; return max ? <div style={{ marginTop: '6px', fontSize: '11.5px', fontWeight: 700, color: n > max ? '#b91c1c' : '#6b7280' }}>{n.toLocaleString()} / {max.toLocaleString()} characters{n > max ? ' · too long' : ` · fits ${app}`}</div> : null; })()}
             </div>
             )}
             {msg && <p role="status" style={{ margin: '12px 0 0', padding: '12px 14px', borderRadius: '12px', background: 'rgba(14,165,233,0.1)', fontSize: '13px', lineHeight: 1.55, fontWeight: 600, color: '#0c4a6e' }}>{msg}</p>}

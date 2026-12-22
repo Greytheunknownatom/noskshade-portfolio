@@ -1067,8 +1067,8 @@
   "category": "uiux",
   "publishedAt": "2026-12-10",
   "readMinutes": 3,
-  "cover": "/assets/nnoo/post-cover.webp",
-  "coverAlt": "Nnọọ guest app on three phones: room picks, Onye Ozi and the food menu",
+  "cover": "/assets/nnoo/intro/cover.webp",
+  "coverAlt": "Nnọọ guest app on three phones: room picks, Onye Ozi’s welcome and the 360° room",
   "tags": [
    "nnoo",
    "hospitality",
@@ -1097,7 +1097,7 @@
    ],
    [
     "img",
-    "/assets/nnoo/03-picks.webp",
+    "/assets/nnoo/intro/picks.webp",
     "Onye Ozi suggesting three rooms in Lagos",
     "Three picks, with Onye Ozi's favourite first.",
     "420px"
@@ -1116,7 +1116,7 @@
    ],
    [
     "img",
-    "/assets/nnoo/02-ozi-welcome.webp",
+    "/assets/nnoo/intro/ozi-welcome.webp",
     "Onye Ozi welcoming back a returning guest by name",
     "“Nnọọ, welcome back.”",
     "420px"
@@ -1131,7 +1131,7 @@
    ],
    [
     "img",
-    "/assets/nnoo/04-room-360.webp",
+    "/assets/nnoo/intro/room-360.webp",
     "A 360° view of a hotel room with its price and features",
     "Drag in any direction to look around the room.",
     "420px"
@@ -1154,7 +1154,7 @@
    ],
    [
     "img",
-    "/assets/nnoo/08-room-controls.webp",
+    "/assets/nnoo/intro/room-controls.webp",
     "The Nnọọ room screen with the key and room controls",
     "Your key and room controls after check-in.",
     "420px"

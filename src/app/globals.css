@@ -252,3 +252,14 @@
 [data-imageslot][data-soon] { filter:grayscale(1); }
 [data-imageslot][data-soon]::before { content:''; position:absolute; inset:0; z-index:5; background:rgba(241,241,239,0.78); pointer-events:none; }
 [data-imageslot][data-soon]::after { content:'Coming soon'; position:absolute; left:50%; top:50%; z-index:6; transform:translate(-50%,-50%); white-space:nowrap; padding:7px 14px; border-radius:6px; background:rgba(17,17,17,0.72); color:#ffffff; font:700 10px/1 'Plus Jakarta Sans', sans-serif; letter-spacing:0.12em; text-transform:uppercase; pointer-events:none; }
+
+/* LEARN (layout): body text lines up with both edges of its column, so paragraphs end on the grid instead of
+   leaving ragged gaps on the right. Hyphenation (needs <html lang="en">) stops wide word gaps on small screens,
+   and the last line of each paragraph stays left-aligned. Text set to center inline keeps its centring.
+   The home hero stays left-aligned on phones because its inline tags (fintech, edtech…) would stretch the gaps. */
+[data-pagebody] p, [data-pagebody] li {
+  text-align: justify; text-justify: inter-word; text-align-last: left;
+  hyphens: auto; -webkit-hyphens: auto;
+}
+/* Panels and pop-ups (share panels, dialogs) are UI, not reading text: keep them left-aligned, no hyphens. */
+[data-pagebody] [role="dialog"] p, [data-pagebody] [role="dialog"] li { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
