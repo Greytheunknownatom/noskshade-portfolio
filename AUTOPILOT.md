@@ -84,3 +84,19 @@ The workflow `.github/workflows/autopilot.yml` then runs at 06:00, 12:00 and 18:
 - **Jobs: a person to follow up with.** Each job page shows the person named in the post, if any, or one-tap LinkedIn searches for the design lead and recruiter, plus a 3-line note with your closest case study. Autopilot never guesses an email and can't read LinkedIn itself.
 - **Jobs: Hacker News “Who is hiring”.** Read every 12 hours. Only remote design posts open to Nigeria are kept; posts that give an email to apply go out from your Gmail on Approve.
 - **Database:** run `supabase/update-19-outreach-steps.sql` once, right after this code is live.
+
+## Posting by hand, post categories and Deleted posts (update 20)
+
+- **Approve, then Post.** Approving a post never publishes it. It moves to "Approved, not posted yet" with a
+  **Post on <network>** button. Post copies the text, saves the picture where the app needs one (Instagram,
+  Behance, Dribbble), and opens that network's post box in a new tab. LinkedIn and X fill the text in for you;
+  the others need it pasted. After posting, press **I posted it**.
+- **Categories** on the Posts tab: Needs your OK, Approved not posted, Posted, Deleted.
+- **Deleted** posts stay 30 days and can be restored. Autopilot emails you (from your Gmail, to your contact
+  address) 7 days and 3 days before one goes, then the scheduled run removes it. Deleting a posted one only
+  removes it from this list, not from the network.
+- **Run once:** `supabase/update-20-deleted-posts.sql` in Supabase → SQL Editor. It adds the two columns,
+  stamps the delete time in the database (no backdating) and keeps the reminder record server-only.
+  Security checks 30–32 cover it.
+- **What they get** on a client page: pick the format first; the preview and downloads follow your pick at
+  once, and "Use this format" saves it.
