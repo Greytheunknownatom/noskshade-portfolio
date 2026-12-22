@@ -12,6 +12,7 @@ import { ROLE_GROUPS, LEVEL_IDS, LEVEL_LABEL, BOARDS } from '@/lib/autopilot/job
 import * as A from './actions';
 import { Submit, RunPanel, SectionForm, ResultForm } from './ui';
 import CopyButton from '../enquiries/CopyButton';
+import PostButton from './PostButton';
 import Icon from '../Icon';
 import u from './autopilot.module.css';
 import { goneAt, daysLeft, TRASH_DAYS } from '@/lib/autopilot/trash';
@@ -95,8 +96,8 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
           {soon.length > 0 && pv !== 'deleted' && <div className={u.now}><span>{soon.length} deleted post{soon.length === 1 ? ' goes' : 's go'} for good by {dayOf(goneAt(soon[soon.length - 1].deleted_at))}. Restore {soon.length === 1 ? 'it' : 'them'} under Deleted if you still need {soon.length === 1 ? 'it' : 'them'}.</span><Link className={`${u.b} ${u.b_ghost} ${u.bs}`} href="/admin/autopilot?tab=posts&view=deleted" scroll={false}>See deleted</Link></div>}
           {posts.length > 0 && <nav className={u.views} aria-label="Show posts">{POST_VIEWS.map(([k, label]) => <Link key={k} href={`/admin/autopilot?tab=posts&view=${k}`} className={`${u.view} ${pv === k ? u.viewOn : ''}`} aria-current={pv === k ? 'page' : undefined} scroll={false}>{label}<span>{postCount[k]}</span></Link>)}</nav>}
           {postCount.all === 0 && pv !== 'deleted' && <div className={u.empty}><b>No posts yet</b><p>Press “Draft posts now”. Autopilot writes a post for each platform you picked in Settings, from your published journal posts and case studies, and plans them across your posting days.</p></div>}
-          {(pv === 'all' || pv === 'waiting') && pending.length > 0 && <PostGroup title="Needs your OK" note="Approve, edit the text, or delete." list={pending} />}
-          {(pv === 'all' || pv === 'approved') && queued.length > 0 && <PostGroup title="Approved, not posted yet" note="Scheduled ones post by themselves. “Ready for you to post” ones are yours to copy and post." list={queued} />}
+          {(pv === 'all' || pv === 'waiting') && pending.length > 0 && <PostGroup title="Needs your OK" note="Approve to get the Post button, edit the text, or delete." list={pending} />}
+          {(pv === 'all' || pv === 'approved') && queued.length > 0 && <PostGroup title="Approved, not posted yet" note="Press Post: it copies the text and opens that network with your post ready. Then press I posted it." list={queued} />}
           {(pv === 'all' || pv === 'posted') && done.length > 0 && <PostGroup title="Posted" note="" list={done} />}
           {pv !== 'all' && pv !== 'deleted' && postCount[pv] === 0 && <div className={u.empty}><b>Nothing here</b><p>Try another category above.</p></div>}
           {pv === 'deleted' && (binned.length
@@ -156,8 +157,7 @@ function PostCard({ p }: { p: Row }) {
         </div>
       ) : <div className={u.actions}>
         {p.status === 'pending' && <form action={A.approvePostAction}><Hidden id={p.id} /><Submit small pending="Approving…" icon={<Icon name="check" size={15} />}>Approve</Submit></form>}
-        {['prepared', 'failed'].includes(p.status) && <><CopyButton text={p.text} label="Copy text" /><form action={A.postedAction}><Hidden id={p.id} /><Submit small kind="ghost" pending="Saving…">I posted it</Submit></form></>}
-        {p.status === 'failed' && <form action={A.approvePostAction}><Hidden id={p.id} /><Submit small kind="ghost" pending="Retrying…">Try again</Submit></form>}
+        {['prepared', 'failed', 'scheduled'].includes(p.status) && <><PostButton platform={p.platform} text={p.text} link={p.link} art={p.art_url} /><CopyButton text={p.text} label="Copy text" /><form action={A.postedAction}><Hidden id={p.id} /><Submit small kind="ghost" pending="Saving…">I posted it</Submit></form></>}
         {p.external_url && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={p.external_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Open</a>}
         <form action={A.deletePostAction}><Hidden id={p.id} /><Submit small kind="danger" pending="Deleting…">Delete</Submit></form>
       </div>}
