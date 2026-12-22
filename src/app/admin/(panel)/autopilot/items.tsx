@@ -301,8 +301,9 @@ function StepsDetail({ l, back }: { l: Row; back: string }) {
             </div>
             <form action={A.stepAction} className={u.secForm}>
               <Hidden id={l.id} op="website" />
-              <input className={u.input} name="website" type="url" inputMode="url" defaultValue={l.website || ''} placeholder="Their website, like https://example.com" aria-label="Their website" />
-              <small className={u.why}>Step 2 reads this page and notes 3 things a designer would fix.</small>
+              <div className={u.field}><label className={u.fieldLabel} htmlFor="st-site">Their website</label>
+              <input id="st-site" className={u.input} name="website" type="url" inputMode="url" autoComplete="url" defaultValue={l.website || ''} placeholder="https://example.com" aria-describedby="st-site-hint" />
+              <small id="st-site-hint" className={u.why}>Step 2 reads this page and notes 3 things a designer would fix.</small></div>
               <div><Submit small kind="ghost" pending="Saving…">Save website</Submit></div>
             </form>
           </section>
@@ -322,7 +323,7 @@ function StepsDetail({ l, back }: { l: Row; back: string }) {
               {SEQ.map((s) => {
                 const state = s.n <= done ? 'done' : s.n === x.n ? (x.ready ? 'now' : 'next') : 'later';
                 return (
-                  <li key={s.n} className={u['step_' + state]}>
+                  <li key={s.n} className={u['step_' + state]} aria-current={s.n === x.n ? 'step' : undefined}>
                     <span className={u.stepDot} aria-hidden="true">{s.n <= done ? <Icon name="check" size={12} /> : s.n}</span>
                     <span><b>{s.label}</b><small>{state === 'done' ? 'Done' : state === 'now' ? 'Ready now' : state === 'next' ? `From ${dateOf(x.due!)}` : `About day ${s.day}`} · {s.what}</small></span>
                   </li>
@@ -345,13 +346,13 @@ function StepsDetail({ l, back }: { l: Row; back: string }) {
                 <>
                   <form action={A.stepAction} className={u.secForm}>
                     <Hidden id={l.id} op="draft" /><input type="hidden" name="n" value={x.n} />
-                    {byEmail && <><label className={u.fieldLabel} htmlFor="st-subject">Email subject</label>
-                      <input id="st-subject" className={u.input} name="subject" defaultValue={x.n === 1 ? d.subject : `Re: ${drafts['1']?.subject || d.subject}`} readOnly={x.n > 1} /></>}
+                    {byEmail && <div className={u.field}><label className={u.fieldLabel} htmlFor="st-subject">Email subject{x.n > 1 ? ' (stays the same, so it lands in one thread)' : ''}</label>
+                      <input id="st-subject" className={u.input} name="subject" defaultValue={x.n === 1 ? d.subject : `Re: ${drafts['1']?.subject || d.subject}`} readOnly={x.n > 1} /></div>}
                     {!byEmail && <input type="hidden" name="subject" value={d.subject} />}
-                    <label className={u.fieldLabel} htmlFor="st-email">{byEmail ? 'Email' : 'Longer message (email or LinkedIn)'}</label>
-                    <textarea id="st-email" className={u.input} name="email" defaultValue={d.email} rows={9} />
-                    <label className={u.fieldLabel} htmlFor="st-dm">Short message (LinkedIn or X)</label>
-                    <textarea id="st-dm" className={u.input} name="dm" defaultValue={d.dm} rows={4} />
+                    <div className={u.field}><label className={u.fieldLabel} htmlFor="st-email">{byEmail ? 'Email' : 'Longer message (email or LinkedIn)'}</label>
+                    <textarea id="st-email" className={u.input} name="email" defaultValue={d.email} rows={9} /></div>
+                    <div className={u.field}><label className={u.fieldLabel} htmlFor="st-dm">Short message (LinkedIn or X)</label>
+                    <textarea id="st-dm" className={u.input} name="dm" defaultValue={d.dm} rows={4} /></div>
                     <div><Submit small kind="ghost" pending="Saving…">Save changes</Submit></div>
                   </form>
                   <div className={u.pairs}>
@@ -380,7 +381,7 @@ function StepsDetail({ l, back }: { l: Row; back: string }) {
             <form action={A.leadAction} className={u.secForm}>
               <Hidden id={l.id} op="save" />
               <input type="hidden" name="msg" value={l.msg || ''} />
-              <textarea className={u.input} name="notes" defaultValue={l.notes || ''} rows={3} placeholder="Only you see these" aria-label="Your notes" />
+              <textarea className={u.input} name="notes" defaultValue={l.notes || ''} rows={3} placeholder="Only you see these" aria-label="Your notes (only you see these)" />
               <div><Submit small kind="ghost" pending="Saving…">Save notes</Submit></div>
             </form>
           </section>

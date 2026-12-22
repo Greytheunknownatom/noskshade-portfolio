@@ -276,4 +276,15 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; line-height
 .step_done .stepDot { background: #dcfce7; color: #15803d; border-color: #86efac; }
 .step_now .stepDot { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
 .step_next .stepDot { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
-.step_later { opacity: .72; }
+.step_later .stepDot { background: #fff; border-style: dashed; }
+
+/* Mobile and keyboard fixes (Dec 22): copy buttons in a two-button row could spill over their neighbour,
+   touch targets were under 44px, and keyboard focus wasn't always visible. */
+.pairs > button { min-width: 0; width: 100%; white-space: normal; height: auto; min-height: 40px; padding: 8px 10px; line-height: 1.25; text-align: center; }
+.b:focus-visible, .pairs > button:focus-visible { outline: 3px solid #0ea5e9; outline-offset: 2px; }
+.field { display: grid; gap: 6px; }
+.field .fieldLabel { margin: 0; }
+@media (pointer: coarse) {
+  .bs { height: 44px; }
+  .pairs .b, .pairs form .b, .pairs > button { min-height: 44px; }
+}
