@@ -110,3 +110,11 @@ Autopilot draws each client's one-pager and intro card as a picture on the serve
    (`safeOrigin` and `imageUrlFor` in `lib/autopilot/pitch.ts`), and checks the first bytes to be sure it's a picture.
 4. **A private link is a long random code**, made with `crypto.randomBytes` on the server. The database refuses a
    code set by anyone but the server, the page is `noindex` and never cached, and switching it off removes it at once.
+
+## Lesson 16: a sequence the database can enforce
+Step-by-step outreach is only polite if it can't run away. The rules live in the database, not just the code:
+1. **One row per email in `ap_sends`, with its step.** A unique index on (company, step) means step 2 can't go twice.
+2. **A trigger checks order and spacing.** Step 2 needs step 1 at least 2 days earlier; the daily cap and the
+   opt-out list still apply to every step.
+3. **Only the server moves a client on.** `seq_step` isn't in your admin login's column list, and a guard trigger
+   refuses it from anything but the server key. `security-check.sql` tests 25-29 try to cheat each rule.

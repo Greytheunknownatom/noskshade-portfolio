@@ -260,3 +260,71 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; line-height
 .pitchLink { display: block; font-size: 12.5px; padding: 8px 10px; border-radius: 10px; background: #f1f5f9; color: #0c1d3d; overflow-wrap: anywhere; user-select: all; }
 .ruleList { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: #475569; line-height: 1.45; }
 .ruleList b { color: #0c1d3d; }
+
+/* A ready-to-copy note (follow-up to a person, or an outreach step) */
+.noteBox { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: #f8fafc; border: 1px solid rgba(12,29,61,.08); }
+.noteBox p { margin: 0; white-space: pre-line; font-size: 13.5px; line-height: 1.55; color: #1e293b; overflow-wrap: anywhere; }
+.noteBox > button { justify-self: start; }
+
+/* Outreach steps: a short vertical stepper */
+.fieldLabel { font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: -4px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.steps li { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 10px; align-items: start; }
+.steps li b { display: block; font-size: 14px; color: #0c1d3d; }
+.steps li small { display: block; font-size: 12.5px; line-height: 1.45; color: #64748b; }
+.stepDot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; background: #f1f5f9; color: #64748b; border: 1.5px solid rgba(12,29,61,.1); }
+.step_done .stepDot { background: #dcfce7; color: #15803d; border-color: #86efac; }
+.step_now .stepDot { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+.step_next .stepDot { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+.step_later .stepDot { background: #fff; border-style: dashed; }
+
+/* Mobile and keyboard fixes (Dec 22): copy buttons in a two-button row could spill over their neighbour,
+   touch targets were under 44px, and keyboard focus wasn't always visible. */
+.pairs > button { min-width: 0; width: 100%; white-space: normal; height: auto; min-height: 40px; padding: 8px 10px; line-height: 1.25; text-align: center; }
+.b:focus-visible, .pairs > button:focus-visible { outline: 3px solid #0ea5e9; outline-offset: 2px; }
+.field { display: grid; gap: 6px; }
+.field .fieldLabel { margin: 0; }
+@media (pointer: coarse) {
+  .bs { height: 44px; }
+  .pairs .b, .pairs form .b, .pairs > button { min-height: 44px; }
+}
+
+/* Button rows (Dec 22, from your screenshot): a link-button with padding was wider than its half of the row,
+   so it ran over its neighbour and stood taller. Every button now counts its padding inside its width, both
+   buttons in a row share one height, and a lone last button takes the whole row instead of half. */
+.b { box-sizing: border-box; }
+.pairs { align-items: stretch; }
+.pairs > form { display: flex; }
+.pairs > form > .b, .pairs > form > button { flex: 1 1 auto; height: auto; }
+.pairs > :last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; }
+
+/* Link-buttons keep their own text colour. The site's global "a:hover" rule turned the label blue on a blue
+   button (it looked switched off in your screenshot). */
+a.b_primary, a.b_primary:hover, a.b_primary:visited { color: #fff; }
+a.b_ghost, a.b_ghost:hover, a.b_ghost:visited { color: #0c1d3d; }
+a.b_danger, a.b_danger:hover, a.b_danger:visited { color: #b91c1c; }
+
+/* What they get: the format choice sits above the preview, and the preview follows your choice at once. */
+.fmtBar { display: grid; gap: 8px; }
+.fmtBar .chips { gap: 6px; }
+.fmtBar .chip { min-height: 40px; padding: 0 14px; font-size: 13px; }
+.fmtSave { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.fmtSave small { color: #64748b; font-size: 12.5px; }
+.pitchPage { display: grid; gap: 8px; padding: 14px; border-radius: 14px; border: 1px dashed rgba(12,29,61,.18); background: #f8fafc; }
+.pitchPage p { margin: 0; font-size: 13px; line-height: 1.5; color: #475569; }
+/* Same fix for the other links styled as pills or cards: hover never changes their text to the site's link blue. */
+.view:hover { color: #0c1d3d; border-color: rgba(14,165,233,.5); }
+.viewOn:hover { color: #fff; }
+.row:hover, .stat:hover { color: inherit; }
+
+/* Post on <network>: the note under the buttons after you press it. */
+.postMsg { flex: 1 1 100%; margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(14,165,233,.08); color: #0c4a6e; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* A button alone in its row takes the whole row. After a full-width button (Approve & send), the next two still
+   sit side by side, and only a leftover last one takes the whole row. A note under Post spans the row. */
+.pairs > :only-child { grid-column: 1 / -1; }
+.pairs:has(> .wide) > :last-child:nth-child(odd):not(:first-child) { grid-column: auto; }
+.pairs:has(> .wide) > :last-child:nth-child(even):not(.wide) { grid-column: 1 / -1; }
+.postWrap { display: contents; }
+.pairs .postMsg { grid-column: 1 / -1; order: 99; }
+.left { align-self: center; margin: 0; }

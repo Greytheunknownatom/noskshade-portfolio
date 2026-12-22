@@ -109,6 +109,43 @@ begin
           end;
         end if;
 
+        -- 25-27. Outreach steps (needs update-19): only the server moves a client to the next step.
+        if exists (select 1 from information_schema.columns where table_name = 'ap_leads' and column_name = 'seq_step') then
+          declare lid2 uuid;
+          begin
+            select id into lid2 from public.ap_leads limit 1;
+            if lid2 is not null then
+              begin set local role authenticated; update public.ap_leads set seq_step = 3, seq_next_at = now() where id = lid2; get diagnostics c = row_count; ok := c > 0;
+              exception when others then ok := false; end; reset role;
+              insert into _r values (25, 'Your admin login skips a client ahead to step 3', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+              begin set local role authenticated; update public.ap_leads set website = 'http://169.254.169.254/latest' where id = lid2; get diagnostics c = row_count; ok := c > 0;
+              exception when others then ok := false; end; reset role;
+              insert into _r values (26, 'Your admin login saves a non-https or internal website', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+              begin set local role authenticated; update public.ap_leads set seq_drafts = seq_drafts, website = website where id = lid2; get diagnostics c = row_count; ok := c > 0;
+              exception when others then ok := false; end; reset role;
+              insert into _r values (27, 'Your admin login still edits step drafts', case when ok then 'PASS: allowed' else 'FAIL: blocked (the client page would break)' end);
+            end if;
+          end;
+        end if;
+
+        -- 30-32. Deleted posts (needs update-20): no backdating, reminders server-only, delete and restore still work.
+        if exists (select 1 from information_schema.columns where table_name = 'ap_posts' and column_name = 'deleted_at') then
+          declare pid uuid; t timestamptz;
+          begin
+            insert into public.ap_posts (platform, text, status) values ('LinkedIn', 'security check', 'pending') returning id into pid;
+            begin set local role authenticated; update public.ap_posts set delete_reminded = 2 where id = pid; get diagnostics c = row_count; ok := c > 0;
+            exception when others then ok := false; end; reset role;
+            insert into _r values (30, 'Your admin login marks deletion reminders as sent', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+            begin set local role authenticated; update public.ap_posts set deleted_at = now() - interval '40 days' where id = pid; ok := true;
+            exception when others then ok := false; end; reset role;
+            select deleted_at into t from public.ap_posts where id = pid;
+            insert into _r values (31, 'Your admin login backdates a deleted post so it goes early', case when t is not null and t > now() - interval '1 minute' then 'PASS: stamped now' when not ok then 'PASS: blocked' else 'FAIL: backdated' end);
+            begin set local role authenticated; update public.ap_posts set deleted_at = null where id = pid; get diagnostics c = row_count; ok := c > 0;
+            exception when others then ok := false; end; reset role;
+            insert into _r values (32, 'Your admin login restores a deleted post', case when ok then 'PASS: allowed' else 'FAIL: blocked (Restore would break)' end);
+          end;
+        end if;
+
         perform set_config('request.jwt.claims', '', true);
       end if;
 
@@ -144,6 +181,18 @@ begin
       begin set local role service_role; update public.enquiries set data = data where false; ok := true;
       exception when others then ok := false; end; reset role;
       insert into _r values (24, 'Scheduled run changes an enquiry', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+
+      -- 28-29. Steps go in order and at least 2 days apart (needs update-19).
+      if exists (select 1 from information_schema.columns where table_name = 'ap_sends' and column_name = 'step') then
+        begin insert into public.ap_sends (kind, to_email, company_key, step) values ('cold', 'a@skipahead.test', 'skipahead.test', 2); ok := true;
+        exception when others then ok := false; end;
+        insert into _r values (28, 'Server sends step 2 before step 1', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+        begin
+          insert into public.ap_sends (kind, to_email, company_key, step) values ('cold', 'a@toosoon.test', 'toosoon.test', 1);
+          insert into public.ap_sends (kind, to_email, company_key, step) values ('cold', 'a@toosoon.test', 'toosoon.test', 2); ok := true;
+        exception when others then ok := false; end;
+        insert into _r values (29, 'Server sends step 2 the same day as step 1', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+      end if;
 
       -- 22. A visitor tries to read clients (and their pitch links) straight from the database.
       begin set local role anon; select count(*) into c from public.ap_leads; ok := c > 0;

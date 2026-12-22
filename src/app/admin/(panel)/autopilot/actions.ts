@@ -7,6 +7,7 @@ import { db, type Auth } from '@/lib/autopilot/db';
 import * as engine from '@/lib/autopilot/engine';
 import { PLATFORMS, DAYS, mergeSettings, readJobsForm, readLeadForm, type APSettings } from '@/lib/autopilot/defaults';
 import { setPitchLink } from '@/lib/autopilot/pitch-server';
+import { readStepForm } from '@/lib/autopilot/sequence';
 import { imageOrigin } from '@/lib/autopilot/origin';
 
 const PATH = '/admin/autopilot';
@@ -40,6 +41,9 @@ export async function scanAction(_: RunResult): Promise<RunResult> {
 
 export async function approvePostAction(f: FormData) { const a = await auth(); await engine.approvePost(a, id(f)); await log(a, 'You approved a post'); done(); }
 export async function rejectPostAction(f: FormData) { const a = await auth(); await engine.rejectPost(a, id(f)); done(); }
+// Delete and Restore read only the post's id from the form; the time is stamped by the database.
+export async function deletePostAction(f: FormData) { const a = await auth(); await engine.deletePost(a, id(f)); await log(a, 'You deleted a post (kept 30 days)'); done(); }
+export async function restorePostAction(f: FormData) { const a = await auth(); await engine.restorePost(a, id(f)); await log(a, 'You restored a deleted post'); done(); }
 export async function postedAction(f: FormData) { const a = await auth(); await engine.markPosted(a, id(f), /^https:\/\/\S{1,500}$/.test(String(f.get('url') || '')) ? String(f.get('url')) : ''); await log(a, 'You marked a post as posted'); done(); }
 export async function editPostAction(f: FormData) { const a = await auth(); await engine.editPost(a, id(f), String(f.get('text') || '').trim().slice(0, 3000)); done(); }
 export async function publishNowAction() { const a = await auth(); await engine.publishDue(a); done(); }
@@ -73,6 +77,21 @@ export async function sendJobAction(_: RunResult, f: FormData): Promise<RunResul
   try { const a = await auth(); await engine.sendJob(a, id(f)); done(); return { ok: true, at: Date.now(), message: 'Sent from your Gmail with your CV and portfolio link.' }; }
   catch (e) { done(); return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }
 }
+// Outreach steps. Each op reads only the fields it needs; the step a client is on is moved by the server only.
+export async function stepAction(f: FormData) {
+  const a = await auth(); const i = id(f); const op = String(f.get('op'));
+  if (op === 'prepare') await engine.prepareStep(a, i);
+  else if (op === 'sent') await engine.markStepSent(a, i);
+  else if (op === 'replied' || op === 'stop') await engine.stopSteps(a, i, op === 'replied' ? 'replied' : 'stopped');
+  else if (op === 'draft') { const r = readStepForm(f); if (!r) throw new Error('Bad step'); await engine.saveStepDraft(a, i, r.n, r.draft); }
+  else if (op === 'website') await engine.saveWebsite(a, i, txt(f, 'website', 200));
+  done();
+}
+export async function sendStepAction(_: RunResult, f: FormData): Promise<RunResult> {
+  try { const a = await auth(); await engine.sendStep(a, id(f), await imageOrigin()); done(); return { ok: true, at: Date.now(), message: 'Sent from your Gmail.' }; }
+  catch (e) { done(); return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }
+}
+
 export async function sendLeadAction(_: RunResult, f: FormData): Promise<RunResult> {
   try { const a = await auth(); await engine.sendLead(a, id(f), await imageOrigin()); done(); return { ok: true, at: Date.now(), message: 'Sent from your Gmail.' }; }
   catch (e) { done(); return { ok: false, at: Date.now(), message: (e as Error).message.slice(0, 200) }; }

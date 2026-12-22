@@ -6,18 +6,22 @@ import type { Row } from '@/lib/autopilot/db';
 import { sendingReady } from '@/lib/autopilot/engine';
 import { cleanAnswers, openToSummary, similarKey } from '@/lib/autopilot/apply';
 import { FORMATS, CHANNELS, type APSettings } from '@/lib/autopilot/defaults';
-import { pickFormat, validToken } from '@/lib/autopilot/pitch';
+import { pickFormat, validToken, companyOf } from '@/lib/autopilot/pitch';
+import { SEQ, nextStep, cleanDrafts, raiseUsd, companySize, moneyLabel } from '@/lib/autopilot/sequence';
+import { contactInPost, peopleSearches, followUpNote } from '@/lib/autopilot/contacts';
+import { SITE_URL } from '@/lib/site';
 import { pitchUrl } from '@/lib/autopilot/pitch-server';
 import * as A from './actions';
 import { Submit, ResultForm, PasteForm, BackButton } from './ui';
 import CopyButton from '../enquiries/CopyButton';
+import FormatPreview from './FormatPreview';
 import Icon from '../Icon';
 import u from './autopilot.module.css';
 
 export const when = (d?: string) => (d ? new Date(d).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' }) : '');
 const STATUS: Record<string, [string, string]> = {
   pending: ['Needs your OK', '#c2410c'], scheduled: ['Scheduled', '#0369a1'], prepared: ['Ready for you to post', '#6d28d9'], published: ['Posted', '#15803d'],
-  rejected: ['Rejected', '#64748b'], failed: ['Didn’t post', '#b91c1c'], new: ['New', '#c2410c'], approved: ['Approved', '#0369a1'], skipped: ['Skipped', '#64748b'], sent: ['Sent', '#15803d'], applied: ['Applied', '#15803d'],
+  rejected: ['Rejected', '#64748b'], failed: ['Didn’t post', '#b91c1c'], new: ['New', '#c2410c'], approved: ['Approved', '#0369a1'], skipped: ['Skipped', '#64748b'], sent: ['Sent', '#15803d'], applied: ['Applied', '#15803d'], deleted: ['Deleted', '#64748b'],
 };
 export const Pill = ({ v }: { v: string }) => { const [t, c] = STATUS[v] || [v, '#64748b']; return <span className={u.pill} style={{ background: c + '1a', color: c }}>{t}</span>; };
 const Tag = ({ children, tone = 'gray' }: { children: React.ReactNode; tone?: 'gray' | 'blue' | 'violet' | 'amber' | 'green' }) => <span className={`${u.tag} ${u['tag_' + tone]}`}>{children}</span>;
@@ -25,7 +29,7 @@ export const Hidden = ({ id, op }: { id: string; op?: string }) => <><input type
 const httpsOnly = (v: unknown) => (typeof v === 'string' && /^https:\/\//.test(v) ? v : '');
 const SetupNote = () => (sendingReady() ? null : <p className={u.why}>Email sending isn’t set up yet, so Approve will say what’s missing (Settings → Connections).</p>);
 
-export const isOpen = (x: Row) => ['new', 'approved'].includes(x.status) && x.send_state !== 'sent';
+export const isOpen = (x: Row) => ['new', 'approved'].includes(x.status) && x.send_state !== 'sent' && !x.seq_stopped;
 export const JOB_VIEWS = [['todo', 'To do'], ['email', 'Send by email'], ['form', 'Apply yourself'], ['done', 'Done']] as const;
 export const LEAD_VIEWS = [['todo', 'To do'], ['email', 'Send by email'], ['manual', 'Reach out yourself'], ['done', 'Done']] as const;
 export const jobView = (v?: string) => (JOB_VIEWS.some(([k]) => k === v) ? v! : 'todo');
@@ -88,6 +92,7 @@ export function LeadRow({ l, view }: { l: Row; view: string }) {
           <Tag tone="violet">Client</Tag>
           <Tag>{clientKind(l.kind)}</Tag>
           <Tag tone={l.contact_method === 'email' ? 'green' : 'amber'}>{l.contact_method === 'email' ? 'Has email' : 'Reach out yourself'}</Tag>
+          {(() => { const s = stepLabel(l); return s.text ? <Tag tone={s.tone}>{s.text}</Tag> : null; })()}
         </span>
       </span>
       <span className={u.rowEnd}><Pill v={l.status} /><small>Fit {l.fit}%</small></span>
@@ -108,7 +113,25 @@ function DetailHead({ icon, tone, title, sub, back, children }: { icon: string; 
   );
 }
 
-export function JobDetail({ j, similar, back }: { j: Row; similar: Row[]; back: string }) {
+/** A real person to follow up with after you apply: named in the post when it names one, otherwise found by you
+ *  with one-tap LinkedIn searches. The note is ready to copy. Nothing is sent from here. */
+function FollowUpCard({ j, caseStudy, firstName }: { j: Row; caseStudy?: { title: string; url: string }; firstName: string }) {
+  const who = contactInPost(j.description);
+  const note = followUpNote({ title: j.title, company: j.company, contactName: who?.name, caseTitle: caseStudy?.title, caseUrl: caseStudy?.url, siteUrl: SITE_URL, firstName });
+  const searches = peopleSearches(j.company, 'job');
+  return (
+    <section className={u.card}>
+      <div className={u.cardHead}><h2>Follow up with a person</h2>{who && <Tag tone="green">Named in the post</Tag>}</div>
+      {who ? <p className={u.why}><b>{who.name}</b>, {who.title}. Find them on LinkedIn and send the note after you apply.</p>
+        : <p className={u.why}>The post names nobody. Search for the design lead or recruiter at {j.company || 'the company'}, then send the note after you apply.</p>}
+      {searches.length > 0 && <div className={u.pairs}>{searches.map((x) => <a key={x.label} className={`${u.b} ${u.b_ghost} ${u.bs}`} href={x.url} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />{x.label}</a>)}</div>}
+      <div className={u.noteBox}><p>{note}</p><CopyButton text={note} label="Copy note" /></div>
+      <small className={u.why}>Autopilot never guesses anyone’s email. Send this as a LinkedIn message or reply where they posted.</small>
+    </section>
+  );
+}
+
+export function JobDetail({ j, similar, back, caseStudy, firstName = 'Philip' }: { j: Row; similar: Row[]; back: string; caseStudy?: { title: string; url: string }; firstName?: string }) {
   const byEmail = j.apply_method === 'email', open = isOpen(j);
   const applyAt = httpsOnly(j.apply_url) || httpsOnly(j.source_url);
   const answers = cleanAnswers(j.form_answers);
@@ -142,6 +165,8 @@ export function JobDetail({ j, similar, back }: { j: Row; similar: Row[]; back: 
               {j.source_url && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={j.source_url} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Open listing</a>}
             </div>
           </section>
+
+          <FollowUpCard j={j} caseStudy={caseStudy} firstName={firstName} />
 
           {!byEmail && open && (
             <section className={u.card}>
@@ -194,30 +219,13 @@ const ATTACH = ['your one-pager (PDF)', 'a link to your pitch page', 'your intro
  *  DMs, and the private pitch link. */
 function PitchCard({ l }: { l: Row }) {
   const pick = pickFormat(l), base = `/admin/autopilot/clients/${l.id}/asset`;
-  const file = pick.fmt === 2 ? 'card' : 'onepager';
+  const autoFmt = pickFormat({ ...l, fmt: null }).fmt;
   const linkReady = 'pitch_token' in l, on = !!l.pitch_on && validToken(l.pitch_token);
   return (
     <section className={u.card}>
       <div className={u.cardHead}><h2>What they get</h2><Tag tone={pick.chosen ? 'violet' : 'blue'}>{pick.chosen ? 'You chose this' : 'Picked for them'}</Tag></div>
       <p className={u.pitchFmt}><b>{FORMATS[pick.fmt].short}</b> {pick.reason}</p>
-      <a className={u.pitchPreview} href={`${base}?kind=${file}`} target="_blank" rel="noopener">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${base}?kind=${file}`} alt={`Preview of the ${file === 'card' ? 'intro card' : 'one-pager'}`} loading="lazy" decoding="async" width={file === 'card' ? 1080 : 1240} height={file === 'card' ? 1350 : 1754} />
-      </a>
-      <div className={u.pairs}>
-        {file === 'card'
-          ? <a className={`${u.b} ${u.b_primary} ${u.bs}`} href={`${base}?kind=card&dl=1`}><Icon name="download" size={14} />Card (PNG)</a>
-          : <><a className={`${u.b} ${u.b_primary} ${u.bs}`} href={`${base}?kind=onepager&format=pdf&dl=1`}><Icon name="download" size={14} />One-pager (PDF)</a>
-             <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={`${base}?kind=onepager&format=png&dl=1`}><Icon name="file" size={14} />As an image</a></>}
-      </div>
-      <form action={A.leadAction} className={u.secForm}>
-        <Hidden id={l.id} op="format" />
-        <div className={u.q}><b>Format</b><div className={u.chips}>
-          <label className={u.chip}><input type="radio" name="fmt" value="auto" defaultChecked={!pick.chosen} />Auto</label>
-          {FORMATS.map((f, i) => <label key={f.name} className={u.chip}><input type="radio" name="fmt" value={i} defaultChecked={pick.chosen && pick.fmt === i} />{f.short}</label>)}
-        </div><small>Auto picks by who they are: a brief gets the one-pager, a founder who just raised gets the card.</small></div>
-        <div><Submit small kind="ghost" pending="Saving…">Use this format</Submit></div>
-      </form>
+      <FormatPreview id={l.id} saved={pick.fmt} chosen={pick.chosen} autoFmt={autoFmt} base={base} pitchUrl={on ? pitchUrl(l.pitch_token) : ''} />
       <div className={u.q}>
         <b>Pitch page link</b>
         {!linkReady ? <small>Run update 18 in Supabase to switch on pitch links (see AUTOPILOT.md).</small>
@@ -238,7 +246,137 @@ function PitchCard({ l }: { l: Row }) {
   );
 }
 
+const dateOf = (d: Date | string) => new Date(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' });
+
+/** Where a client stands in the four steps, in a few words for the list and the page. */
+export function stepLabel(l: Row): { text: string; tone: 'green' | 'amber' | 'gray' | 'blue' } {
+  if (l.kind === 'Brief from your site') return { text: '', tone: 'gray' };
+  if (l.seq_stopped) return { text: l.seq_stopped, tone: 'gray' };
+  const x = nextStep(l);
+  if (!x.n) return { text: 'All 4 steps done', tone: 'gray' };
+  if (x.ready) return { text: `Step ${x.n} ready`, tone: 'green' };
+  return { text: `Step ${x.n} on ${dateOf(x.due!)}`, tone: 'blue' };
+}
+
+/** A client you found (funding news or your feeds): four short steps, each one a draft until you approve it. */
+function StepsDetail({ l, back }: { l: Row; back: string }) {
+  const byEmail = l.contact_method === 'email', open = l.status !== 'skipped';
+  const x = nextStep(l), drafts = cleanDrafts(l.seq_drafts), d = x.n ? drafts[String(x.n)] : undefined;
+  const raise = raiseUsd(`${l.signal} ${l.name}`), size = companySize(l), label = stepLabel(l);
+  const done = Number(l.seq_step) || 0;
+  const news = httpsOnly(l.source_url);
+  return (
+    <div className={u.detail}>
+      <DetailHead icon="users" tone={u.g3} title={l.name} sub={`${clientKind(l.kind)} · from ${l.source}`} back={back}>
+        <Tag tone="violet">Client</Tag>
+        <Tag>{size === 'big' ? 'Bigger company' : 'Smaller startup'}{raise ? ` · raised ${moneyLabel(raise)}` : ''}</Tag>
+        <Tag tone={byEmail ? 'green' : 'amber'}>{byEmail ? 'Has email' : 'Reach out yourself'}</Tag>
+        {label.text && <Tag tone={label.tone}>{label.text}</Tag>}
+      </DetailHead>
+      <div className={u.detailGrid}>
+        <aside className={u.detailSide}>
+          <section className={u.card}>
+            <h2>Find the founder</h2>
+            <p className={u.why}>{byEmail ? `Emails go to ${l.contact}. You can also say hello on LinkedIn or X.` : 'No email was found, so each step is written for a LinkedIn or X message too.'}</p>
+            <div className={u.pairs}>
+              {peopleSearches(companyOf(l.name), 'founder').map((s) => <a key={s.label} className={`${u.b} ${u.b_ghost} ${u.bs}`} href={s.url} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />{s.label}</a>)}
+              {news && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={news} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Read the news</a>}
+              {l.website && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={l.website} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Their website</a>}
+            </div>
+            <form action={A.stepAction} className={u.secForm}>
+              <Hidden id={l.id} op="website" />
+              <div className={u.field}><label className={u.fieldLabel} htmlFor="st-site">Their website</label>
+              <input id="st-site" className={u.input} name="website" type="url" inputMode="url" autoComplete="url" defaultValue={l.website || ''} placeholder="https://example.com" aria-describedby="st-site-hint" />
+              <small id="st-site-hint" className={u.why}>Step 2 reads this page and notes 3 things a designer would fix.</small></div>
+              <div><Submit small kind="ghost" pending="Saving…">Save website</Submit></div>
+            </form>
+          </section>
+          <PitchCard l={l} />
+          {(l.signal || l.why) && (
+            <section className={u.card}>
+              <h2>Why them</h2>
+              {l.signal && <p className={u.why}>{l.signal}</p>}
+              {l.why && <p className={u.why}>{l.why}</p>}
+            </section>
+          )}
+        </aside>
+        <div className={u.detailMain}>
+          <section className={u.card}>
+            <div className={u.cardHead}><h2>Outreach steps</h2><span className={u.why}>Each step waits for you</span></div>
+            <ol className={u.steps}>
+              {SEQ.map((s) => {
+                const state = s.n <= done ? 'done' : s.n === x.n ? (x.ready ? 'now' : 'next') : 'later';
+                return (
+                  <li key={s.n} className={u['step_' + state]} aria-current={s.n === x.n ? 'step' : undefined}>
+                    <span className={u.stepDot} aria-hidden="true">{s.n <= done ? <Icon name="check" size={12} /> : s.n}</span>
+                    <span><b>{s.label}</b><small>{state === 'done' ? 'Done' : state === 'now' ? 'Ready now' : state === 'next' ? `From ${dateOf(x.due!)}` : `About day ${s.day}`} · {s.what}</small></span>
+                  </li>
+                );
+              })}
+            </ol>
+            {l.seq_stopped && <p className={u.why}><b>Stopped:</b> {l.seq_stopped}. Nothing more goes to them.</p>}
+          </section>
+
+          {open && x.n && !l.seq_stopped && (
+            <section className={u.card}>
+              <div className={u.cardHead}><h2>Step {x.n}: {SEQ[x.n - 1].label}</h2>{!x.ready && <Tag tone="blue">From {dateOf(x.due!)}</Tag>}</div>
+              {l.send_state === 'failed' && l.send_error && <p className={u.sendErr}>Not sent: {l.send_error}</p>}
+              {!d ? (
+                <>
+                  <p className={u.why}>{SEQ[x.n - 1].what}</p>
+                  <form action={A.stepAction}><Hidden id={l.id} op="prepare" /><Submit small pending="Writing…" icon={<Icon name="pen" size={14} />}>Write step {x.n}</Submit></form>
+                </>
+              ) : (
+                <>
+                  <form action={A.stepAction} className={u.secForm}>
+                    <Hidden id={l.id} op="draft" /><input type="hidden" name="n" value={x.n} />
+                    {byEmail && <div className={u.field}><label className={u.fieldLabel} htmlFor="st-subject">Email subject{x.n > 1 ? ' (stays the same, so it lands in one thread)' : ''}</label>
+                      <input id="st-subject" className={u.input} name="subject" defaultValue={x.n === 1 ? d.subject : `Re: ${drafts['1']?.subject || d.subject}`} readOnly={x.n > 1} /></div>}
+                    {!byEmail && <input type="hidden" name="subject" value={d.subject} />}
+                    <div className={u.field}><label className={u.fieldLabel} htmlFor="st-email">{byEmail ? 'Email' : 'Longer message (email or LinkedIn)'}</label>
+                    <textarea id="st-email" className={u.input} name="email" defaultValue={d.email} rows={9} /></div>
+                    <div className={u.field}><label className={u.fieldLabel} htmlFor="st-dm">Short message (LinkedIn or X)</label>
+                    <textarea id="st-dm" className={u.input} name="dm" defaultValue={d.dm} rows={4} /></div>
+                    <div><Submit small kind="ghost" pending="Saving…">Save changes</Submit></div>
+                  </form>
+                  <div className={u.pairs}>
+                    <CopyButton text={d.dm} label="Copy short message" />
+                    <CopyButton text={d.email} label={byEmail ? 'Copy email' : 'Copy longer message'} />
+                  </div>
+                  {byEmail && <SetupNote />}
+                  {byEmail && x.n === 3 && <p className={u.why}>Goes with your {size === 'big' ? 'one-pager (PDF)' : 'intro card (image)'} and your closest case study.</p>}
+                  <div className={u.pairs}>
+                    {byEmail && x.ready && <ResultForm action={A.sendStepAction} id={l.id} label={`Approve & send step ${x.n} to ${l.contact}`} pending="Sending…" icon={<Icon name="check" size={15} />} wide />}
+                    <form action={A.stepAction}><Hidden id={l.id} op="sent" /><Submit small kind={byEmail ? 'ghost' : 'primary'} pending="Saving…" icon={<Icon name="check" size={14} />}>I sent it myself</Submit></form>
+                    <form action={A.stepAction}><Hidden id={l.id} op="prepare" /><Submit small kind="ghost" pending="Writing…" icon={<Icon name="pen" size={14} />}>Rewrite step {x.n}</Submit></form>
+                  </div>
+                </>
+              )}
+              <div className={u.pairs}>
+                <form action={A.stepAction}><Hidden id={l.id} op="replied" /><Submit small kind="ghost" pending="Saving…">They replied</Submit></form>
+                <form action={A.stepAction}><Hidden id={l.id} op="stop" /><Submit small kind="danger" pending="Stopping…">Stop the steps</Submit></form>
+              </div>
+              {byEmail && <form action={A.leadAction}><Hidden id={l.id} op="optout" /><Submit small kind="ghost" pending="Saving…">Mark opted out</Submit></form>}
+            </section>
+          )}
+
+          <section className={u.card}>
+            <h2>Your notes</h2>
+            <form action={A.leadAction} className={u.secForm}>
+              <Hidden id={l.id} op="save" />
+              <input type="hidden" name="msg" value={l.msg || ''} />
+              <textarea className={u.input} name="notes" defaultValue={l.notes || ''} rows={3} placeholder="Only you see these" aria-label="Your notes (only you see these)" />
+              <div><Submit small kind="ghost" pending="Saving…">Save notes</Submit></div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function LeadDetail({ l, st, caseTitle, back }: { l: Row; st: APSettings; caseTitle?: string; back: string }) {
+  if (l.kind !== 'Brief from your site') return <StepsDetail l={l} back={back} />;
   const byEmail = l.contact_method === 'email', open = isOpen(l);
   const chan = l.chan ?? st.pitchChan, pick = pickFormat(l);
   const link = httpsOnly(l.contact_url) || httpsOnly(l.source_url);

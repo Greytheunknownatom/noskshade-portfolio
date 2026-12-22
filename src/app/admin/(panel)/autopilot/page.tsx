@@ -12,8 +12,16 @@ import { ROLE_GROUPS, LEVEL_IDS, LEVEL_LABEL, BOARDS } from '@/lib/autopilot/job
 import * as A from './actions';
 import { Submit, RunPanel, SectionForm, ResultForm } from './ui';
 import CopyButton from '../enquiries/CopyButton';
+import PostButton from './PostButton';
 import Icon from '../Icon';
 import u from './autopilot.module.css';
+import { goneAt, daysLeft, TRASH_DAYS } from '@/lib/autopilot/trash';
+
+// The Posts tab's categories. A deleted post leaves its category and waits under Deleted for 30 days.
+const POST_VIEWS = [['all', 'All'], ['waiting', 'Needs your OK'], ['approved', 'Approved, not posted'], ['posted', 'Posted'], ['deleted', 'Deleted']] as const;
+type PostView = typeof POST_VIEWS[number][0];
+const postView = (v?: string): PostView => (POST_VIEWS.some(([k]) => k === v) ? v as PostView : 'all');
+const dayOf = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' });
 
 // LEARN (Autopilot page): one screen, four tabs. Everything a button does is in actions.ts;
 // the spinners, step list and "Saved" messages are the small client parts in ui.tsx.
@@ -37,7 +45,7 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
   try {
     // Everything the page needs, fetched at the same time.
     [posts, leads, jobs, sources, activity, st] = await Promise.all([
-      db.list(a, 'ap_posts', {}, { order: 'scheduled_for.asc', limit: 80 }), db.list(a, 'ap_leads', {}, { order: 'created_at.desc', limit: 60 }),
+      db.list(a, 'ap_posts', {}, { order: 'scheduled_for.asc', limit: 300 }), db.list(a, 'ap_leads', {}, { order: 'created_at.desc', limit: 60 }),
       db.list(a, 'ap_jobs', {}, { order: 'match.desc', limit: 60 }), db.list(a, 'ap_sources', {}), db.list(a, 'ap_activity', {}, { order: 'at.desc', limit: 6 }),
       getSettings(a),
     ]);
@@ -45,9 +53,14 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
     return <div className={u.empty}><b>One step left</b><p>The Autopilot tables aren’t in your database yet. In Supabase open SQL Editor, paste supabase/update-4-autopilot.sql and press Run. ({String((e as Error).message || e).slice(0, 120)})</p></div>;
   }
 
-  const pending = posts.filter((p) => p.status === 'pending');
-  const queued = posts.filter((p) => ['scheduled', 'prepared', 'failed'].includes(p.status));
-  const done = posts.filter((p) => p.status === 'published').slice(-6).reverse();
+  const live = posts.filter((p) => !p.deleted_at && p.status !== 'rejected');
+  const pending = live.filter((p) => p.status === 'pending');
+  const queued = live.filter((p) => ['scheduled', 'prepared', 'failed'].includes(p.status));
+  const done = live.filter((p) => p.status === 'published').sort((x, y) => String(y.published_at || '').localeCompare(String(x.published_at || '')));
+  const binned = posts.filter((p) => p.deleted_at).sort((x, y) => String(x.deleted_at).localeCompare(String(y.deleted_at)));
+  const soon = binned.filter((p) => daysLeft(p.deleted_at) <= 7);
+  const pv = postView(sp.view);
+  const postCount: Record<PostView, number> = { all: pending.length + queued.length + done.length, waiting: pending.length, approved: queued.length, posted: done.length, deleted: binned.length };
   const newLeads = leads.filter((l) => l.status === 'new').length, newJobs = jobs.filter((j) => j.status === 'new').length;
   const jv = jobView(sp.view), lv = leadView(sp.view);
   const jobsShown = groupSimilar(jobs.filter((j) => inJobView(j, jv))), leadsShown = leads.filter((l) => inLeadView(l, lv));
@@ -80,10 +93,16 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
 
       {tab === 'posts' && (
         <>
-          {posts.filter((p) => p.status !== 'rejected').length === 0 && <div className={u.empty}><b>No posts yet</b><p>Press “Draft posts now”. Autopilot writes a post for each platform you picked in Settings, from your published journal posts and case studies, and plans them across your posting days.</p></div>}
-          {pending.length > 0 && <PostGroup title="Waiting for your OK" note="Approve to keep, edit the text, or reject." list={pending} />}
-          {queued.length > 0 && <PostGroup title="Scheduled and ready" note="Ready ones are for you to copy and post." list={queued} />}
-          {done.length > 0 && <PostGroup title="Recently posted" note="" list={done} />}
+          {soon.length > 0 && pv !== 'deleted' && <div className={u.now}><span>{soon.length} deleted post{soon.length === 1 ? ' goes' : 's go'} for good by {dayOf(goneAt(soon[soon.length - 1].deleted_at))}. Restore {soon.length === 1 ? 'it' : 'them'} under Deleted if you still need {soon.length === 1 ? 'it' : 'them'}.</span><Link className={`${u.b} ${u.b_ghost} ${u.bs}`} href="/admin/autopilot?tab=posts&view=deleted" scroll={false}>See deleted</Link></div>}
+          {posts.length > 0 && <nav className={u.views} aria-label="Show posts">{POST_VIEWS.map(([k, label]) => <Link key={k} href={`/admin/autopilot?tab=posts&view=${k}`} className={`${u.view} ${pv === k ? u.viewOn : ''}`} aria-current={pv === k ? 'page' : undefined} scroll={false}>{label}<span>{postCount[k]}</span></Link>)}</nav>}
+          {postCount.all === 0 && pv !== 'deleted' && <div className={u.empty}><b>No posts yet</b><p>Press “Draft posts now”. Autopilot writes a post for each platform you picked in Settings, from your published journal posts and case studies, and plans them across your posting days.</p></div>}
+          {(pv === 'all' || pv === 'waiting') && pending.length > 0 && <PostGroup title="Needs your OK" note="Approve to get the Post button, edit the text, or delete." list={pending} />}
+          {(pv === 'all' || pv === 'approved') && queued.length > 0 && <PostGroup title="Approved, not posted yet" note="Press Post: it copies the text and opens that network with your post ready. Then press I posted it." list={queued} />}
+          {(pv === 'all' || pv === 'posted') && done.length > 0 && <PostGroup title="Posted" note="" list={done} />}
+          {pv !== 'all' && pv !== 'deleted' && postCount[pv] === 0 && <div className={u.empty}><b>Nothing here</b><p>Try another category above.</p></div>}
+          {pv === 'deleted' && (binned.length
+            ? <PostGroup title="Deleted" note={`Kept ${TRASH_DAYS} days, then gone for good. I email you 7 and 3 days before. Deleting a posted one only removes it from this list, not from the network.`} list={binned} />
+            : <div className={u.empty}><b>Nothing deleted</b><p>Posts you delete wait here for {TRASH_DAYS} days, so you can restore them.</p></div>)}
           {activity.length > 0 && <div className={u.activity}><b>Recent activity</b>{activity.map((x) => <div key={x.id}>{when(x.at)} · {x.text}</div>)}</div>}
         </>
       )}
@@ -121,22 +140,27 @@ function PostGroup({ title, note, list }: { title: string; note: string; list: R
 
 function PostCard({ p }: { p: Row }) {
   const over = p.text.length > (LIMITS[p.platform] || 9999);
-  const open = ['pending', 'scheduled', 'prepared'].includes(p.status);
+  const gone = !!p.deleted_at;
+  const open = !gone && ['pending', 'scheduled', 'prepared'].includes(p.status);
   return (
     <article className={u.item}>
-      <div className={u.itemTop}><Plat p={p.platform} /><div className={u.itemTitle}><b>{p.platform}</b><small>{when(p.scheduled_for)}</small></div><Pill v={p.status} /></div>
+      <div className={u.itemTop}><Plat p={p.platform} /><div className={u.itemTitle}><b>{p.platform}</b><small>{gone ? `Deleted · gone for good on ${dayOf(goneAt(p.deleted_at))}` : p.status === 'published' ? `Posted ${when(p.published_at)}` : when(p.scheduled_for)}</small></div><Pill v={gone ? 'deleted' : p.status} /></div>
       <div className={u.textBox}><p className={u.text}>{p.text}</p></div>
       <div className={u.media}>
         {p.art_url && /\.(png|jpe?g|webp)/i.test(p.art_url) && <img src={p.art_url} alt="" loading="lazy" />}
         <p className={u.why}>{p.why}{over && <span className={u.warn}> Too long for {p.platform}: shorten it before posting.</span>}{p.error && <span className={u.warn}> {p.error}</span>}</p>
       </div>
-      <div className={u.actions}>
+      {gone ? (
+        <div className={u.pairs}>
+          <form action={A.restorePostAction}><Hidden id={p.id} /><Submit small pending="Restoring…" icon={<Icon name="check" size={15} />}>Restore</Submit></form>
+          <span className={`${u.why} ${u.left}`}>{daysLeft(p.deleted_at) === 0 ? 'Goes for good today.' : `${daysLeft(p.deleted_at)} day${daysLeft(p.deleted_at) === 1 ? '' : 's'} left.`}</span>
+        </div>
+      ) : <div className={u.pairs}>
         {p.status === 'pending' && <form action={A.approvePostAction}><Hidden id={p.id} /><Submit small pending="Approving…" icon={<Icon name="check" size={15} />}>Approve</Submit></form>}
-        {['prepared', 'failed'].includes(p.status) && <><CopyButton text={p.text} label="Copy text" /><form action={A.postedAction}><Hidden id={p.id} /><Submit small kind="ghost" pending="Saving…">I posted it</Submit></form></>}
-        {p.status === 'failed' && <form action={A.approvePostAction}><Hidden id={p.id} /><Submit small kind="ghost" pending="Retrying…">Try again</Submit></form>}
-        {open && <form action={A.rejectPostAction}><Hidden id={p.id} /><Submit small kind="danger" pending="Rejecting…">Reject</Submit></form>}
+        {['prepared', 'failed', 'scheduled'].includes(p.status) && <><PostButton platform={p.platform} text={p.text} link={p.link} art={p.art_url} /><CopyButton text={p.text} label="Copy text" /><form action={A.postedAction}><Hidden id={p.id} /><Submit small kind="ghost" pending="Saving…">I posted it</Submit></form></>}
         {p.external_url && <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={p.external_url} target="_blank" rel="noopener"><Icon name="external" size={14} />Open</a>}
-      </div>
+        <form action={A.deletePostAction}><Hidden id={p.id} /><Submit small kind="danger" pending="Deleting…">Delete</Submit></form>
+      </div>}
       {open && (
         <details className={u.more}><summary>Edit the text</summary>
           <form action={A.editPostAction} className={u.secForm}><Hidden id={p.id} /><textarea className={u.input} name="text" defaultValue={p.text} rows={7} /><div><Submit small pending="Saving…">Save text</Submit></div></form>

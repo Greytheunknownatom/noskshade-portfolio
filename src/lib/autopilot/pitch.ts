@@ -55,6 +55,9 @@ export function clamp(s: unknown, max: number): string {
   return (sp > max * 0.4 ? cut.slice(0, sp) : cut).replace(/[\s,.;:–-]+$/, '') + '…';
 }
 
+/** The name part of a case-study title, for small chips: "KOYNX: fintech savings app" -> "KOYNX". */
+export const shortName = (title: unknown) => clamp(String(title || '').split(/:| · | – | - /)[0], 26);
+
 /** "Acme · Seed round" -> "Acme". */
 export const companyOf = (name: unknown) => clamp(String(name || '').split(' · ')[0], 48) || 'your team';
 
@@ -62,7 +65,7 @@ export interface PitchStep { name: string; desc: string }
 export interface PitchData {
   company: string; who: string; date: string;
   intro: string;
-  cases: (CaseLite & { kind: string })[];
+  cases: (CaseLite & { kind: string; short: string })[];
   steps: PitchStep[];
   contact: { site: string; email: string; linkedin: string };
 }
@@ -96,7 +99,7 @@ export function buildPitch(o: {
     who: clamp(o.who || 'Philip Nosike, Product Designer', 60),
     date: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' }),
     intro: clientIntro(o.lead.msg, o.cases),
-    cases: o.cases.slice(0, 3).map((c) => ({ ...c, title: clamp(c.title, 44), description: clamp(c.description, 105), kind: clamp(c.kind || '', 40) })),
+    cases: o.cases.slice(0, 3).map((c) => ({ ...c, title: clamp(c.title, 70), short: shortName(c.title), description: clamp(c.description, 105), kind: clamp(c.kind || '', 40) })),
     steps: o.steps.slice(0, 5).map((s) => ({ name: clamp(s.name, 16), desc: clamp(s.desc, 70) })),
     contact: { site: o.site.replace(/^https?:\/\//, '').replace(/\/$/, ''), email: o.email, linkedin: o.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') },
   };

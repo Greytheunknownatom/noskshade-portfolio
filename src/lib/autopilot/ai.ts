@@ -203,3 +203,20 @@ export async function answerQuestions(o: { job: { title: string; company: string
   } catch (e) { console.error('Form answers AI failed', (e as Error).message); }
   return o.questions.map(() => '');
 }
+
+/** LEARN (outreach steps): the AI only rewords the step so it sounds like you; the facts come from the template
+ *  (their news, the things measured on their site, your case study and your offer). If it adds or drops a link,
+ *  or runs long, the template is used as it is. */
+export async function draftStep(n: number, ctx: { name: string; signal: string; findings?: string[] }, tpl: { subject: string; email: string; dm: string }, s: APSettings) {
+  const links = (t: string) => (t.match(/https?:\/\/[^\s)]+/g) || []).sort().join(' ');
+  try {
+    const out = await chat(SYSTEM(s), `Reword step ${n} of a short, friendly outreach sequence to a startup so it sounds like me. Keep every fact, link and number exactly; add no new facts, claims, prices, links or promises. Keep it short and warm, no hype. Return JSON only with keys subject (under 70 characters), email (under 120 words), dm (under 45 words).\nCompany: ${untrusted(ctx.name, 120)}\nTheir news: ${untrusted(ctx.signal, 300)}\nDraft:\n${JSON.stringify(tpl)}`, { maxTokens: 600, timeoutMs: 12_000 });
+    if (!out) return tpl;
+    const j = JSON.parse(out.replace(/^```json|```$/g, '').trim());
+    const d = { subject: String(j.subject || '').replace(/[\r\n]+/g, ' ').slice(0, 150), email: String(j.email || '').slice(0, 2500), dm: String(j.dm || '').slice(0, 600) };
+    if (!d.subject || !d.email || !d.dm) return tpl;
+    if (links(d.email) !== links(tpl.email) || links(d.dm) !== links(tpl.dm)) return tpl;
+    if (/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(d.email + d.dm)) return tpl;
+    return d;
+  } catch { return tpl; }
+}

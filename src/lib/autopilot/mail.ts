@@ -21,7 +21,7 @@ const b64 = (s: string | Uint8Array) => Buffer.from(s as never).toString('base64
 const wrap = (s: string) => s.replace(/.{1,76}/g, '$&\r\n').trimEnd();
 const encodeWord = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`);
 
-export interface Mail { to: string; subject: string; text: string; from?: string; replyTo?: string; attachment?: { name: string; bytes: Uint8Array; type?: 'application/pdf' | 'image/png' } }
+export interface Mail { to: string; subject: string; text: string; from?: string; replyTo?: string; attachment?: { name: string; bytes: Uint8Array; type?: 'application/pdf' | 'image/png' }; threadId?: string }
 
 /** Builds the raw email (MIME) that Gmail sends. Plain text, plus one attachment when given: your CV or a client
  *  one-pager (PDF), or an intro card (PNG). Only those two kinds of file can be attached. */
@@ -64,16 +64,24 @@ async function accessToken(): Promise<string> {
   return (await res.json()).access_token;
 }
 
-/** Sends one email from your Gmail. Returns Gmail's message id. */
-export async function sendMail(m: Mail): Promise<string> {
+/** Sends one email from your Gmail. Returns Gmail's message id and conversation (thread) id. A later outreach
+ *  step passes the earlier thread id, so your Sent folder keeps the steps together. */
+export async function sendMailThread(m: Mail): Promise<{ id: string; threadId: string }> {
   if (!gmailReady()) throw new Error('Email sending isn’t set up yet. Add the three Gmail settings in Netlify (see AUTOPILOT.md).');
   const raw = Buffer.from(buildMime(m)).toString('base64url');
+  const threadId = m.threadId && /^[a-f0-9]{8,32}$/i.test(m.threadId) ? m.threadId : undefined;
   const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
     method: 'POST', signal: AbortSignal.timeout(30_000),
     headers: { Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ raw }),
+    body: JSON.stringify(threadId ? { raw, threadId } : { raw }),
   });
   const text = await res.text();
   if (!res.ok) { console.error('Gmail send failed', res.status, text.slice(0, 300)); throw new Error(`Gmail didn’t send it (${res.status}).`); }
-  return String(JSON.parse(text).id || '');
+  const j = JSON.parse(text);
+  return { id: String(j.id || ''), threadId: String(j.threadId || '') };
+}
+
+/** Sends one email from your Gmail. Returns Gmail's message id. */
+export async function sendMail(m: Mail): Promise<string> {
+  return (await sendMailThread(m)).id;
 }

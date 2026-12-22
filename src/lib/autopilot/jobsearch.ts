@@ -24,6 +24,7 @@ export const BOARDS = [
   { id: 'dribbble', label: 'Dribbble', note: 'Dribbble’s design job board feed.', site: 'https://dribbble.com/jobs' },
   { id: 'jobspresso', label: 'Jobspresso', note: 'Searched for each of your roles.', site: 'https://jobspresso.co' },
   { id: 'remotive', label: 'Remotive', note: 'Read at most every 6 hours, as Remotive asks. Jobs appear 24 hours late.', site: 'https://remotive.com' },
+  { id: 'hn', label: 'Hacker News: Who is hiring', note: 'The monthly hiring thread. Many posts give an email to apply, so they go out from your Gmail on Approve.', site: 'https://news.ycombinator.com' },
 ] as const;
 export type BoardId = (typeof BOARDS)[number]['id'];
 
@@ -78,7 +79,7 @@ async function get(url: string, type: 'json' | 'text' = 'json') {
   if (!res.ok) throw new Error(`${new URL(url).hostname} ${res.status}`);
   return type === 'json' ? res.json() : res.text();
 }
-const strip = (h: string) => String(h || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const strip = (h: string) => String(h || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&#x([0-9a-f]{1,4});/gi, (_, x) => String.fromCharCode(parseInt(x, 16))).replace(/&#(\d{1,5});/g, (_, d) => String.fromCharCode(Number(d))).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const money = (min?: number | null, max?: number | null, cur?: string, per?: string) =>
   min || max ? `${cur || ''} ${[min, max].filter(Boolean).map((n) => Number(n).toLocaleString('en-US')).join('–')}${per ? ' / ' + per : ''}`.trim() : '';
 const secs = (v: unknown) => { if (typeof v === 'number') return v > 1e12 ? Math.round(v / 1000) : v; const n = Date.parse(String(v || '')); return Number.isFinite(n) ? Math.round(n / 1000) : 0; };
@@ -167,6 +168,31 @@ async function jobspresso(roles: RoleId[]): Promise<FoundJob[]> {
   return out;
 }
 
+// ---------- Hacker News "Who is hiring?" (monthly) ----------
+// LEARN: each top-level comment is one company's post. The first line is usually "Company | Role(s) | Location | Remote".
+// Only posts that name a design role, are remote and open to Nigeria (worldwide, anywhere, Africa, EMEA) are kept,
+// and only an address the post itself gives is used to apply (never a guessed one).
+/** One post from the thread as a job, or null when it isn't a remote design role. Exported for tests. */
+export function parseHnPost(c: { id: number | string; text: string; created_at_i?: number }): FoundJob | null {
+  const html = String(c.text || '');
+  const firstLine = strip(html.split(/<p>/i)[0]);
+  const parts = firstLine.split(/\s*\|\s*/).filter(Boolean);
+  if (parts.length < 2) return null;
+  const roleBit = parts.slice(1).flatMap((p) => p.split(/,\s*|\s+and\s+|;\s*/)).find((p) => rolesOf(p).length);
+  if (!roleBit) return null;
+  if (!/\bremote\b/i.test(firstLine)) return null;
+  const location = parts.filter((p) => /\b(remote|worldwide|anywhere|global|africa|nigeria|emea|europe|us|usa|uk|onsite|on-site|hybrid)\b/i.test(p)).join(' · ') || firstLine;
+  return make({ title: roleBit, company: parts[0], url: `https://news.ycombinator.com/item?id=${encodeURIComponent(String(c.id))}`, board: 'Hacker News',
+    location, type: /\b(contract|freelance|part[- ]time)\b/i.test(firstLine) ? 'Contract' : '', salary: '', posted: Number(c.created_at_i) || 0, text: html.replace(/<p>/gi, ' ') });
+}
+async function hn(): Promise<FoundJob[]> {
+  const list: any = await get('https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=6');
+  const thread = (list?.hits || []).find((h: any) => /who is hiring/i.test(String(h.title || '')));
+  if (!thread) return [];
+  const item: any = await get(`https://hn.algolia.com/api/v1/items/${encodeURIComponent(String(thread.objectID))}`);
+  return ((item?.children || []) as any[]).slice(0, 800).map((c) => (c?.text ? parseHnPost(c) : null)).filter((j): j is FoundJob => !!j);
+}
+
 // ---------- Company career boards you add (Greenhouse, Lever, Ashby) ----------
 /** Turns a careers page link into the company's public job-board API, or null if it isn't one we can read. */
 export function companyBoard(url: string): { kind: 'greenhouse' | 'lever' | 'ashby'; slug: string; api: string } | null {
@@ -196,8 +222,8 @@ export function companyJobOpen(location: string): boolean {
   return /\bremote\b/.test(l) && !/\b(us|usa|united states|canada|uk|united kingdom|europe|eu|germany|france|spain|india|latam|apac|australia|americas?|north america|est|pst|cet)\b/.test(l);
 }
 
-export const READERS: Record<BoardId, (roles: RoleId[]) => Promise<FoundJob[]>> = { himalayas, jobicy: () => jobicy(), remoteok: () => remoteok(), wwr: () => wwr(), remotive: () => remotive(), dribbble: () => dribbble(), jobspresso };
-export const MIN_GAP_HOURS: Record<BoardId, number> = { himalayas: 1, jobicy: 1, remoteok: 1, wwr: 1, remotive: 6, dribbble: 3, jobspresso: 3 };
+export const READERS: Record<BoardId, (roles: RoleId[]) => Promise<FoundJob[]>> = { himalayas, jobicy: () => jobicy(), remoteok: () => remoteok(), wwr: () => wwr(), remotive: () => remotive(), dribbble: () => dribbble(), jobspresso, hn: () => hn() };
+export const MIN_GAP_HOURS: Record<BoardId, number> = { himalayas: 1, jobicy: 1, remoteok: 1, wwr: 1, remotive: 6, dribbble: 3, jobspresso: 3, hn: 12 };
 export const MAX_AGE_DAYS = 30;
 
 /** One line under each job: who can apply, type, pay, level. */
