@@ -17,8 +17,10 @@ jobs:
           (npx next start -p 3100 > next.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3100/qa-harness/opps && break; sleep 1; done
       - run: cd qa4 && node shoot.mjs
+      - name: Smoke tests (same as CI)
+        run: pkill -f 'next start' || true; npm run test:smoke 2>&1 | tail -40 | tee qa4/out/smoke.txt
       - name: Save the screenshots on this branch
         run: |
           git config user.name Greytheunknownatom && git config user.email Greytheunknownatom@users.noreply.github.com
-          mkdir -p qa4/results && cp qa4/out/*.png qa4/out/report.txt qa4/results/ && git add qa4/results
+          mkdir -p qa4/results && cp qa4/out/*.png qa4/out/report.txt qa4/out/smoke.txt qa4/results/ && git add qa4/results
           git commit -m "QA screenshots [skip ci]" && git push
