@@ -7,8 +7,9 @@ import 'server-only';
 export const ROLE_GROUPS = [
   { id: 'product', label: 'Product / UI/UX designer', hint: 'Product, UI/UX, UX, UI and interaction designer roles.' },
   { id: 'engineer', label: 'Product design engineer', hint: 'Design engineer, UX engineer, front-end with design, Webflow/Framer.' },
-  { id: 'brand', label: 'Brand / visual / web designer', hint: 'Brand, visual, web, graphic and creative designer roles.' },
+  { id: 'brand', label: 'Brand identity / web designer', hint: 'Brand identity, web and website designer roles.' },
   { id: 'systems', label: 'Design systems / lead', hint: 'Design systems, lead, staff and principal designer roles.' },
+  { id: 'visual', label: 'Graphic / motion / visual designer', hint: 'Graphic, motion, social, illustration and marketing design. Off unless you turn it on.' },
 ] as const;
 export type RoleId = (typeof ROLE_GROUPS)[number]['id'];
 
@@ -16,11 +17,17 @@ export const LEVEL_IDS = ['junior', 'mid', 'senior', 'lead'] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 export const LEVEL_LABEL: Record<LevelId, string> = { junior: 'Junior / intern', mid: 'Mid-level', senior: 'Senior', lead: 'Lead / staff / principal' };
 
+// LEARN (pay to apply): We Work Remotely now asks for an account and a paid Pro plan ($14.95 a month) to apply to
+// more than a few jobs, so it starts switched off. Every other board here is free to read and free to apply.
+// Jooble is a big aggregator (it collects listings from many sites) and needs a free key from jooble.org/api/about.
 export const BOARDS = [
   { id: 'himalayas', label: 'Himalayas', note: 'Searched for jobs open to Nigeria.', site: 'https://himalayas.app' },
+  { id: 'rwfa', label: 'Real Work From Anywhere', note: 'Only jobs you can do from any country. Design and product feeds.', site: 'https://www.realworkfromanywhere.com' },
+  { id: 'workingnomads', label: 'Working Nomads', note: 'Collects remote jobs from many company sites.', site: 'https://www.workingnomads.com' },
+  { id: 'jooble', label: 'Jooble', note: 'Collects jobs from thousands of sites. Needs a free key (JOOBLE_API_KEY).', site: 'https://jooble.org' },
   { id: 'jobicy', label: 'Jobicy', note: 'Remote design jobs, worldwide ones kept.', site: 'https://jobicy.com' },
   { id: 'remoteok', label: 'Remote OK', note: 'Remote design jobs, worldwide ones kept.', site: 'https://remoteok.com' },
-  { id: 'wwr', label: 'We Work Remotely', note: 'Design and front-end feeds.', site: 'https://weworkremotely.com' },
+  { id: 'wwr', label: 'We Work Remotely', note: 'Off by default: applying to more than a few jobs needs its paid Pro plan.', site: 'https://weworkremotely.com' },
   { id: 'dribbble', label: 'Dribbble', note: 'Dribbble’s design job board feed.', site: 'https://dribbble.com/jobs' },
   { id: 'jobspresso', label: 'Jobspresso', note: 'Searched for each of your roles.', site: 'https://jobspresso.co' },
   { id: 'remotive', label: 'Remotive', note: 'Read at most every 6 hours, as Remotive asks. Jobs appear 24 hours late.', site: 'https://remotive.com' },
@@ -34,16 +41,23 @@ export interface FoundJob {
 }
 
 // ---------- Reading titles ----------
-const NOT_DESIGN = /\b(interior|instructional|fashion|landscape|mechanical|electrical|kitchen|floral|game|level|circuit|hardware|chip|asic|fpga|lighting|sound|costume|textile|jewel|architect(ural)?|civil|structural|pcb|analog|rf|packaging|curriculum|learning experience|compensation|benefits|rewards?|incentive|sales|pricing|tax|clinical|trial|network|database|solutions?|process|organi[sz]ational|survey|research and development)\b/i;
+const NOT_DESIGN = /\b(interior|instructional|fashion|landscape|mechanical|electrical|kitchen|floral|game|level|circuit|hardware|chip|asic|fpga|lighting|sound|costume|textile|jewel|architect(ural)?|civil|structural|pcb|analog|rf|packaging|curriculum|learning experience|compensation|benefits|rewards?|incentive|sales|pricing|tax|clinical|trial|network|database|solutions?|process|organi[sz]ational|survey|research and development|aerospace|automotive|machin(ed|ing)|gd&t|cad|manufactur\w*|industrial|vehicle|tooling|spine|casino|slot|tattoo|cake|nail|hair|wedding)\b/i;
 const ROLE_RX: Record<RoleId, RegExp> = {
   product: /\b(product|ux|ui|user experience|user interface|interaction|experience|app|mobile|saas)\b[\w\s/&,-]{0,20}\bdesign(er)?\b|\bux\s*\/\s*ui\b|\bui\s*\/\s*ux\b|\bux designer\b|\bui designer\b|\bux\b.*\bresearch(er)?\b/i,
   engineer: /\b(design|ux|ui|creative) (engineer|technologist|developer)\b|\b(front[- ]?end|frontend)\b.*\b(design|ui)\b|\bwebflow\b|\bframer\b/i,
-  brand: /\b(brand|visual|graphic|web|website|marketing|communication|creative|digital|motion)\b[\w\s/&,-]{0,12}\bdesign(er)?\b|\bart director\b/i,
-  systems: /\bdesign systems?\b|\b(lead|staff|principal|head of|manager,?|director,?)\b.*\bdesign(er)?\b|\bdesign (lead|manager|director)\b/i,
+  brand: /\b(brand|brand identity|identity|web|website|landing page)\b[\w\s/&,-]{0,12}\bdesign(er)?\b/i,
+  systems: /\bdesign systems?\b|\b(lead|staff|principal|head of|manager,?|director,?)\b.*\b(product|ux|ui|brand|design systems?)\b.*\bdesign(er)?\b|\b(product|ux|ui) design (lead|manager|director)\b|\bdesign (lead|manager|director)\b/i,
+  visual: /\b(graphic|visual|motion|creative|marketing|communications?|digital|social|content|video|3d|print|packaging|presentation|illustrat\w*)\b[\w\s/&,-]{0,14}\bdesign(er)?\b|\bart director\b|\billustrator\b|\banimator\b/i,
 };
+// LEARN (fit): a title that is mainly graphic or motion work counts only as Graphic / motion, even when it also says
+// "brand" or "web" ("Social & Motion Brand Designer", "Graphic Designer – Landing Pages & Web"). With that group off,
+// those jobs are not added. A title that also names product, UX or UI work keeps its product match.
+const VISUAL_FIRST = /\b(graphic|motion|animat\w*|illustrat\w*|video|social media|3d|print|packaging|presentation)\b/i;
 export function rolesOf(title: string): RoleId[] {
   if (NOT_DESIGN.test(title)) return [];
-  return (Object.keys(ROLE_RX) as RoleId[]).filter((r) => ROLE_RX[r].test(title));
+  const all = (Object.keys(ROLE_RX) as RoleId[]).filter((r) => ROLE_RX[r].test(title));
+  if (VISUAL_FIRST.test(title) && !/\b(product|ux|ui|user experience|interaction)\b/i.test(title)) return all.length ? ['visual'] : [];
+  return all;
 }
 export function levelOf(title: string): LevelId {
   if (/\b(intern|internship|junior|jr\.?|entry[- ]level|graduate|trainee|apprentice)\b/i.test(title)) return 'junior';
@@ -62,14 +76,22 @@ export function openToNigeria(location: string): boolean {
 }
 
 // ---------- Scoring ----------
+// LEARN (match %): each role group starts at how close it is to your work (product design first, graphic last),
+// then your skills add points: more when they are in the title than in the text. Fields you have shipped in
+// (fintech, edtech, dashboards and admin systems) add a little, and very senior titles (staff, principal,
+// director) lose a little, since you have 3 years in industry. Jobs below your Minimum match are not added.
+const ROLE_BASE: Record<RoleId, number> = { product: 72, systems: 66, engineer: 66, brand: 64, visual: 56 };
+const YOUR_FIELDS = /\b(fintech|edtech|payments?|banking|wallet|lending|education|learning|dashboards?|admin|back[- ]?office|saas|b2b|design systems?)\b/i;
 export function scoreJob(j: FoundJob, skills: string[]): number {
   if (!j.roles.length) return 0;
-  const t = `${j.title} ${j.text}`.toLowerCase();
-  const hits = skills.filter((k) => k && t.includes(k.toLowerCase())).length;
-  let m = 70 + Math.min(20, hits * 4);
-  if (/\b(nigeria|africa)\b/i.test(j.location)) m += 5;
-  if (/\b(fintech|edtech|payments?|banking|education)\b/i.test(t)) m += 3;
-  return Math.min(98, m);
+  const title = j.title.toLowerCase(), t = `${title} ${j.text}`.toLowerCase();
+  const ks = skills.map((k) => k.trim().toLowerCase()).filter(Boolean);
+  const hits = ks.filter((k) => t.includes(k)).length, inTitle = ks.filter((k) => title.includes(k)).length;
+  let m = Math.max(...j.roles.map((r) => ROLE_BASE[r])) + Math.min(14, hits * 2) + Math.min(8, inTitle * 4);
+  if (/\b(nigeria|africa)\b/i.test(j.location)) m += 4;
+  if (YOUR_FIELDS.test(t)) m += 4;
+  if (/\b(staff|principal|director|head of|vp|vice president)\b/i.test(j.title)) m -= 8;
+  return Math.max(0, Math.min(98, m));
 }
 
 // ---------- Helpers ----------
@@ -85,29 +107,34 @@ const money = (min?: number | null, max?: number | null, cur?: string, per?: str
 const secs = (v: unknown) => { if (typeof v === 'number') return v > 1e12 ? Math.round(v / 1000) : v; const n = Date.parse(String(v || '')); return Number.isFinite(n) ? Math.round(n / 1000) : 0; };
 function make(o: Omit<FoundJob, 'roles' | 'level'>): FoundJob { return { ...o, title: strip(o.title).slice(0, 160), company: strip(o.company).slice(0, 100), text: strip(o.text).slice(0, 1500), roles: rolesOf(strip(o.title)), level: levelOf(o.title) }; }
 
+// LEARN (speed): boards that search by keyword get several searches; 3 run at a time so the scheduled run stays
+// well inside the time the host allows, without hammering the board.
+async function inBatches<T>(items: string[], fn: (q: string) => Promise<T[]>): Promise<T[]> {
+  const out: T[] = [];
+  for (let i = 0; i < items.length; i += 3) (await Promise.all(items.slice(i, i + 3).map(fn))).forEach((l) => out.push(...l));
+  return out;
+}
+
 // Search words per role group (used where a board searches by keyword).
 const QUERIES: Record<RoleId, string[]> = {
-  product: ['product designer', 'ux designer', 'ui designer', 'ui/ux designer'],
-  engineer: ['design engineer', 'ux engineer'],
-  brand: ['brand designer', 'visual designer', 'web designer'],
+  product: ['product designer', 'ux designer', 'ui designer', 'ui/ux designer', 'product design'],
+  engineer: ['design engineer', 'ux engineer', 'design technologist', 'ui engineer'],
+  brand: ['brand designer', 'brand identity designer', 'web designer'],
   systems: ['design systems', 'lead product designer'],
+  visual: ['graphic designer', 'visual designer', 'motion designer'],
 };
 
 // ---------- Boards ----------
 async function himalayas(roles: RoleId[]): Promise<FoundJob[]> {
   const qs = [...new Set(roles.flatMap((r) => QUERIES[r]))];
-  const out: FoundJob[] = [];
-  // One request per search phrase, a few at a time (the keyless allowance is shared, so we stay light).
-  for (const q of qs) {
-    const d: any = await get(`https://himalayas.app/jobs/api/search?q=${encodeURIComponent(q)}&country=NG&sort=recent`);
-    for (const j of d?.jobs || []) {
-      const loc = (j.locationRestrictions || []).length ? (j.locationRestrictions as string[]).join(', ') : 'Worldwide';
-      out.push(make({ title: j.title, company: j.companyName, url: j.applicationLink || `https://himalayas.app/companies/${j.companySlug}/jobs`, board: 'Himalayas',
-        location: loc, type: j.employmentType || '', salary: money(j.minSalary, j.maxSalary, j.currency, j.salaryPeriod),
-        posted: secs(j.pubDate), text: j.excerpt || j.description || '' }));
-    }
-  }
-  return out;
+  // One request per search phrase, 3 at a time (the keyless allowance is shared, so we stay light).
+  return inBatches(qs, himalayasSearch);
+}
+async function himalayasSearch(q: string): Promise<FoundJob[]> {
+  const d: any = await get(`https://himalayas.app/jobs/api/search?q=${encodeURIComponent(q)}&country=NG&sort=recent`);
+  return (d?.jobs || []).map((j: any) => make({ title: j.title, company: j.companyName, url: j.applicationLink || `https://himalayas.app/companies/${j.companySlug}/jobs`, board: 'Himalayas',
+    location: (j.locationRestrictions || []).length ? (j.locationRestrictions as string[]).join(', ') : 'Worldwide', type: j.employmentType || '', salary: money(j.minSalary, j.maxSalary, j.currency, j.salaryPeriod),
+    posted: secs(j.pubDate), text: j.excerpt || j.description || '' }));
 }
 async function jobicy(): Promise<FoundJob[]> {
   const out: FoundJob[] = [];
@@ -159,14 +186,118 @@ async function dribbble(): Promise<FoundJob[]> {
 async function jobspresso(roles: RoleId[]): Promise<FoundJob[]> {
   // Its feed returns 10 jobs per search, so search once per phrase for the roles you picked.
   const qs = [...new Set(roles.flatMap((r) => QUERIES[r]))];
-  const out: FoundJob[] = [];
-  for (const q of qs) {
+  return inBatches(qs, async (q) => {
+    const out: FoundJob[] = [];
     const xml = String(await get(`https://jobspresso.co/?feed=job_feed&search_keywords=${encodeURIComponent(q)}`, 'text'));
     for (const b of rssItems(xml)) out.push(make({ title: pickTag(b, 'title'), company: strip(pickTag(b, 'job_listing:company')), url: strip(pickTag(b, 'link')), board: 'Jobspresso',
       location: strip(pickTag(b, 'job_listing:location')), type: strip(pickTag(b, 'job_listing:job_category')), salary: '', posted: secs(strip(pickTag(b, 'pubDate'))), text: pickTag(b, 'description') }));
+    return out;
+  });
+}
+
+// ---------- More boards (added Dec 2026 for wider reach) ----------
+// Real Work From Anywhere lists only jobs open to every country, so each job counts as open to Nigeria.
+// Their terms: link each job to its own page as the feed gives it, and don't present yourself as their partner.
+const RWFA_FEEDS: Record<'design' | 'learn', string[]> = {
+  design: ['https://www.realworkfromanywhere.com/remote-design-jobs/rss.xml', 'https://www.realworkfromanywhere.com/remote-product-jobs/rss.xml'],
+  learn: ['https://www.realworkfromanywhere.com/remote-software-developer-jobs/rss.xml', 'https://www.realworkfromanywhere.com/remote-frontend-jobs/rss.xml'],
+};
+/** "Product Designer at Acme" or "Acme: Product Designer" → title and company. Exported for tests. */
+export function splitTitle(full: string, creator = ''): { title: string; company: string } {
+  const at = full.match(/^(.*?)\s+(?:at|@)\s+([^@]+)$/i);
+  if (at) return { title: at[1], company: at[2] };
+  const colon = full.match(/^([^:]{2,60}):\s+(.+)$/);
+  if (colon) return { title: colon[2], company: colon[1] };
+  return { title: full, company: creator };
+}
+async function rwfa(kind: 'design' | 'learn' = 'design'): Promise<FoundJob[]> {
+  const out: FoundJob[] = [];
+  for (const url of RWFA_FEEDS[kind]) {
+    const xml = String(await get(url, 'text'));
+    for (const b of rssItems(xml)) {
+      const { title, company } = splitTitle(strip(pickTag(b, 'title')), strip(pickTag(b, 'dc:creator') || pickTag(b, 'author')));
+      out.push(make({ title, company, url: strip(pickTag(b, 'link')), board: 'Real Work From Anywhere', location: 'Worldwide (work from anywhere)', type: '', salary: '',
+        posted: secs(strip(pickTag(b, 'pubDate'))), text: pickTag(b, 'description') || pickTag(b, 'content:encoded') }));
+    }
   }
   return out;
 }
+// Working Nomads: one public list of its newest remote jobs (fields: url, title, description, company_name, category_name, tags, location, pub_date).
+async function workingnomads(kind: 'design' | 'learn' = 'design'): Promise<FoundJob[]> {
+  const d: any = await get('https://workingnomads.com/api/exposed_jobs/');
+  const want = kind === 'design' ? /design|product/i : /develop|engineer|software|program/i;
+  return (Array.isArray(d) ? d : []).filter((j: any) => j && j.title && want.test(String(j.category_name || ''))).map((j: any) => make({ title: j.title, company: j.company_name || '', url: j.url,
+    board: 'Working Nomads', location: String(j.location || ''), type: '', salary: '', posted: secs(j.pub_date), text: `${Array.isArray(j.tags) ? j.tags.join(', ') : j.tags || ''} ${j.description || ''}` }));
+}
+// Jooble: a search API over many job sites. Each key belongs to one country site; JOOBLE_HOST picks it (default jooble.org).
+export const joobleReady = () => !!process.env.JOOBLE_API_KEY;
+async function jooble(queries: string[]): Promise<FoundJob[]> {
+  const key = process.env.JOOBLE_API_KEY; if (!key) return [];
+  const host = /^([a-z]{2}\.)?jooble\.org$/.test(process.env.JOOBLE_HOST || '') ? process.env.JOOBLE_HOST : 'jooble.org';
+  const out: FoundJob[] = [];
+  // The free key allows about 100 searches a day, so at most 6 searches per run.
+  for (const q of queries.slice(0, 6)) {
+    const res = await fetch(`https://${host}/api/${encodeURIComponent(key)}`, { method: 'POST', headers: { ...UA, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keywords: `${q} remote`, location: process.env.JOOBLE_LOCATION || 'Remote', page: 1 }), signal: AbortSignal.timeout(12_000), cache: 'no-store' });
+    if (!res.ok) throw new Error(`jooble ${res.status}`); // the key is never put in the message
+    const d: any = await res.json();
+    for (const j of d?.jobs || []) {
+      if (!/\bremote\b|anywhere|worldwide/i.test(`${j.title} ${j.location} ${j.snippet} ${j.type}`)) continue;
+      out.push(make({ title: j.title, company: j.company || '', url: j.link, board: 'Jooble', location: String(j.location || 'Remote'), type: String(j.type || ''),
+        salary: String(j.salary || ''), posted: secs(j.updated), text: `${j.snippet || ''} (listed by ${j.source || 'another site'})` }));
+    }
+  }
+  return out;
+}
+
+// ---------- Opportunities: beginner-friendly, paid software engineering roles ----------
+// LEARN (Opportunities): you are learning software engineering, so Autopilot also looks for paid internships,
+// apprenticeships, fellowships and junior developer roles you can do remotely from Nigeria. They are kept apart
+// from your design jobs (their own tab) and never written up as a designer application.
+const SE_WORDS = /\b(software|developer|engineer(ing)?|front[- ]?end|frontend|back[- ]?end|backend|full[- ]?stack|web dev\w*|programm\w*|coding|javascript|typescript|react|python|mobile dev\w*)\b/i;
+const BEGINNER = /\b(intern(ship)?s?|junior|jr\.?|entry[- ]level|graduate|new grad|trainee|apprentice(ship)?|fellow(ship)?|early[- ]career|associate software|bootcamp|residency)\b/i;
+const NOT_SE = /\b(sales|account|recruit\w*|marketing|support|success|hardware|electrical|mechanical|civil|chemical|nurse|teacher|tutor|data entry|seo|writer|qa tester only)\b/i;
+export const UNPAID = /\b(unpaid|volunteer(ing)?|no (pay|compensation|stipend)|without pay|commission[- ]only|equity[- ]only)\b/i;
+export const PAID_HINT = /\b(paid|stipend|salary|per (hour|month|year)|\/(hr|hour|month|mo|year|yr)|usd|\$\s?\d|€\s?\d|£\s?\d|₦\s?\d|ngn)\b/i;
+/** A remote beginner software role: right words in the title and not marked unpaid. Exported for tests. */
+export function isLearnRole(title: string, text = ''): boolean {
+  if (!SE_WORDS.test(title) || !BEGINNER.test(title) || NOT_SE.test(title)) return false;
+  return !UNPAID.test(`${title} ${text}`);
+}
+/** Higher for paid, worldwide, web and front-end roles (closest to your design work). */
+export function learnScore(j: FoundJob): number {
+  const t = `${j.title} ${j.text} ${j.salary}`;
+  let m = 62;
+  if (PAID_HINT.test(t) || j.salary) m += 12;
+  if (/\b(front[- ]?end|frontend|web|react|javascript|typescript|ui)\b/i.test(t)) m += 10;
+  if (/\b(intern(ship)?|apprentice(ship)?|trainee|fellow(ship)?|graduate)\b/i.test(j.title)) m += 6;
+  if (/\b(nigeria|africa|worldwide|anywhere)\b/i.test(j.location)) m += 6;
+  if (/\b(mentor(ship|ing)?|training|learn)\b/i.test(t)) m += 4;
+  return Math.min(98, m);
+}
+const LEARN_QUERIES = ['software engineering intern', 'software engineer internship', 'junior software engineer', 'junior frontend developer', 'graduate software engineer', 'apprentice software developer'];
+const himalayasLearn = () => inBatches(LEARN_QUERIES, himalayasSearch);
+async function remotiveLearn(): Promise<FoundJob[]> {
+  const d: any = await get('https://remotive.com/api/remote-jobs?category=software-dev');
+  return (d?.jobs || []).map((j: any) => make({ title: j.title, company: j.company_name, url: j.url, board: 'Remotive', location: String(j.candidate_required_location || ''),
+    type: String(j.job_type || '').replace(/_/g, ' '), salary: String(j.salary || ''), posted: secs(j.publication_date), text: j.description || '' }));
+}
+/** Where Opportunities are read from. Each reader returns every role it saw; isLearnRole picks the beginner ones. */
+export const LEARN_READERS: { id: string; label: string; open: 'board' | 'check'; read: () => Promise<FoundJob[]> }[] = [
+  { id: 'himalayas', label: 'Himalayas', open: 'board', read: himalayasLearn },
+  { id: 'remotive', label: 'Remotive', open: 'check', read: remotiveLearn },
+  { id: 'rwfa', label: 'Real Work From Anywhere', open: 'board', read: () => rwfa('learn') },
+  { id: 'workingnomads', label: 'Working Nomads', open: 'check', read: () => workingnomads('learn') },
+  { id: 'jooble', label: 'Jooble', open: 'check', read: () => jooble(LEARN_QUERIES) },
+];
+
+/** Paid programs for people starting out, open to applicants in Nigeria. Checked on their own pages in Dec 2026;
+ *  dates change every year, so each card sends you to the official page for this year's dates. */
+export const PROGRAMS = [
+  { name: 'Outreachy', pay: '$7,000 stipend for 3 months', who: 'Anyone 18+ anywhere in the world who faces under-representation in tech in their country. Students and non-students.', when: 'Two rounds a year: May to August and December to March. Applications open months before each round.', url: 'https://www.outreachy.org/apply/eligibility/' },
+  { name: 'Google Summer of Code', pay: 'Stipend paid by Google when you pass the evaluations', who: 'Students and people new to open source, 18+. Fully online.', when: '2027 contributor applications: March 15 to 30, 2027.', url: 'https://developers.google.com/open-source/gsoc/faq' },
+  { name: 'LFX Mentorship (Linux Foundation)', pay: 'Paid stipend for mentees', who: 'Beginners worldwide, working on open source projects with a mentor. Remote.', when: 'Several terms a year. Each project lists its own deadline.', url: 'https://mentorship.linuxfoundation.org' },
+] as const;
 
 // ---------- Hacker News "Who is hiring?" (monthly) ----------
 // LEARN: each top-level comment is one company's post. The first line is usually "Company | Role(s) | Location | Remote".
@@ -222,8 +353,14 @@ export function companyJobOpen(location: string): boolean {
   return /\bremote\b/.test(l) && !/\b(us|usa|united states|canada|uk|united kingdom|europe|eu|germany|france|spain|india|latam|apac|australia|americas?|north america|est|pst|cet)\b/.test(l);
 }
 
-export const READERS: Record<BoardId, (roles: RoleId[]) => Promise<FoundJob[]>> = { himalayas, jobicy: () => jobicy(), remoteok: () => remoteok(), wwr: () => wwr(), remotive: () => remotive(), dribbble: () => dribbble(), jobspresso, hn: () => hn() };
-export const MIN_GAP_HOURS: Record<BoardId, number> = { himalayas: 1, jobicy: 1, remoteok: 1, wwr: 1, remotive: 6, dribbble: 3, jobspresso: 3, hn: 12 };
+export const READERS: Record<BoardId, (roles: RoleId[]) => Promise<FoundJob[]>> = {
+  himalayas, rwfa: () => rwfa('design'), workingnomads: () => workingnomads('design'), jooble: (roles) => jooble([...new Set(roles.flatMap((r) => QUERIES[r]))]),
+  jobicy: () => jobicy(), remoteok: () => remoteok(), wwr: () => wwr(), remotive: () => remotive(), dribbble: () => dribbble(), jobspresso, hn: () => hn(),
+};
+// Real Work From Anywhere adds jobs once a day; Jooble's free key allows about 100 searches a day.
+export const MIN_GAP_HOURS: Record<BoardId, number> = { himalayas: 1, rwfa: 6, workingnomads: 3, jooble: 8, jobicy: 1, remoteok: 1, wwr: 1, remotive: 6, dribbble: 3, jobspresso: 3, hn: 12 };
+/** Boards whose jobs are all open to any country, so no location check is needed. */
+export const OPEN_BOARDS: BoardId[] = ['himalayas', 'rwfa'];
 export const MAX_AGE_DAYS = 30;
 
 /** One line under each job: who can apply, type, pay, level. */

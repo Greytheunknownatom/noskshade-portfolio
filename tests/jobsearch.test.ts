@@ -45,8 +45,8 @@ describe('who can apply', () => {
 
 describe('scoring', () => {
   const base: FoundJob = { title: 'Product Designer', company: 'Acme', url: 'https://x.test/1', board: 'Test', location: 'Worldwide', level: 'mid', roles: ['product'], type: '', salary: '', posted: 0, text: '' };
-  it('a matching role starts at 70 and skills add to it, up to 98', () => {
-    expect(scoreJob(base, [])).toBe(70);
+  it('a product role starts at 72 and skills add to it, up to 98', () => {
+    expect(scoreJob(base, [])).toBe(72);
     expect(scoreJob({ ...base, text: 'figma design system fintech mobile app ui/ux' }, ['figma', 'design system', 'fintech', 'mobile app', 'ui/ux'])).toBeGreaterThan(85);
     expect(scoreJob({ ...base, text: 'figma '.repeat(50) + ' nigeria fintech', location: 'Nigeria' }, Array(30).fill('figma'))).toBeLessThanOrEqual(98);
   });
@@ -74,9 +74,9 @@ describe('Jobs settings form only accepts its own fields', () => {
     f.set('skills', 'figma, fintech'); f.set('minMatch', '999'); f.set('role_product', 'on'); f.set('lvl_mid', 'on'); f.set('board_himalayas', 'on');
     f.set('boardRuns', '{"himalayas":"2099-01-01"}'); f.set('role', 'admin'); f.set('isAdmin', 'true'); f.set('role_hacker', 'on'); f.set('board_evil', 'on');
     const out = readJobsForm(f) as Record<string, unknown>;
-    expect(Object.keys(out).sort()).toEqual(['aiTools', 'availability', 'background', 'boards', 'cvName', 'levels', 'linkedin', 'minMatch', 'notice', 'postalAddress', 'roles', 'salary', 'signature', 'skills']);
+    expect(Object.keys(out).sort()).toEqual(['aiTools', 'availability', 'background', 'boards', 'cvName', 'learn', 'levels', 'linkedin', 'minMatch', 'notice', 'postalAddress', 'roles', 'salary', 'signature', 'skills']);
     expect(out.minMatch).toBe(95);
-    expect(Object.keys(out.roles as object)).toEqual(['product', 'engineer', 'brand', 'systems']);
+    expect(Object.keys(out.roles as object)).toEqual(['product', 'engineer', 'brand', 'systems', 'visual']);
     expect(Object.keys(out.boards as object)).not.toContain('evil');
     const merged = mergeSettings({ ...out } as never);
     expect(merged.boardRuns).toEqual({});

@@ -17,9 +17,9 @@ export const CHANNELS = [
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
 // Job search: which design roles, levels and job boards to use (labels live in jobsearch.ts).
-export const ROLE_IDS = ['product', 'engineer', 'brand', 'systems'] as const;
+export const ROLE_IDS = ['product', 'engineer', 'brand', 'systems', 'visual'] as const;
 export const JOB_LEVEL_IDS = ['junior', 'mid', 'senior', 'lead'] as const;
-export const BOARD_IDS = ['himalayas', 'jobicy', 'remoteok', 'wwr', 'remotive', 'dribbble', 'jobspresso', 'hn'] as const;
+export const BOARD_IDS = ['himalayas', 'rwfa', 'workingnomads', 'jooble', 'jobicy', 'remoteok', 'remotive', 'dribbble', 'jobspresso', 'hn', 'wwr'] as const;
 
 export interface APSettings {
   tone: number; avoid: string; perWeek: number; days: Record<string, boolean>; postTime: string; utcOffsetHours: number;
@@ -29,6 +29,8 @@ export interface APSettings {
   privacy: Record<string, 'share' | 'blur' | 'never'>; // item key → how it may be posted
   roles: Record<string, boolean>; levels: Record<string, boolean>; boards: Record<string, boolean>;
   boardRuns: Record<string, string>; // when each board was last read (set by the search itself, never by a form)
+  boardStats: Record<string, { read: number; kept: number; at: string }>; // what the last read found (search only, never a form)
+  learn: boolean; // look for Opportunities (beginner software engineering roles)
   // Applying and pitching: your own answers, used as they are (Autopilot never makes these up).
   salary: string; notice: string; availability: string; linkedin: string; postalAddress: string; cvName: string;
   aiTools: string; background: string;
@@ -43,10 +45,10 @@ export const DEFAULT_SETTINGS: APSettings = {
   pitchFmt: 0, pitchChan: 0,
   skills: ['product designer', 'ui/ux', 'ux designer', 'ui designer', 'design system', 'brand identity', 'brand designer', 'web designer', 'figma', 'fintech', 'edtech', 'mobile app', 'product design'],
   minMatch: 60, signature: 'Philip Nosike, Product Designer', privacy: {},
-  roles: { product: true, engineer: true, brand: true, systems: true },
+  roles: { product: true, engineer: true, brand: true, systems: true, visual: false },
   levels: { junior: false, mid: true, senior: true, lead: true },
-  boards: { himalayas: true, jobicy: true, remoteok: true, wwr: true, remotive: true, dribbble: true, jobspresso: true, hn: true },
-  boardRuns: {},
+  boards: { himalayas: true, rwfa: true, workingnomads: true, jooble: true, jobicy: true, remoteok: true, remotive: true, dribbble: true, jobspresso: true, hn: true, wwr: false },
+  boardRuns: {}, boardStats: {}, learn: true,
   salary: '', notice: '', availability: 'Remote, West Africa Time (UTC+1)', linkedin: 'https://www.linkedin.com/in/philipnosike',
   postalAddress: '', cvName: 'Philip-Nosike-CV.pdf',
   aiTools: '', background: '',
@@ -64,11 +66,13 @@ export function mergeSettings(saved: Partial<APSettings> | null | undefined): AP
     levels: { ...DEFAULT_SETTINGS.levels, ...(s.levels || {}) },
     boards: { ...DEFAULT_SETTINGS.boards, ...(s.boards || {}) },
     boardRuns: { ...(s.boardRuns || {}) },
+    boardStats: { ...(s.boardStats || {}) },
+    learn: s.learn !== false,
   };
 }
 
 /** The Jobs settings form. Only these named fields are read; anything else sent with the form (boardRuns, privacy…) is ignored. */
-export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, 'skills' | 'minMatch' | 'signature' | 'roles' | 'levels' | 'boards' | 'salary' | 'notice' | 'availability' | 'linkedin' | 'postalAddress' | 'cvName' | 'aiTools' | 'background'> {
+export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, 'skills' | 'minMatch' | 'signature' | 'roles' | 'levels' | 'boards' | 'learn' | 'salary' | 'notice' | 'availability' | 'linkedin' | 'postalAddress' | 'cvName' | 'aiTools' | 'background'> {
   const line = (k: string, max: number) => String(f.get(k) ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
   const link = line('linkedin', 200);
   const cv = line('cvName', 80).replace(/[^\w .-]/g, '');
@@ -85,6 +89,7 @@ export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, '
     roles: Object.fromEntries(ROLE_IDS.map((r) => [r, f.get('role_' + r) === 'on'])),
     levels: Object.fromEntries(JOB_LEVEL_IDS.map((l) => [l, f.get('lvl_' + l) === 'on'])),
     boards: Object.fromEntries(BOARD_IDS.map((b) => [b, f.get('board_' + b) === 'on'])),
+    learn: f.get('learn') === 'on',
   };
 }
 

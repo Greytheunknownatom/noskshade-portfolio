@@ -21,7 +21,7 @@ const done = () => revalidatePath(PATH, 'layout');
 const log = (a: Auth, s: string) => db.log(a, s).catch(() => {});
 
 export type RunResult = { ok: boolean; message: string; at: number } | null;
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const plural = (n: number, w: string) => `${n} ${n === 1 ? w : w.endsWith('y') ? w.slice(0, -1) + 'ies' : w + 's'}`;
 // The two big buttons report back what happened, so the page can show it.
 export async function generateAction(_: RunResult): Promise<RunResult> {
   try {
@@ -33,7 +33,7 @@ export async function generateForAction(f: FormData) { const a = await auth(); a
 export async function scanAction(_: RunResult): Promise<RunResult> {
   try {
     const a = await auth(); const r = await engine.scan(a); done();
-    const found = r.jobs || r.leads ? `Done: found ${plural(r.leads, 'client')} and ${plural(r.jobs, 'job')}.` : 'Done: nothing new this time.';
+    const found = r.jobs || r.leads || r.opps ? `Done: found ${plural(r.leads, 'client')}, ${plural(r.jobs, 'job')} and ${plural(r.opps, 'opportunity')}.` : 'Done: nothing new this time.';
     const hint = r.failed.length ? ` Couldn't read: ${r.failed.slice(0, 4).join(', ')}. It will try again next time.` : r.boards === 0 && r.sources === 0 ? ' The job boards were read recently; they are read again within a few hours.' : '';
     return { ok: true, at: Date.now(), message: found + hint };
   } catch (e) { return { ok: false, at: Date.now(), message: `Couldn't search: ${(e as Error).message.slice(0, 160)}` }; }
@@ -68,6 +68,7 @@ export async function jobAction(f: FormData) {
   else if (op === 'skip') await db.update(a, 'ap_jobs', i, { status: 'skipped' });
   else if (op === 'applied') await db.update(a, 'ap_jobs', i, { status: 'applied' });
   else if (op === 'save') await db.update(a, 'ap_jobs', i, { cover: txt(f, 'cover', 4000), subject: txt(f, 'subject', 200) });
+  else if (op === 'notes') await db.update(a, 'ap_jobs', i, { notes: txt(f, 'notes', 2000) });
   done();
 }
 

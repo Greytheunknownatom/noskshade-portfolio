@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getSession, canRefresh, supabaseOn } from '@/lib/admin/auth';
 import { logoutAction } from '../actions';
 import AdminNav from './AdminNav';
+import MobileMenu from './MobileMenu';
 import Icon from './Icon';
 import s from '../admin.module.css';
 
@@ -13,19 +14,25 @@ export const metadata: Metadata = { title: 'Admin', robots: { index: false, foll
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session) redirect((await canRefresh()) ? '/admin/refresh' : '/admin/login');
+  const brand = <div className={s.brand}><span className={s.brandMark}>PN</span>Noskshade</div>;
+  const foot = (
+    <div className={s.sideFoot}>
+      <span>{session.email}</span>
+      <span className={s.conn}><i />{supabaseOn ? 'Connected to Supabase' : 'Local mode (files in /content)'}</span>
+      <a href="/" target="_blank" className={s.sideLink}><Icon name="external" size={15} />View site</a>
+      <form action={logoutAction}><button className={`${s.btn} ${s.ghost} ${s.small}`}><Icon name="logout" size={15} />Sign out</button></form>
+    </div>
+  );
+  // Wide screens: the side menu. Phones and small tablets: a top bar with a Menu button (MobileMenu).
   return (
     <div className={s.shell}>
-      <aside className={s.side}>
-        <div className={s.brand}><span className={s.brandMark}>PN</span>Noskshade</div>
+      <aside className={s.side} aria-label="Admin">
+        {brand}
         <AdminNav />
-        <div className={s.sideFoot}>
-          <span>{session.email}</span>
-          <span className={s.conn}><i />{supabaseOn ? 'Connected to Supabase' : 'Local mode (files in /content)'}</span>
-          <a href="/" target="_blank" className={s.sideLink}><Icon name="external" size={15} />View site</a>
-          <form action={logoutAction}><button className={`${s.btn} ${s.ghost} ${s.small}`}><Icon name="logout" size={15} />Sign out</button></form>
-        </div>
+        {foot}
       </aside>
-      <main className={s.main}>{children}</main>
+      <MobileMenu brand={brand}><AdminNav />{foot}</MobileMenu>
+      <main id="admin-main" className={s.main}>{children}</main>
     </div>
   );
 }

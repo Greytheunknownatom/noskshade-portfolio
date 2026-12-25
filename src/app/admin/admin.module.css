@@ -82,11 +82,8 @@ textarea.input { height: auto; min-height: 90px; padding: 12px 14px; line-height
 
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }
-  .side { position: relative; height: auto; flex-direction: row; flex-wrap: wrap; padding: 12px; }
-  .brand { padding: 4px 10px; width: 100%; }
-  .sideFoot { display: none; }
-  .nav { flex-direction: row; flex-wrap: wrap; }
-  .navLink { height: 38px; font-size: 13px; }
+  .side { display: none; }
+  .mobileBar { display: flex; }
   .main { padding: 22px 16px 104px; }
   .form { grid-template-columns: 1fr; }
   .sticky { position: relative; top: 0; }
@@ -142,3 +139,25 @@ select.input, .status, .blockType { appearance: none; -webkit-appearance: none; 
 @keyframes skelIn { from { opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .skel, .navSpin { animation: none; } }
+
+/* Mobile menu (phones and small tablets): a top bar with a Menu button that slides the side menu in. */
+.mobileBar { display: none; position: sticky; top: 0; z-index: 40; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
+  background: rgba(255,255,255,0.86); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(12,29,61,0.08); }
+.mobileBrand .brand { padding: 0; }
+.menuBtn, .closeBtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 14px; border: 1px solid rgba(12,29,61,0.12);
+  background: #fff; color: #0c1d3d; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.closeBtn { padding: 0; }
+.menuBtn:focus-visible, .closeBtn:focus-visible, .navLink:focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+.scrim { position: fixed; inset: 0; z-index: 50; background: rgba(12,29,61,0.38); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.scrimOn { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; width: min(320px, 86vw); display: flex; flex-direction: column; background: #f8fafc;
+  box-shadow: 12px 0 40px rgba(12,29,61,0.18); transform: translateX(-104%); transition: transform .22s ease; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+.drawerOn { transform: none; }
+.drawer[hidden] { display: flex; visibility: hidden; }
+.drawerOn[hidden] { visibility: visible; }
+.drawerHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 10px; border-bottom: 1px solid rgba(12,29,61,0.08); }
+.drawerHead .brand { padding: 0; }
+.drawerBody { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 12px; }
+.drawerBody .navLink { height: 48px; font-size: 15px; }
+.drawerBody .sideFoot { display: flex; margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .drawer, .scrim { transition: none; } }

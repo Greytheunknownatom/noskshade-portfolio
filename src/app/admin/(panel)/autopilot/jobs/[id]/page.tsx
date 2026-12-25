@@ -4,7 +4,7 @@ import { db } from '@/lib/autopilot/db';
 import { similarKey, pickCaseStudy } from '@/lib/autopilot/apply';
 import { getSettings } from '@/lib/autopilot/engine';
 import { loadItems } from '@/lib/autopilot/content';
-import { JobDetail, jobView } from '../../items';
+import { JobDetail, OppDetail, jobView, oppView } from '../../items';
 
 // One job, with everything needed to apply. Only an id that looks like an id is used.
 export default async function JobPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string }> }) {
@@ -14,6 +14,8 @@ export default async function JobPage({ params, searchParams }: { params: Promis
   const a = { token: session.token };
   const j = await db.get(a, 'ap_jobs', id).catch(() => null);
   if (!j) notFound();
+  // An Opportunity (beginner software role) has its own simpler page and goes back to the Opportunities tab.
+  if (j.track === 'learn') return <OppDetail j={j} back={`/admin/autopilot?tab=opps&view=${oppView(String(sp.from || '').replace(/^opps-/, ''))}#j-${j.id}`} />;
   const [list, st, items] = await Promise.all([
     db.list(a, 'ap_jobs', { company: j.company || '' }, { select: 'id,title,company,status', limit: 50 }).catch(() => []),
     getSettings(a), loadItems(a).catch(() => []),

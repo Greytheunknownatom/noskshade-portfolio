@@ -146,6 +146,27 @@ begin
           end;
         end if;
 
+        -- 33-35. Opportunities (needs update-22): only the search decides which list a job is in.
+        if exists (select 1 from information_schema.columns where table_name = 'ap_jobs' and column_name = 'track') then
+          declare jid uuid; t text;
+          begin
+            insert into public.ap_jobs (title, company, source_url, track) values ('security check', 'check', 'https://check.invalid/' || gen_random_uuid(), 'design') returning id into jid;
+            begin set local role authenticated; update public.ap_jobs set track = 'learn' where id = jid; get diagnostics c = row_count; ok := c > 0;
+            exception when others then ok := false; end; reset role;
+            insert into _r values (33, 'Your admin login moves a design job into Opportunities', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+            begin set local role authenticated; update public.ap_jobs set notes = 'check', status = 'applied', role = 'admin' where id = jid; ok := true;
+            exception when others then ok := false; end; reset role;
+            select track into t from public.ap_jobs where id = jid;
+            insert into _r values (34, 'Your admin login sneaks an extra field into a job update', case when ok then 'FAIL: allowed' when t = 'design' then 'PASS: blocked, job unchanged' else 'FAIL: job changed' end);
+            begin set local role authenticated; update public.ap_jobs set notes = 'check', status = 'applied' where id = jid; get diagnostics c = row_count; ok := c > 0;
+            exception when others then ok := false; end; reset role;
+            insert into _r values (35, 'Your admin login saves notes and marks an Opportunity applied', case when ok then 'PASS: allowed' else 'FAIL: blocked (I applied would break)' end);
+            begin insert into public.ap_jobs (title, company, source_url, track) values ('security check', 'check', 'https://check.invalid/x' || gen_random_uuid(), 'admin'); ok := true;
+            exception when others then ok := false; end;
+            insert into _r values (36, 'A job is saved into a list that doesn''t exist', case when ok then 'FAIL: allowed' else 'PASS: blocked' end);
+          end;
+        end if;
+
         perform set_config('request.jwt.claims', '', true);
       end if;
 

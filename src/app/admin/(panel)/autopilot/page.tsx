@@ -2,13 +2,13 @@ import Link from 'next/link';
 import { requireSessionForPage } from '@/lib/admin/page';
 import { autopilotReady, db, type Row } from '@/lib/autopilot/db';
 import { getSettings, sendingReady } from '@/lib/autopilot/engine';
-import { JobRow, LeadRow, Pill, Hidden, when, groupSimilar, inJobView, inLeadView, jobView, leadView, isOpen, JOB_VIEWS, LEAD_VIEWS } from './items';
+import { JobRow, LeadRow, OppsTab, Pill, Hidden, when, groupSimilar, inJobView, inLeadView, jobView, leadView, oppView, isOpen, JOB_VIEWS, LEAD_VIEWS } from './items';
 import { unfitOf } from '@/lib/autopilot/engine';
 import { loadItems } from '@/lib/autopilot/content';
 import { aiProvider } from '@/lib/autopilot/ai';
 import { canPublish } from '@/lib/autopilot/platforms';
 import { PLATFORMS, TONES, LEVELS, CHANNELS, DAYS, LIMITS, type APSettings } from '@/lib/autopilot/defaults';
-import { ROLE_GROUPS, LEVEL_IDS, LEVEL_LABEL, BOARDS } from '@/lib/autopilot/jobsearch';
+import { ROLE_GROUPS, LEVEL_IDS, LEVEL_LABEL, BOARDS, joobleReady } from '@/lib/autopilot/jobsearch';
 import * as A from './actions';
 import { Submit, RunPanel, SectionForm, ResultForm } from './ui';
 import CopyButton from '../enquiries/CopyButton';
@@ -38,21 +38,23 @@ const SECTIONS = [['schedule', 'Schedule', 'calendar'], ['permissions', 'What it
 export default async function Autopilot({ searchParams }: { searchParams: Promise<{ tab?: string; sec?: string; view?: string }> }) {
   const session = await requireSessionForPage();
   const sp = await searchParams;
-  const tab = ['posts', 'leads', 'jobs', 'settings'].includes(sp.tab || '') ? sp.tab! : 'posts';
+  const tab = ['posts', 'leads', 'jobs', 'opps', 'settings'].includes(sp.tab || '') ? sp.tab! : 'posts';
   if (!autopilotReady) return <div className={u.empty}><b>Autopilot needs your Supabase connection</b><p>Add the Supabase settings to your host (see AUTOPILOT.md), then deploy again.</p></div>;
   const a = { token: session.token };
-  let posts: Row[] = [], leads: Row[] = [], jobs: Row[] = [], sources: Row[] = [], activity: Row[] = [], st: APSettings;
+  let posts: Row[] = [], leads: Row[] = [], allJobs: Row[] = [], sources: Row[] = [], activity: Row[] = [], st: APSettings;
   try {
     // Everything the page needs, fetched at the same time.
-    [posts, leads, jobs, sources, activity, st] = await Promise.all([
-      db.list(a, 'ap_posts', {}, { order: 'scheduled_for.asc', limit: 300 }), db.list(a, 'ap_leads', {}, { order: 'created_at.desc', limit: 60 }),
-      db.list(a, 'ap_jobs', {}, { order: 'match.desc', limit: 60 }), db.list(a, 'ap_sources', {}), db.list(a, 'ap_activity', {}, { order: 'at.desc', limit: 6 }),
+    [posts, leads, allJobs, sources, activity, st] = await Promise.all([
+      db.list(a, 'ap_posts', {}, { order: 'scheduled_for.asc', limit: 300 }), db.list(a, 'ap_leads', {}, { order: 'created_at.desc', limit: 150 }),
+      db.list(a, 'ap_jobs', {}, { order: 'match.desc', limit: 400 }), db.list(a, 'ap_sources', {}), db.list(a, 'ap_activity', {}, { order: 'at.desc', limit: 6 }),
       getSettings(a),
     ]);
   } catch (e) {
     return <div className={u.empty}><b>One step left</b><p>The Autopilot tables aren’t in your database yet. In Supabase open SQL Editor, paste supabase/update-4-autopilot.sql and press Run. ({String((e as Error).message || e).slice(0, 120)})</p></div>;
   }
 
+  // Design jobs and Opportunities (beginner software roles) share one table; `track` says which list each is in.
+  const jobs = allJobs.filter((j) => j.track !== 'learn'), opps = allJobs.filter((j) => j.track === 'learn');
   const live = posts.filter((p) => !p.deleted_at && p.status !== 'rejected');
   const pending = live.filter((p) => p.status === 'pending');
   const queued = live.filter((p) => ['scheduled', 'prepared', 'failed'].includes(p.status));
@@ -62,12 +64,13 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
   const pv = postView(sp.view);
   const postCount: Record<PostView, number> = { all: pending.length + queued.length + done.length, waiting: pending.length, approved: queued.length, posted: done.length, deleted: binned.length };
   const newLeads = leads.filter((l) => l.status === 'new').length, newJobs = jobs.filter((j) => j.status === 'new').length;
-  const jv = jobView(sp.view), lv = leadView(sp.view);
+  const jv = jobView(sp.view), lv = leadView(sp.view), ov = oppView(sp.view);
+  const newOpps = opps.filter((j) => j.status === 'new').length;
   const jobsShown = groupSimilar(jobs.filter((j) => inJobView(j, jv))), leadsShown = leads.filter((l) => inLeadView(l, lv));
   const jobsYours = jobs.filter((j) => isOpen(j) && j.apply_method !== 'email').length, leadsYours = leads.filter((l) => isOpen(l) && l.contact_method !== 'email').length;
   const unfitCount = jobs.filter((j) => isOpen(j) && unfitOf(j)).length;
   const link = (t: string) => `/admin/autopilot?tab=${t}`;
-  const TABS: [string, string, string, number][] = [['posts', 'Posts', 'pen', pending.length], ['leads', 'Clients', 'users', newLeads], ['jobs', 'Jobs', 'briefcase', newJobs], ['settings', 'Settings', 'shield', 0]];
+  const TABS: [string, string, string, number][] = [['posts', 'Posts', 'pen', pending.length], ['leads', 'Clients', 'users', newLeads], ['jobs', 'Jobs', 'briefcase', newJobs], ['opps', 'Opportunities', 'grad', newOpps], ['settings', 'Settings', 'shield', 0]];
 
   return (
     <>
@@ -123,6 +126,8 @@ export default async function Autopilot({ searchParams }: { searchParams: Promis
           <nav className={u.views} aria-label="Show jobs">{JOB_VIEWS.map(([k, label]) => { const n = groupSimilar(jobs.filter((j) => inJobView(j, k))).length; return <Link key={k} href={`/admin/autopilot?tab=jobs&view=${k}`} className={`${u.view} ${jv === k ? u.viewOn : ''}`} aria-current={jv === k ? 'page' : undefined} scroll={false}>{label}<span>{n}</span></Link>; })}</nav>
           {jobsShown.length ? <div className={u.rows}>{jobsShown.map((j) => <JobRow key={j.id} j={j} view={jv} />)}</div> : <div className={u.empty}><b>Nothing here</b><p>Try another filter above.</p></div>}
         </>)}
+
+      {tab === 'opps' && <OppsTab opps={opps} view={ov} learnOn={st.learn} />}
 
       {tab === 'settings' && <Settings st={st} sources={sources} a={a} sec={SECTIONS.some(([k]) => k === sp.sec) ? sp.sec! : 'schedule'} />}
     </>
@@ -221,9 +226,11 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
               <div className={u.opts}>{ROLE_GROUPS.map((r) => <label key={r.id} className={u.opt}><input type="checkbox" name={'role_' + r.id} defaultChecked={st.roles[r.id]} /><b>{r.label}</b><span>{r.hint}</span></label>)}</div></div>
             <div className={u.q}><b>Levels</b>
               <div className={u.chips}>{LEVEL_IDS.map((l) => <label key={l} className={u.chip}><input type="checkbox" name={'lvl_' + l} defaultChecked={st.levels[l]} />{LEVEL_LABEL[l]}</label>)}</div></div>
-            <div className={u.q}><b>Job boards</b><small>Read through the public APIs and feeds each board publishes. Every job links back to its board.</small>
-              <div className={u.opts}>{BOARDS.map((b) => <label key={b.id} className={u.opt}><input type="checkbox" name={'board_' + b.id} defaultChecked={st.boards[b.id]} /><b>{b.label}</b><span>{b.note}{st.boardRuns[b.id] ? ` Last read ${new Date(st.boardRuns[b.id]).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : ''}</span></label>)}</div></div>
-            <label className={u.q}><b>Your skills</b><small>Separate with commas. A matching role starts at 70%; each skill the job mentions adds more.</small><textarea className={u.input} name="skills" rows={3} defaultValue={st.skills.join(', ')} /></label>
+            <div className={u.q}><b>Job boards</b><small>Read through the public APIs and feeds each board publishes. Every job links back to its board. Under each board: how many jobs it had last time and how many passed your filters.</small>
+              <div className={u.opts}>{BOARDS.map((b) => { const stat = st.boardStats[b.id]; const noKey = b.id === 'jooble' && !joobleReady(); return <label key={b.id} className={u.opt}><input type="checkbox" name={'board_' + b.id} defaultChecked={st.boards[b.id]} /><b>{b.label}</b><span>{b.note}{noKey ? ' No key added yet, so it is skipped.' : ''}{st.boardRuns[b.id] ? ` Last read ${new Date(st.boardRuns[b.id]).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : ''}{stat ? <span className={u.boardStat}>Last time: {stat.read} found, {stat.kept} new and matching</span> : null}</span></label>; })}</div></div>
+            <div className={u.q}><b>Opportunities</b><small>Paid beginner software engineering roles (internships, apprenticeships, fellowships, junior roles) for your move into code. They show under their own tab.</small>
+              <div className={u.opts}><label className={u.opt}><input type="checkbox" name="learn" defaultChecked={st.learn} /><b>Look for Opportunities</b><span>Checked every 6 hours on Himalayas, Remotive, Real Work From Anywhere and Working Nomads (and Jooble with a key). Unpaid roles are left out.</span></label></div></div>
+            <label className={u.q}><b>Your skills</b><small>Separate with commas. Product design roles start highest and graphic roles lowest; each skill a job mentions adds a little, more when it is in the title.</small><textarea className={u.input} name="skills" rows={3} defaultValue={st.skills.join(', ')} /></label>
             <div className={u.q}><b>Only keep jobs that match at least</b>
               <div className={u.chips}>{[40, 50, 60, 70, 80].map((n) => <label key={n} className={`${u.chip} ${u.num}`}><input type="radio" name="minMatch" value={n} defaultChecked={st.minMatch === n || (n === 60 && ![40, 50, 60, 70, 80].includes(st.minMatch))} />{n}%</label>)}</div></div>
             <label className={u.q}><b>Sign-off</b><input className={u.input} name="signature" defaultValue={st.signature} /></label>
@@ -242,7 +249,7 @@ async function Settings({ st, sources, a, sec }: { st: APSettings; sources: Row[
         {sec === 'privacy' && <Privacy st={st} a={a} />}
 
         {sec === 'sources' && (<>
-          <Head icon="rss" title="Where Autopilot looks" text="Seven job boards are already built in and searched automatically (Settings → Jobs). Add more here: a company’s careers page on Greenhouse, Lever or Ashby (e.g. https://jobs.lever.co/company), or any RSS or Atom feed. No scraping and no logins. Briefs from your Services page are always included." />
+          <Head icon="rss" title="Where Autopilot looks" text="Eleven job boards are built in and searched automatically (Settings → Jobs). Add more here: a company’s careers page on Greenhouse, Lever or Ashby (e.g. https://jobs.lever.co/company), or any RSS or Atom feed. No scraping and no logins. Briefs from your Services page are always included." />
           <div className={u.secForm}>
             {sources.length === 0 && <div className={u.now}>Nothing added yet. Paste a company’s careers page (Greenhouse, Lever or Ashby) or an RSS feed below.</div>}
             {sources.map((x) => <div key={x.id} className={u.srcRow}><span className={u.pill} style={{ background: x.kind === 'jobs' ? '#16a34a1a' : '#6366f11a', color: x.kind === 'jobs' ? '#15803d' : '#4f46e5' }}>{x.kind === 'jobs' ? 'Jobs' : 'Clients'}</span><span title={x.url}>{x.label || x.url}</span><form action={A.removeSourceAction}><Hidden id={x.id} /><Submit small kind="danger" pending="Removing…">Remove</Submit></form></div>)}

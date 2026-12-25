@@ -13,7 +13,8 @@ import { canPublish, publish } from './platforms';
 import { toPurge, remindersDue, reminderEmail } from './trash';
 import { SITE_URL } from '../site';
 import { ROLE_IDS, BOARD_IDS } from './defaults';
-import { BOARDS, READERS, MIN_GAP_HOURS, MAX_AGE_DAYS, openToNigeria, companyBoard, readCompanyBoard, companyJobOpen, rolesOf, levelOf, scoreJob, summary, type FoundJob } from './jobsearch';
+import { BOARDS, READERS, MIN_GAP_HOURS, MAX_AGE_DAYS, OPEN_BOARDS, LEARN_READERS, openToNigeria, companyBoard, readCompanyBoard, companyJobOpen, rolesOf, levelOf, scoreJob, summary, isLearnRole, learnScore, joobleReady, PAID_HINT, type FoundJob } from './jobsearch';
+import { leadBrief, MIN_LEAD_FIT } from './leadbrief';
 
 // LEARN (Autopilot): the brain. Four jobs, all safe by default:
 //  1. generate()  - turn your published posts and case studies into drafts, spread across the week
@@ -218,16 +219,24 @@ function parseFeed(xml: string) {
   return out.filter((x) => x.title && x.link);
 }
 // Startups that just raised money (a new round usually means hiring, design included). Public news feeds only.
+// LEARN (wider client search): Africa-first tech news (TechCabal, Techpoint Africa, Disrupt Africa) plus global startup
+// news (TechCrunch, Crunchbase News, EU-Startups, Tech.eu). A feed that fails is skipped and named in the activity log.
 const FUNDING_FEEDS = [
   { url: 'https://techcrunch.com/category/startups/feed/', source: 'TechCrunch' },
   { url: 'https://techcabal.com/feed/', source: 'TechCabal' },
+  { url: 'https://techpoint.africa/feed/', source: 'Techpoint Africa' },
+  { url: 'https://disrupt-africa.com/feed/', source: 'Disrupt Africa' },
+  { url: 'https://news.crunchbase.com/feed/', source: 'Crunchbase News' },
+  { url: 'https://www.eu-startups.com/feed/', source: 'EU-Startups' },
+  { url: 'https://tech.eu/feed/', source: 'Tech.eu' },
 ];
-const RAISE = /^(.*?)\s+(?:raises?|raised|secures?|bags?|lands?|closes?|nabs?|snags?)\b[^.]*?\$\s?[\d.]+\s?(?:m|million|k|b|billion)\b/i;
+const RAISE = /^(.*?)\s+(?:raises?|raised|secures?|bags?|lands?|closes?|nabs?|snags?|gets|picks up|scores|attracts|announces)\b[^.]*?(?:\$|€|£|₦|usd\s?)\s?[\d.,]+\s?(?:m|mn|million|k|b|bn|billion)\b/i;
 async function readFunding() {
   const out: { company: string; title: string; link: string; source: string }[] = [];
+  const failed: string[] = [];
   await Promise.all(FUNDING_FEEDS.map(async (f) => {
-    const r = await fetch(f.url, { headers: { 'User-Agent': 'NoskshadeAutopilot/1.0 (+' + SITE_URL + ')' }, signal: AbortSignal.timeout(10_000) });
-    if (!r.ok) throw new Error(`${f.source} ${r.status}`);
+    const r = await fetch(f.url, { headers: { 'User-Agent': 'NoskshadeAutopilot/1.0 (+' + SITE_URL + ')' }, signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    if (!r || !r.ok) { failed.push(`${f.source}${r ? ' ' + r.status : ''}`); return; }
     for (const it of parseFeed(await r.text()).slice(0, 40)) {
       const t = it.title.replace(/&#8217;|&rsquo;/g, '’');
       const m = RAISE.exec(t);
@@ -236,7 +245,8 @@ async function readFunding() {
       out.push({ company: company || t.slice(0, 60), title: t, link: it.link, source: f.source });
     }
   }));
-  return out;
+  if (failed.length === FUNDING_FEEDS.length) throw new Error('no news feed could be read');
+  return Object.assign(out, { failed });
 }
 
 const score = (text: string, skills: string[]) => {
@@ -255,38 +265,71 @@ export async function scan(a: Auth) {
   const roles = ROLE_IDS.filter((r) => s.roles[r]);
   const seen = new Set(known.map((j) => `${String(j.title).toLowerCase()}|${String(j.company).toLowerCase()}`));
   const oldest = Date.now() / 1000 - MAX_AGE_DAYS * 86400;
-  const keep = (j: FoundJob, open: boolean) => {
-    if (!j.url || !j.title || !j.roles.some((r) => s.roles[r]) || !s.levels[j.level] || !open) return;
+  // LEARN (what each board found): every board's jobs are counted at each check, so Settings → Jobs can show
+  // "read 120, kept 9" per board. A board that keeps nothing for days is worth switching off.
+  const stats: Record<string, { read: number; kept: number; at: string }> = {};
+  const count = (b: string, k: 'read' | 'kept', n = 1) => { (stats[b] ||= { read: 0, kept: 0, at: new Date().toISOString() })[k] += n; };
+  const keep = (j: FoundJob, open: boolean, board?: string): boolean => {
+    if (!j.url || !j.title || !j.roles.some((r) => s.roles[r]) || !s.levels[j.level] || !open) return false;
     // Remote roles you can take from Nigeria only: not hybrid or on-site, not "US citizens only" in the description.
-    if (unfitReason({ title: j.title, location: j.location, type: j.type, text: j.text })) return;
-    if (j.posted && j.posted < oldest) return;
+    if (unfitReason({ title: j.title, location: j.location, type: j.type, text: j.text })) return false;
+    if (j.posted && j.posted < oldest) return false;
     const key = `${j.title.toLowerCase()}|${j.company.toLowerCase()}`;
-    if (haveJobs.has(j.url) || seen.has(key)) return; // same job from two boards counts once
-    const m = scoreJob(j, s.skills); if (m < s.minMatch) return;
+    if (haveJobs.has(j.url) || seen.has(key)) return false; // same job from two boards counts once
+    const m = scoreJob(j, s.skills); if (m < s.minMatch) return false;
     haveJobs.add(j.url); seen.add(key);
+    if (board) count(board, 'kept');
     // Where to apply: an address only if the listing itself gives one; otherwise you apply on the listing's own page.
     const to = findApplyEmail(j.text);
     newJobs.push({ title: j.title, company: j.company, match: m, source_url: j.url, source: j.board, description: `${summary(j)}\n\n${j.text}`.slice(0, 1800), apply_method: to ? 'email' : 'form', apply_email: to, apply_url: j.url, job_type: isContractRole(`${j.type} ${j.title}`) ? 'contract' : '', history: hist([], `Found on ${j.board}${to ? ' · apply by email' : ' · apply on their site'}`) });
+    return true;
   };
 
   // 1. The built-in job boards (each read no more often than it asks).
   const runs = { ...s.boardRuns }; const now = Date.now();
-  const due = roles.length ? BOARD_IDS.filter((b) => s.boards[b] && now - Date.parse(runs[b] || '1970-01-01') >= MIN_GAP_HOURS[b] * 3600_000) : [];
-  await Promise.all(due.map(async (b) => {
+  const due = roles.length ? BOARD_IDS.filter((b) => s.boards[b] && (b !== 'jooble' || joobleReady()) && now - Date.parse(runs[b] || '1970-01-01') >= MIN_GAP_HOURS[b] * 3600_000) : [];
+  const designBoards = Promise.all(due.map(async (b) => {
     try {
       const list = await READERS[b](roles);
-      runs[b] = new Date().toISOString();
-      // Himalayas was asked only for jobs open to Nigeria; the others are checked here.
-      list.forEach((j) => keep(j, b === 'himalayas' || openToNigeria(j.location)));
+      runs[b] = new Date().toISOString(); count(b, 'read', list.length);
+      // Himalayas is asked only for jobs open to Nigeria, and Real Work From Anywhere lists only work-from-anywhere
+      // jobs; the others are checked here.
+      list.forEach((j) => keep(j, OPEN_BOARDS.includes(b) || openToNigeria(j.location), b));
     } catch (e: any) { errors++; failed.push(`${BOARDS.find((x) => x.id === b)?.label || b} (${String(e?.message || e).slice(0, 80)})`); }
   }));
-  if (due.length) await saveSettings(a, { ...s, boardRuns: runs }).catch(() => {});
+
+  // 1b. Opportunities: paid beginner software roles (every 6 hours, when switched on in Settings → Jobs).
+  // Read at the same time as the design boards, so a run takes no longer than before.
+  const newOpps: Row[] = [];
+  const learnDue = s.learn && now - Date.parse(runs.learn || '1970-01-01') >= 6 * 3600_000;
+  const learnBoards = !learnDue ? Promise.resolve() : (async () => {
+    await Promise.all(LEARN_READERS.filter((r) => r.id !== 'jooble' || joobleReady()).map(async (r) => {
+      try {
+        const list = await r.read(); count('learn:' + r.id, 'read', list.length);
+        for (const j of list) {
+          if (!j.url || !j.title || !isLearnRole(j.title, j.text)) continue;
+          if (r.open === 'check' && !openToNigeria(j.location)) continue;
+          if (unfitReason({ title: j.title, location: j.location, type: j.type, text: j.text })) continue;
+          if (j.posted && j.posted < oldest) continue;
+          const key = `${j.title.toLowerCase()}|${j.company.toLowerCase()}`;
+          if (haveJobs.has(j.url) || seen.has(key)) continue;
+          haveJobs.add(j.url); seen.add(key); count('learn:' + r.id, 'kept');
+          const paid = PAID_HINT.test(`${j.title} ${j.text}`) || !!j.salary;
+          newOpps.push({ title: j.title, company: j.company, match: learnScore(j), source_url: j.url, source: j.board, track: 'learn', apply_method: 'form', apply_email: null, apply_url: j.url,
+            description: `${summary(j)}${paid ? ' · Says it is paid' : ' · Pay not stated: check before applying'}\n\n${j.text}`.slice(0, 1800), history: hist([], `Found on ${j.board} · Opportunity`) });
+        }
+      } catch (e: any) { errors++; failed.push(`Opportunities on ${r.label} (${String(e?.message || e).slice(0, 80)})`); }
+    }));
+    runs.learn = new Date().toISOString();
+  })();
+  await Promise.all([designBoards, learnBoards]);
+  if (due.length || Object.keys(stats).length) await saveSettings(a, { ...s, boardRuns: runs, boardStats: { ...s.boardStats, ...stats } }).catch(() => {});
 
   // 2. Feeds and company career pages you added.
   await Promise.all(sources.map(async (src) => {
     try {
       if (src.kind === 'jobs' && companyBoard(src.url)) {
-        (await readCompanyBoard(src.url, src.label)).forEach((j) => keep(j, companyJobOpen(j.location)));
+        (await readCompanyBoard(src.url, src.label)).forEach((j) => { keep(j, companyJobOpen(j.location)); });
         return;
       }
       const res = await fetch(src.url, { headers: { 'User-Agent': 'NoskshadeAutopilot/1.0 (+' + SITE_URL + ')' }, signal: AbortSignal.timeout(10_000) });
@@ -313,9 +356,13 @@ export async function scan(a: Auth) {
     try {
       const found = await readFunding();
       runs.funding = new Date().toISOString();
+      if (found.failed.length) failed.push(`News feeds (${found.failed.join(', ').slice(0, 120)})`);
       for (const f of found) {
         if (haveLeads.has(f.link)) continue; haveLeads.add(f.link);
-        newLeads.push({ name: f.company.slice(0, 80), kind: 'Just raised money', fit: 70, signal: f.title.slice(0, 200), source: f.source, source_url: f.link, contact_method: 'manual', contact_url: f.link, history: hist([], `Funding news on ${f.source}`) });
+        // The brief scores how likely they are to need your kind of design work; hardware-only news is left out.
+        const b = leadBrief({ name: f.company, kind: 'Just raised money', signal: f.title, source: f.source });
+        if (b.fit < MIN_LEAD_FIT) continue;
+        newLeads.push({ name: f.company.slice(0, 80), kind: 'Just raised money', fit: b.fit, signal: f.title.slice(0, 200), source: f.source, source_url: f.link, contact_method: 'manual', contact_url: f.link, history: hist([], `Funding news on ${f.source} · ${b.sectorLabel}`) });
       }
       await saveSettings(a, { ...(await getSettings(a)), boardRuns: runs }).catch(() => {});
     } catch (e: any) { errors++; failed.push(`Funding news (${String(e?.message || e).slice(0, 80)})`); }
@@ -330,12 +377,14 @@ export async function scan(a: Auth) {
       newLeads.push({ name: d.company ? `${d.name} · ${d.company}` : d.name, kind: 'Brief from your site', fit: 95, signal: String(d.message || '').slice(0, 200), source: 'Services form', source_url: key, contact: validEmail(d.email) ? String(d.email).toLowerCase() : '', contact_method: validEmail(d.email) ? 'email' : 'manual', ...replyToBrief(d), history: hist([], 'Came in through your Services page') });
     }
   } catch { /* enquiries not reachable: skip */ }
-  newJobs.sort((x, y) => y.match - x.match);
-  await Promise.all([db.insertMany(a, 'ap_jobs', newJobs.slice(0, 150), 'source_url'), db.insertMany(a, 'ap_leads', newLeads, 'source_url')]);
-  const jobs = Math.min(150, newJobs.length), leads = newLeads.length;
-  if (jobs || leads) await db.log(a, `Found ${jobs} job${jobs === 1 ? '' : 's'} and ${leads} lead${leads === 1 ? '' : 's'}`);
+  newJobs.sort((x, y) => y.match - x.match); newOpps.sort((x, y) => y.match - x.match);
+  await Promise.all([db.insertMany(a, 'ap_jobs', [...newJobs.slice(0, 150), ...newOpps.slice(0, 60)], 'source_url'), db.insertMany(a, 'ap_leads', newLeads, 'source_url')]);
+  const jobs = Math.min(150, newJobs.length), leads = newLeads.length, opps = Math.min(60, newOpps.length);
+  if (jobs || leads || opps) await db.log(a, `Found ${jobs} job${jobs === 1 ? '' : 's'}, ${opps} opportunit${opps === 1 ? 'y' : 'ies'} and ${leads} lead${leads === 1 ? '' : 's'}`);
+  const per = Object.entries(stats).filter(([k]) => !k.startsWith('learn:')).map(([k, v]) => `${BOARDS.find((x) => x.id === k)?.label || k} ${v.kept}/${v.read}`);
+  if (per.length) await db.log(a, `Job boards (kept/read): ${per.join(' · ')}`.slice(0, 500));
   if (failed.length) await db.log(a, `Couldn't read: ${failed.join('; ')}`.slice(0, 500));
-  return { jobs, leads, errors, failed, boards: due.length, sources: sources.length + due.length };
+  return { jobs, opps, leads, errors, failed, boards: due.length, sources: sources.length + due.length };
 }
 
 export async function prepareLead(a: Auth, id: string) {

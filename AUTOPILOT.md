@@ -100,3 +100,27 @@ The workflow `.github/workflows/autopilot.yml` then runs at 06:00, 12:00 and 18:
   Security checks 30–32 cover it.
 - **What they get** on a client page: pick the format first; the preview and downloads follow your pick at
   once, and "Use this format" saves it.
+
+## Wider job reach, Opportunities and client briefs (update 22)
+
+Run `supabase/update-22-opportunities-and-reach.sql` in Supabase → SQL Editor **before** this code goes live. It adds
+the `track` column (design job or Opportunity), switches We Work Remotely off and Graphic / motion roles off. Then run
+`supabase/security-check.sql`: rows 33-36 check that your admin login can't move a job between lists.
+
+- **More boards:** Real Work From Anywhere (work-from-any-country jobs only), Working Nomads, and Jooble (optional).
+  We Work Remotely is off by default: it now asks for a paid Pro plan to apply to more than a few jobs.
+- **Better fit:** graphic, motion and social roles are their own group (off by default). Engineering "design" roles
+  (aerospace, automotive, CAD) are dropped. Match % favours product design, your fields (fintech, edtech, dashboards)
+  and lowers staff/principal/director titles. Settings → Jobs shows, per board, how many jobs it had last time and
+  how many were kept, so you can switch off boards that give you nothing.
+- **Opportunities tab:** paid beginner software roles (internships, apprenticeships, fellowships, junior), checked
+  every 6 hours, plus verified programs (Outreachy, Google Summer of Code, LFX Mentorship). Unpaid roles are dropped.
+- **Clients:** each found client shows "Should you reach out?": why them, what they likely need, how to pitch,
+  how to reach them, when to skip, and where it stands. Hardware-only news (low fit) isn't added. News is now read
+  from TechCrunch, TechCabal, Techpoint Africa, Disrupt Africa, Crunchbase News, EU-Startups and Tech.eu.
+
+### Jooble (optional, free)
+1. Open https://jooble.org/api/about, fill in the form and wait for the key by email (check spam).
+2. Netlify → Site configuration → Environment variables → Add `JOOBLE_API_KEY` (Production only, mark it secret).
+   If your key is for a country site such as ng.jooble.org, also add `JOOBLE_HOST` = `ng.jooble.org`.
+The free key allows about 100 searches a day; Autopilot uses at most 6 per run and reads Jooble every 8 hours.

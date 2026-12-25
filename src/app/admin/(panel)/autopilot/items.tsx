@@ -9,6 +9,8 @@ import { FORMATS, CHANNELS, type APSettings } from '@/lib/autopilot/defaults';
 import { pickFormat, validToken, companyOf } from '@/lib/autopilot/pitch';
 import { SEQ, nextStep, cleanDrafts, raiseUsd, companySize, moneyLabel } from '@/lib/autopilot/sequence';
 import { contactInPost, peopleSearches, followUpNote } from '@/lib/autopilot/contacts';
+import { leadBrief } from '@/lib/autopilot/leadbrief';
+import { PROGRAMS } from '@/lib/autopilot/jobsearch';
 import { SITE_URL } from '@/lib/site';
 import { pitchUrl } from '@/lib/autopilot/pitch-server';
 import * as A from './actions';
@@ -82,21 +84,129 @@ export function JobRow({ j, view }: { j: Row & { _similar?: number }; view: stri
 }
 
 export function LeadRow({ l, view }: { l: Row; view: string }) {
+  const b = l.kind === 'Brief from your site' ? null : leadBrief(l);
   return (
     <Link id={`l-${l.id}`} href={`/admin/autopilot/clients/${l.id}?from=${view}`} className={u.row} scroll>
       <span className={`${u.plat} ${u.g3}`}><Icon name="users" size={16} /></span>
       <span className={u.rowMain}>
         <b>{l.name}</b>
         <small>{l.source}{l.signal ? ` · ${String(l.signal).slice(0, 90)}` : ''}</small>
+        {b && <small className={u.rowNeed}>Likely needs {b.need.split(',')[0]}</small>}
         <span className={u.tags}>
           <Tag tone="violet">Client</Tag>
           <Tag>{clientKind(l.kind)}</Tag>
+          {b && <Tag tone="blue">{b.sectorLabel}</Tag>}
+          {b && <Tag tone={b.state.tone}>{b.state.label}</Tag>}
           <Tag tone={l.contact_method === 'email' ? 'green' : 'amber'}>{l.contact_method === 'email' ? 'Has email' : 'Reach out yourself'}</Tag>
           {(() => { const s = stepLabel(l); return s.text ? <Tag tone={s.tone}>{s.text}</Tag> : null; })()}
         </span>
       </span>
-      <span className={u.rowEnd}><Pill v={l.status} /><small>Fit {l.fit}%</small></span>
+      <span className={u.rowEnd}><Pill v={l.status} /><small>Fit {b ? b.fit : l.fit}%</small></span>
     </Link>
+  );
+}
+
+// ---------- Opportunities (beginner software roles and programs) ----------
+export const OPP_VIEWS = [['todo', 'To do'], ['done', 'Applied or skipped']] as const;
+export const oppView = (v?: string) => (OPP_VIEWS.some(([k]) => k === v) ? v! : 'todo');
+export const inOppView = (j: Row, v: string) => (v === 'done' ? !['new', 'approved'].includes(j.status) : ['new', 'approved'].includes(j.status));
+const paidOf = (j: Row) => (/Says it is paid/.test(String(j.description || '')) ? 'paid' : 'check');
+export function OppRow({ j, view }: { j: Row; view: string }) {
+  const open = openToSummary(String(j.description || '').split('\n')[0]);
+  return (
+    <Link id={`j-${j.id}`} href={`/admin/autopilot/jobs/${j.id}?from=opps-${view}`} className={u.row} scroll>
+      <span className={`${u.plat} ${u.g2}`}><Icon name="grad" size={16} /></span>
+      <span className={u.rowMain}>
+        <b>{j.title}</b>
+        <small>{j.company || 'Company not listed'} · {j.source}{open ? ` · ${open.short}` : ''}</small>
+        <span className={u.tags}>
+          <Tag tone="violet">Opportunity</Tag>
+          <Tag tone={paidOf(j) === 'paid' ? 'green' : 'amber'}>{paidOf(j) === 'paid' ? 'Says it is paid' : 'Check the pay'}</Tag>
+        </span>
+      </span>
+      <span className={u.rowEnd}><Pill v={j.status} /><small>{j.match}% fit</small></span>
+    </Link>
+  );
+}
+
+/** The Opportunities tab: paid programs to keep an eye on, then the open roles Autopilot found. */
+export function OppsTab({ opps, view, learnOn }: { opps: Row[]; view: string; learnOn: boolean }) {
+  const shown = opps.filter((j) => inOppView(j, view));
+  return (<>
+    <p className={u.listNote}>Paid internships, apprenticeships, fellowships and junior roles in software engineering, remote and open to Nigeria. They stay apart from your design jobs. Switch this on or off in Settings → Jobs.</p>
+    <h2 className={u.groupTitle}>Programs worth a calendar reminder</h2>
+    <div className={u.programs}>{PROGRAMS.map((p) => (
+      <article key={p.name} className={u.program}>
+        <b>{p.name}</b>
+        <p><strong>Pay:</strong> {p.pay}</p>
+        <p><strong>Who:</strong> {p.who}</p>
+        <p><strong>When:</strong> {p.when}</p>
+        <a className={`${u.b} ${u.b_ghost} ${u.bs}`} href={p.url} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Official page</a>
+      </article>))}
+    </div>
+    <h2 className={u.groupTitle}>Open roles</h2>
+    {opps.length === 0
+      ? <div className={u.empty}><b>No opportunities yet</b><p>Press “Find clients & jobs”. Autopilot checks for paid beginner software roles every 6 hours.{learnOn ? '' : ' Opportunities are switched off in Settings → Jobs.'}</p></div>
+      : <>
+        <nav className={u.views} aria-label="Show opportunities">{OPP_VIEWS.map(([k, label]) => <Link key={k} href={`/admin/autopilot?tab=opps&view=${k}`} className={`${u.view} ${view === k ? u.viewOn : ''}`} aria-current={view === k ? 'page' : undefined} scroll={false}>{label}<span>{opps.filter((j) => inOppView(j, k)).length}</span></Link>)}</nav>
+        {shown.length ? <div className={u.rows}>{shown.map((j) => <OppRow key={j.id} j={j} view={view} />)}</div> : <div className={u.empty}><b>Nothing here</b><p>Try the other filter above.</p></div>}
+      </>}
+  </>);
+}
+
+/** One opportunity: what it is, where to apply, and tips for a designer moving into code. No cover letter is
+ *  written here: these are learning roles, so your own words about why you're learning matter most. */
+export function OppDetail({ j, back }: { j: Row; back: string }) {
+  const applyAt = httpsOnly(j.apply_url) || httpsOnly(j.source_url);
+  const first = String(j.description || '').split('\n')[0];
+  const ot = openToSummary(first);
+  const body = (ot ? String(j.description).split('\n').slice(1).join('\n') : String(j.description || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const open = ['new', 'approved'].includes(j.status);
+  return (
+    <div className={u.detail}>
+      <DetailHead icon="grad" tone={u.g2} title={j.title} sub={`${j.company || 'Company not listed'} · found on ${j.source} · ${j.match}% fit`} back={back}>
+        <Tag tone="violet">Opportunity</Tag>
+        <Tag tone={paidOf(j) === 'paid' ? 'green' : 'amber'}>{paidOf(j) === 'paid' ? 'Says it is paid' : 'Pay not stated: check before applying'}</Tag>
+        <Pill v={j.status} />
+      </DetailHead>
+      <div className={u.detailGrid}>
+        <aside className={u.detailSide}>
+          <section className={u.card}>
+            <h2>Apply</h2>
+            <p className={u.why}>Open the listing, check it is paid and open to Nigeria, apply on their site, then press I applied.</p>
+            <div className={u.pairs}>
+              {applyAt && <a className={`${u.b} ${u.b_primary} ${u.bs}`} href={applyAt} target="_blank" rel="noopener noreferrer"><Icon name="external" size={14} />Open the listing</a>}
+              {open && <form action={A.jobAction}><Hidden id={j.id} op="applied" /><Submit small kind="ghost" pending="Saving…" icon={<Icon name="check" size={14} />}>I applied</Submit></form>}
+              {open && <form action={A.jobAction}><Hidden id={j.id} op="skip" /><Submit small kind="danger" pending="Skipping…">Skip</Submit></form>}
+            </div>
+          </section>
+          <section className={u.card}>
+            <h2>How to stand out</h2>
+            <ul className={u.tips}>
+              <li>Lead with what you have built: link HeatSafe and your portfolio, and say which parts you coded.</li>
+              <li>Say you are a product designer learning to code, and why: teams value people who can do both.</li>
+              <li>Put your GitHub link at the top of the form, even if it is small. Recent commits matter more than size.</li>
+              <li>Ask about mentoring and what you would learn in the first 3 months.</li>
+            </ul>
+          </section>
+        </aside>
+        <div className={u.detailMain}>
+          <section className={u.card}>
+            <h2>About this role</h2>
+            {ot && <p className={u.why}><b>Who can apply:</b> {ot.full}</p>}
+            <p className={u.why} style={{ whiteSpace: 'pre-wrap' }}>{body.slice(0, 1600) || 'No description was given. Open the listing to read it.'}</p>
+          </section>
+          <section className={u.card}>
+            <h2>Your notes</h2>
+            <form action={A.jobAction} className={u.secForm}>
+              <Hidden id={j.id} op="notes" />
+              <textarea className={u.input} name="notes" defaultValue={j.notes || ''} rows={3} placeholder="Only you see these" aria-label="Your notes (only you see these)" />
+              <div><Submit small kind="ghost" pending="Saving…">Save notes</Submit></div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -258,6 +368,32 @@ export function stepLabel(l: Row): { text: string; tone: 'green' | 'amber' | 'gr
   return { text: `Step ${x.n} on ${dateOf(x.due!)}`, tone: 'blue' };
 }
 
+/** Why this client, what they would hire you for, how to pitch, how to reach them, and where it stands. */
+function BriefCard({ l }: { l: Row }) {
+  const b = leadBrief(l);
+  const states = ['New', 'Researched', 'Reached out', 'Following up', 'They replied'];
+  const at = states.indexOf(b.state.label);
+  return (
+    <section className={u.card} aria-labelledby={`brief-${l.id}`}>
+      <div className={u.cardHead}><h2 id={`brief-${l.id}`}>Should you reach out?</h2><Tag tone={b.fit >= 70 ? 'green' : b.fit >= 55 ? 'amber' : 'gray'}>Fit {b.fit}% · {b.sectorLabel}</Tag></div>
+      {l.signal && <p className={u.why}><b>The news:</b> {l.signal}</p>}
+      <dl className={u.brief}>
+        <div><dt>Why them</dt><dd>{b.why}</dd></div>
+        <div><dt>What they likely need</dt><dd>{b.need[0].toUpperCase() + b.need.slice(1)}.</dd></div>
+        <div><dt>How to pitch it</dt><dd>{b.pitch}</dd></div>
+        <div><dt>How to reach them</dt><dd><ol className={u.reach}>{b.reach.map((r) => <li key={r}>{r}</li>)}</ol></dd></div>
+        <div><dt>Skip them if</dt><dd>{b.skipIf[0].toUpperCase() + b.skipIf.slice(1)}.</dd></div>
+        <div><dt>Stage</dt><dd>{b.stage}</dd></div>
+      </dl>
+      <ol className={u.states} aria-label="Where this client stands">
+        {states.map((x, i) => <li key={x} className={i < at ? u.stateDone : i === at ? u.stateNow : ''} aria-current={i === at ? 'step' : undefined}>{x}</li>)}
+      </ol>
+      {at < 0 && <p className={u.why}><b>Now:</b> {b.state.label}</p>}
+      <small className={u.why}>Worked out from the headline, so it says “likely”. Read the news and their website before you send anything.</small>
+    </section>
+  );
+}
+
 /** A client you found (funding news or your feeds): four short steps, each one a draft until you approve it. */
 function StepsDetail({ l, back }: { l: Row; back: string }) {
   const byEmail = l.contact_method === 'email', open = l.status !== 'skipped';
@@ -292,15 +428,9 @@ function StepsDetail({ l, back }: { l: Row; back: string }) {
             </form>
           </section>
           <PitchCard l={l} />
-          {(l.signal || l.why) && (
-            <section className={u.card}>
-              <h2>Why them</h2>
-              {l.signal && <p className={u.why}>{l.signal}</p>}
-              {l.why && <p className={u.why}>{l.why}</p>}
-            </section>
-          )}
         </aside>
         <div className={u.detailMain}>
+          <BriefCard l={l} />
           <section className={u.card}>
             <div className={u.cardHead}><h2>Outreach steps</h2><span className={u.why}>Each step waits for you</span></div>
             <ol className={u.steps}>
