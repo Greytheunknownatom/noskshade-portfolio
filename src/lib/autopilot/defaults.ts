@@ -31,6 +31,9 @@ export interface APSettings {
   boardRuns: Record<string, string>; // when each board was last read (set by the search itself, never by a form)
   boardStats: Record<string, { read: number; kept: number; at: string }>; // what the last read found (search only, never a form)
   learn: boolean; // look for Opportunities (beginner software engineering roles)
+  openUnknown: boolean; // also keep remote jobs that don't say who can apply (marked "See listing")
+  companyBoards: string[]; // careers pages found inside job posts (search only, never a form)
+  companyRuns: Record<string, string>; // when each of those was last read (search only)
   // Applying and pitching: your own answers, used as they are (Autopilot never makes these up).
   salary: string; notice: string; availability: string; linkedin: string; postalAddress: string; cvName: string;
   aiTools: string; background: string;
@@ -48,7 +51,7 @@ export const DEFAULT_SETTINGS: APSettings = {
   roles: { product: true, engineer: true, brand: true, systems: true, visual: false },
   levels: { junior: false, mid: true, senior: true, lead: true },
   boards: { himalayas: true, rwfa: true, workingnomads: true, jooble: true, jobicy: true, remoteok: true, remotive: true, dribbble: true, jobspresso: true, hn: true, wwr: false },
-  boardRuns: {}, boardStats: {}, learn: true,
+  boardRuns: {}, boardStats: {}, learn: true, openUnknown: true, companyBoards: [], companyRuns: {},
   salary: '', notice: '', availability: 'Remote, West Africa Time (UTC+1)', linkedin: 'https://www.linkedin.com/in/philipnosike',
   postalAddress: '', cvName: 'Philip-Nosike-CV.pdf',
   aiTools: '', background: '',
@@ -68,11 +71,14 @@ export function mergeSettings(saved: Partial<APSettings> | null | undefined): AP
     boardRuns: { ...(s.boardRuns || {}) },
     boardStats: { ...(s.boardStats || {}) },
     learn: s.learn !== false,
+    openUnknown: s.openUnknown !== false,
+    companyBoards: Array.isArray(s.companyBoards) ? s.companyBoards.filter((x) => typeof x === 'string').slice(0, 80) : [],
+    companyRuns: { ...(s.companyRuns || {}) },
   };
 }
 
 /** The Jobs settings form. Only these named fields are read; anything else sent with the form (boardRuns, privacy…) is ignored. */
-export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, 'skills' | 'minMatch' | 'signature' | 'roles' | 'levels' | 'boards' | 'learn' | 'salary' | 'notice' | 'availability' | 'linkedin' | 'postalAddress' | 'cvName' | 'aiTools' | 'background'> {
+export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, 'skills' | 'minMatch' | 'signature' | 'roles' | 'levels' | 'boards' | 'learn' | 'openUnknown' | 'salary' | 'notice' | 'availability' | 'linkedin' | 'postalAddress' | 'cvName' | 'aiTools' | 'background'> {
   const line = (k: string, max: number) => String(f.get(k) ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
   const link = line('linkedin', 200);
   const cv = line('cvName', 80).replace(/[^\w .-]/g, '');
@@ -90,6 +96,7 @@ export function readJobsForm(f: { get(k: string): unknown }): Pick<APSettings, '
     levels: Object.fromEntries(JOB_LEVEL_IDS.map((l) => [l, f.get('lvl_' + l) === 'on'])),
     boards: Object.fromEntries(BOARD_IDS.map((b) => [b, f.get('board_' + b) === 'on'])),
     learn: f.get('learn') === 'on',
+    openUnknown: f.get('openUnknown') === 'on',
   };
 }
 

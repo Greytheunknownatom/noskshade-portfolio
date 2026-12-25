@@ -69,7 +69,8 @@ describe('new boards are read correctly', () => {
     expect(await READERS.jooble(['product'])).toEqual([]); expect(f).not.toHaveBeenCalled();
     process.env.JOOBLE_API_KEY = 'secret-key-123';
     const l = await READERS.jooble(['product']);
-    expect(l.map((x) => x.title)).toEqual(['Product Designer', 'Product Designer', 'Product Designer', 'Product Designer', 'Product Designer'].slice(0, l.length));
+    expect(l.length).toBeGreaterThan(0); expect(l.length).toBeLessThanOrEqual(6); // at most 6 searches a run
+    expect(l.every((x) => x.title === 'Product Designer')).toBe(true);
     expect(l.every((x) => x.url === 'https://jooble.org/desc/1')).toBe(true);
     vi.stubGlobal('fetch', async () => new Response('no', { status: 403 }));
     await expect(READERS.jooble(['product'])).rejects.toThrow(/^jooble 403$/);
@@ -139,5 +140,40 @@ describe('settings form still ignores privileged fields', () => {
     expect(out.learn).toBe(true); expect((out.roles as Record<string, boolean>).visual).toBe(true);
     for (const k of ['boardStats', 'boardRuns', 'role', 'isAdmin', 'plan']) expect(out).not.toHaveProperty(k);
     expect(mergeSettings(out as never).boardStats).toEqual({});
+  });
+});
+
+import { locationNotStated, boardsIn, rotate } from '../src/lib/autopilot/jobsearch';
+describe('wider reach, round 4b', () => {
+  it('"Remote" alone counts as not stated; a named region does not', () => {
+    for (const l of ['', 'Remote', 'remote · Remote', 'Fully remote', '100% Remote', 'Work from home']) expect(locationNotStated(l)).toBe(true);
+    for (const l of ['Remote - US', 'Remote (Europe)', 'USA', 'London', 'Remote, Canada']) expect(locationNotStated(l)).toBe(false);
+    expect(DEFAULT_SETTINGS.openUnknown).toBe(true);
+  });
+  it('finds careers pages in job text, only ones with a public API', () => {
+    const t = 'Apply at https://boards.greenhouse.io/acme/jobs/123 or https://jobs.lever.co/beta-co and not https://evil.test/greenhouse.io/x or https://jobs.ashbyhq.com/Gamma/';
+    expect(boardsIn(t)).toEqual(['https://boards.greenhouse.io/acme', 'https://jobs.lever.co/beta-co', 'https://jobs.ashbyhq.com/gamma']);
+    expect(boardsIn('')).toEqual([]);
+  });
+  it('rotates searches so every phrase gets used across runs', () => {
+    const qs = Array.from({ length: 20 }, (_, i) => 'q' + i);
+    const seen = new Set<string>();
+    for (let h = 0; h < 5; h++) rotate(qs, 8, h * 3_600_000).forEach((q) => seen.add(q));
+    expect(seen.size).toBe(20);
+    expect(rotate(['a', 'b'], 8)).toEqual(['a', 'b']);
+  });
+  it('Himalayas reads a second page and stops at an empty one', async () => {
+    const pages: number[] = [];
+    vi.stubGlobal('fetch', async (u: string) => { const p = Number(new URL(String(u)).searchParams.get('page')); pages.push(p);
+      return new Response(JSON.stringify({ jobs: p === 1 ? [{ title: 'Product Designer', companyName: 'A', applicationLink: 'https://himalayas.app/x/' + p + Math.random(), pubDate: 1765000000 }] : [] })); });
+    const l = await READERS.himalayas(['engineer']);
+    expect(l.length).toBeGreaterThan(0); expect(pages).toContain(2); expect(pages).not.toContain(3);
+    vi.unstubAllGlobals();
+  });
+  it('settings form: openUnknown is a plain on/off; discovered boards can never come from a form', () => {
+    const f = new FormData(); f.set('openUnknown', 'on'); f.set('companyBoards', '["https://evil.test"]'); f.set('companyRuns', '{}');
+    const out = readJobsForm(f) as Record<string, unknown>;
+    expect(out.openUnknown).toBe(true); expect(out).not.toHaveProperty('companyBoards'); expect(out).not.toHaveProperty('companyRuns');
+    expect(mergeSettings({ companyBoards: [1, 'https://jobs.lever.co/a'] } as never).companyBoards).toEqual(['https://jobs.lever.co/a']);
   });
 });

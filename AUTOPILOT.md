@@ -109,6 +109,11 @@ the `track` column (design job or Opportunity), switches We Work Remotely off an
 
 - **More boards:** Real Work From Anywhere (work-from-any-country jobs only), Working Nomads, and Jooble (optional).
   We Work Remotely is off by default: it now asks for a paid Pro plan to apply to more than a few jobs.
+- **Much wider, no keys needed:** Himalayas now reads 2 pages for each of about 25 search phrases (8 phrases a run,
+  rotating, so every phrase is used across a few runs); Jobicy and Remote OK search more tags; the monthly Hacker News
+  "Seeking freelancer" thread adds contract work; and any company careers page (Greenhouse, Lever, Ashby) that a job
+  post links to is read as a whole board on later runs (up to 80 companies, 12 a run, each every 12 hours).
+  Listings that only say "Remote" are kept and marked "See listing" (switch off in Settings → Jobs).
 - **Better fit:** graphic, motion and social roles are their own group (off by default). Engineering "design" roles
   (aerospace, automotive, CAD) are dropped. Match % favours product design, your fields (fintech, edtech, dashboards)
   and lowers staff/principal/director titles. Settings → Jobs shows, per board, how many jobs it had last time and

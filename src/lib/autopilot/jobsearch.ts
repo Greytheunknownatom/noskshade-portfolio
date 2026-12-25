@@ -75,6 +75,13 @@ export function openToNigeria(location: string): boolean {
   return OPEN.test(l);
 }
 
+/** A listing that only says "Remote" (or nothing) about who can apply. Kept when you allow it in Settings, marked
+ *  "See listing" so you check before applying. "Remote - US" and the like are not "not stated". Exported for tests. */
+export function locationNotStated(location: string): boolean {
+  const l = location.replace(/[·|,/]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return !l || /^(remote( job| position| role| first)?|fully remote|100% remote|remote remote|work from home|wfh|anywhere\?|tbd|flexible)$/i.test(l);
+}
+
 // ---------- Scoring ----------
 // LEARN (match %): each role group starts at how close it is to your work (product design first, graphic last),
 // then your skills add points: more when they are in the title than in the text. Fields you have shipped in
@@ -117,28 +124,46 @@ async function inBatches<T>(items: string[], fn: (q: string) => Promise<T[]>): P
 
 // Search words per role group (used where a board searches by keyword).
 const QUERIES: Record<RoleId, string[]> = {
-  product: ['product designer', 'ux designer', 'ui designer', 'ui/ux designer', 'product design'],
-  engineer: ['design engineer', 'ux engineer', 'design technologist', 'ui engineer'],
-  brand: ['brand designer', 'brand identity designer', 'web designer'],
-  systems: ['design systems', 'lead product designer'],
+  product: ['product designer', 'ux designer', 'ui designer', 'ui/ux designer', 'product design', 'interaction designer', 'mobile app designer', 'figma', 'saas designer', 'fintech designer'],
+  engineer: ['design engineer', 'ux engineer', 'design technologist', 'ui engineer', 'product design engineer', 'webflow', 'framer'],
+  brand: ['brand designer', 'brand identity designer', 'web designer', 'website designer'],
+  systems: ['design systems', 'lead product designer', 'senior product designer', 'design lead'],
   visual: ['graphic designer', 'visual designer', 'motion designer'],
 };
 
 // ---------- Boards ----------
 async function himalayas(roles: RoleId[]): Promise<FoundJob[]> {
   const qs = [...new Set(roles.flatMap((r) => QUERIES[r]))];
-  // One request per search phrase, 3 at a time (the keyless allowance is shared, so we stay light).
-  return inBatches(qs, himalayasSearch);
+  // One request per search phrase and page, 3 at a time (the keyless allowance is shared, so we stay light).
+  return inBatches(rotate(qs), himalayasSearch);
 }
+// LEARN (paging): Himalayas gives about 20 jobs a page, so each search reads up to 2 pages, and stops early at an
+// empty page. Their terms: the Apply button uses their applicationLink unchanged, and the job links back to them.
 async function himalayasSearch(q: string): Promise<FoundJob[]> {
-  const d: any = await get(`https://himalayas.app/jobs/api/search?q=${encodeURIComponent(q)}&country=NG&sort=recent`);
+  const out: FoundJob[] = [];
+  for (let page = 1; page <= HIMALAYAS_PAGES; page++) {
+    const list = await himalayasPage(q, page);
+    out.push(...list);
+    if (!list.length) break;
+  }
+  return out;
+}
+const HIMALAYAS_PAGES = 2;
+/** 8 searches per run, a different 8 each hour, so every search phrase is used across a few runs without a long run. */
+export function rotate<T>(list: T[], size = 8, now = Date.now()): T[] {
+  if (list.length <= size) return list;
+  const start = (Math.floor(now / 3_600_000) * size) % list.length;
+  return [...list, ...list].slice(start, start + size);
+}
+async function himalayasPage(q: string, page: number): Promise<FoundJob[]> {
+  const d: any = await get(`https://himalayas.app/jobs/api/search?q=${encodeURIComponent(q)}&country=NG&sort=recent&page=${page}`);
   return (d?.jobs || []).map((j: any) => make({ title: j.title, company: j.companyName, url: j.applicationLink || `https://himalayas.app/companies/${j.companySlug}/jobs`, board: 'Himalayas',
     location: (j.locationRestrictions || []).length ? (j.locationRestrictions as string[]).join(', ') : 'Worldwide', type: j.employmentType || '', salary: money(j.minSalary, j.maxSalary, j.currency, j.salaryPeriod),
     posted: secs(j.pubDate), text: j.excerpt || j.description || '' }));
 }
 async function jobicy(): Promise<FoundJob[]> {
   const out: FoundJob[] = [];
-  for (const tag of ['designer', 'ux']) {
+  for (const tag of ['designer', 'ux', 'ui', 'figma', 'product-designer']) {
     const d: any = await get(`https://jobicy.com/api/v2/remote-jobs?count=100&tag=${tag}`);
     for (const j of d?.jobs || []) out.push(make({ title: j.jobTitle, company: j.companyName, url: j.url, board: 'Jobicy', location: String(j.jobGeo || ''),
       type: Array.isArray(j.jobType) ? j.jobType.join(', ') : String(j.jobType || ''), salary: money(j.salaryMin, j.salaryMax, j.salaryCurrency, j.salaryPeriod), posted: secs(j.pubDate), text: j.jobExcerpt || j.jobDescription || '' }));
@@ -146,9 +171,11 @@ async function jobicy(): Promise<FoundJob[]> {
   return out;
 }
 async function remoteok(): Promise<FoundJob[]> {
-  const d: any = await get('https://remoteok.com/api?tag=design');
-  // The first item is Remote OK's legal notice, not a job.
-  return (Array.isArray(d) ? d : []).filter((j: any) => j && j.position).map((j: any) => make({ title: j.position, company: j.company, url: j.url || `https://remoteok.com/remote-jobs/${j.id}`, board: 'Remote OK',
+  // The first item is Remote OK's legal notice, not a job. A few tags, read one after another (it asks for a light touch).
+  const all: any[] = [];
+  for (const tag of ['design', 'ux', 'designer']) { const d: any = await get(`https://remoteok.com/api?tag=${tag}`); if (Array.isArray(d)) all.push(...d); }
+  const seen = new Set<string>();
+  return all.filter((j: any) => j && j.position && !seen.has(String(j.id)) && !!seen.add(String(j.id))).map((j: any) => make({ title: j.position, company: j.company, url: j.url || `https://remoteok.com/remote-jobs/${j.id}`, board: 'Remote OK',
     location: String(j.location || ''), type: '', salary: money(j.salary_min, j.salary_max, 'USD', 'year'), posted: secs(j.epoch || j.date), text: j.description || '' }));
 }
 async function wwr(): Promise<FoundJob[]> {
@@ -185,7 +212,7 @@ async function dribbble(): Promise<FoundJob[]> {
 }
 async function jobspresso(roles: RoleId[]): Promise<FoundJob[]> {
   // Its feed returns 10 jobs per search, so search once per phrase for the roles you picked.
-  const qs = [...new Set(roles.flatMap((r) => QUERIES[r]))];
+  const qs = rotate([...new Set(roles.flatMap((r) => QUERIES[r]))], 6);
   return inBatches(qs, async (q) => {
     const out: FoundJob[] = [];
     const xml = String(await get(`https://jobspresso.co/?feed=job_feed&search_keywords=${encodeURIComponent(q)}`, 'text'));
@@ -318,10 +345,24 @@ export function parseHnPost(c: { id: number | string; text: string; created_at_i
 }
 async function hn(): Promise<FoundJob[]> {
   const list: any = await get('https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=6');
-  const thread = (list?.hits || []).find((h: any) => /who is hiring/i.test(String(h.title || '')));
-  if (!thread) return [];
-  const item: any = await get(`https://hn.algolia.com/api/v1/items/${encodeURIComponent(String(thread.objectID))}`);
-  return ((item?.children || []) as any[]).slice(0, 800).map((c) => (c?.text ? parseHnPost(c) : null)).filter((j): j is FoundJob => !!j);
+  const out: FoundJob[] = [];
+  const hiring = (list?.hits || []).find((h: any) => /who is hiring/i.test(String(h.title || '')));
+  if (hiring) {
+    const item: any = await get(`https://hn.algolia.com/api/v1/items/${encodeURIComponent(String(hiring.objectID))}`);
+    out.push(...((item?.children || []) as any[]).slice(0, 800).map((c) => (c?.text ? parseHnPost(c) : null)).filter((j): j is FoundJob => !!j));
+  }
+  // The monthly "Freelancer? Seeking freelancer?" thread: posts that start with SEEKING FREELANCER are short contract jobs.
+  const free = (list?.hits || []).find((h: any) => /seeking freelancer/i.test(String(h.title || '')));
+  if (free) {
+    const item: any = await get(`https://hn.algolia.com/api/v1/items/${encodeURIComponent(String(free.objectID))}`);
+    for (const c of ((item?.children || []) as any[]).slice(0, 600)) {
+      const t = String(c?.text || '');
+      if (!/^\s*(<p>)?\s*seeking freelancer/i.test(t)) continue;
+      const j = parseHnPost({ ...c, text: t.replace(/^\s*(<p>)?\s*seeking freelancer\s*[|:-]?\s*/i, '') });
+      if (j) out.push({ ...j, type: 'Contract', board: 'Hacker News (freelance)' });
+    }
+  }
+  return out;
 }
 
 // ---------- Company career boards you add (Greenhouse, Lever, Ashby) ----------
@@ -345,6 +386,12 @@ export async function readCompanyBoard(url: string, label: string): Promise<Foun
     location: [j.workplaceType === 'remote' ? 'Remote' : '', j.categories?.location || '', j.country || ''].filter(Boolean).join(' · '), type: j.categories?.commitment || '', salary: '', posted: secs(j.createdAt), text: j.descriptionPlain || '' }));
   return (d?.jobs || []).filter((j: any) => j.isListed !== false).map((j: any) => make({ title: j.title, company: name, url: j.jobUrl, board: `${name} careers`,
     location: [j.isRemote ? 'Remote' : '', j.location || ''].filter(Boolean).join(' · '), type: j.employmentType || '', salary: j.compensation?.compensationTierSummary || '', posted: secs(j.publishedAt), text: j.descriptionPlain || '' }));
+}
+/** Careers pages (Greenhouse, Lever, Ashby) named in a job's link or text, so Autopilot can read that company's
+ *  whole public job board next time. Only boards we can read through their public API are kept. */
+export function boardsIn(text: string): string[] {
+  const found = String(text || '').match(/https:\/\/(?:boards\.greenhouse\.io|job-boards\.greenhouse\.io|jobs\.lever\.co|jobs\.eu\.lever\.co|jobs\.ashbyhq\.com)\/[\w.-]{1,80}/gi) || [];
+  return [...new Set(found.map((u) => u.toLowerCase().replace(/\/+$/, '')))].filter((u) => !!companyBoard(u));
 }
 /** A company's own careers page: remote roles count when they don't name a region outside Nigeria's reach. */
 export function companyJobOpen(location: string): boolean {

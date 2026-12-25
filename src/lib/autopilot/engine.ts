@@ -13,7 +13,7 @@ import { canPublish, publish } from './platforms';
 import { toPurge, remindersDue, reminderEmail } from './trash';
 import { SITE_URL } from '../site';
 import { ROLE_IDS, BOARD_IDS } from './defaults';
-import { BOARDS, READERS, MIN_GAP_HOURS, MAX_AGE_DAYS, OPEN_BOARDS, LEARN_READERS, openToNigeria, companyBoard, readCompanyBoard, companyJobOpen, rolesOf, levelOf, scoreJob, summary, isLearnRole, learnScore, joobleReady, PAID_HINT, type FoundJob } from './jobsearch';
+import { BOARDS, READERS, MIN_GAP_HOURS, MAX_AGE_DAYS, OPEN_BOARDS, LEARN_READERS, openToNigeria, companyBoard, readCompanyBoard, companyJobOpen, rolesOf, levelOf, scoreJob, summary, isLearnRole, learnScore, joobleReady, PAID_HINT, locationNotStated, boardsIn, type FoundJob } from './jobsearch';
 import { leadBrief, MIN_LEAD_FIT } from './leadbrief';
 
 // LEARN (Autopilot): the brain. Four jobs, all safe by default:
@@ -269,14 +269,20 @@ export async function scan(a: Auth) {
   // "read 120, kept 9" per board. A board that keeps nothing for days is worth switching off.
   const stats: Record<string, { read: number; kept: number; at: string }> = {};
   const count = (b: string, k: 'read' | 'kept', n = 1) => { (stats[b] ||= { read: 0, kept: 0, at: new Date().toISOString() })[k] += n; };
+  // Careers pages named in any job we read (Greenhouse, Lever, Ashby): read as whole boards on later runs.
+  const found = new Set<string>();
   const keep = (j: FoundJob, open: boolean, board?: string): boolean => {
+    boardsIn(`${j.url} ${j.text}`).forEach((u) => found.add(u));
+    // A listing that only says "Remote" is kept when you allow it, marked so you check who can apply first.
+    let unstated = false;
+    if (!open && s.openUnknown && locationNotStated(j.location)) { j = { ...j, location: 'See listing (who can apply isn’t stated)' }; open = true; unstated = true; }
     if (!j.url || !j.title || !j.roles.some((r) => s.roles[r]) || !s.levels[j.level] || !open) return false;
     // Remote roles you can take from Nigeria only: not hybrid or on-site, not "US citizens only" in the description.
     if (unfitReason({ title: j.title, location: j.location, type: j.type, text: j.text })) return false;
     if (j.posted && j.posted < oldest) return false;
     const key = `${j.title.toLowerCase()}|${j.company.toLowerCase()}`;
     if (haveJobs.has(j.url) || seen.has(key)) return false; // same job from two boards counts once
-    const m = scoreJob(j, s.skills); if (m < s.minMatch) return false;
+    const m = scoreJob(j, s.skills) - (unstated ? 6 : 0); if (m < s.minMatch) return false;
     haveJobs.add(j.url); seen.add(key);
     if (board) count(board, 'kept');
     // Where to apply: an address only if the listing itself gives one; otherwise you apply on the listing's own page.
@@ -299,6 +305,20 @@ export async function scan(a: Auth) {
   }));
 
   // 1b. Opportunities: paid beginner software roles (every 6 hours, when switched on in Settings → Jobs).
+  // 1a. Company careers boards found inside earlier job posts: up to 12 a run, each read at most every 12 hours.
+  const yours = new Set(sources.map((x) => String(x.url || '').toLowerCase().replace(/\/+$/, '')));
+  const companyRuns = { ...s.companyRuns };
+  const companyDue = s.companyBoards.filter((u) => !yours.has(u) && now - Date.parse(companyRuns[u] || '1970-01-01') >= 12 * 3600_000).slice(0, 12);
+  const companyBoards = (async () => {
+    for (let i = 0; i < companyDue.length; i += 4) await Promise.all(companyDue.slice(i, i + 4).map(async (u) => {
+      try {
+        const list = await readCompanyBoard(u, '');
+        companyRuns[u] = new Date().toISOString(); count('companies', 'read', list.length);
+        list.forEach((j) => keep({ ...j, board: `${j.company} careers` }, companyJobOpen(j.location), 'companies'));
+      } catch { companyRuns[u] = new Date().toISOString(); /* a closed board is skipped quietly and tried again in 12 hours */ }
+    }));
+  })();
+
   // Read at the same time as the design boards, so a run takes no longer than before.
   const newOpps: Row[] = [];
   const learnDue = s.learn && now - Date.parse(runs.learn || '1970-01-01') >= 6 * 3600_000;
@@ -322,8 +342,10 @@ export async function scan(a: Auth) {
     }));
     runs.learn = new Date().toISOString();
   })();
-  await Promise.all([designBoards, learnBoards]);
-  if (due.length || Object.keys(stats).length) await saveSettings(a, { ...s, boardRuns: runs, boardStats: { ...s.boardStats, ...stats } }).catch(() => {});
+  await Promise.all([designBoards, learnBoards, companyBoards]);
+  const boards = [...new Set([...s.companyBoards, ...found])].slice(0, 80);
+  if (due.length || Object.keys(stats).length || boards.length !== s.companyBoards.length)
+    await saveSettings(a, { ...s, boardRuns: runs, boardStats: { ...s.boardStats, ...stats }, companyBoards: boards, companyRuns }).catch(() => {});
 
   // 2. Feeds and company career pages you added.
   await Promise.all(sources.map(async (src) => {
@@ -381,7 +403,7 @@ export async function scan(a: Auth) {
   await Promise.all([db.insertMany(a, 'ap_jobs', [...newJobs.slice(0, 150), ...newOpps.slice(0, 60)], 'source_url'), db.insertMany(a, 'ap_leads', newLeads, 'source_url')]);
   const jobs = Math.min(150, newJobs.length), leads = newLeads.length, opps = Math.min(60, newOpps.length);
   if (jobs || leads || opps) await db.log(a, `Found ${jobs} job${jobs === 1 ? '' : 's'}, ${opps} opportunit${opps === 1 ? 'y' : 'ies'} and ${leads} lead${leads === 1 ? '' : 's'}`);
-  const per = Object.entries(stats).filter(([k]) => !k.startsWith('learn:')).map(([k, v]) => `${BOARDS.find((x) => x.id === k)?.label || k} ${v.kept}/${v.read}`);
+  const per = Object.entries(stats).filter(([k]) => !k.startsWith('learn:')).map(([k, v]) => `${BOARDS.find((x) => x.id === k)?.label || (k === 'companies' ? 'Company careers pages' : k)} ${v.kept}/${v.read}`);
   if (per.length) await db.log(a, `Job boards (kept/read): ${per.join(' · ')}`.slice(0, 500));
   if (failed.length) await db.log(a, `Couldn't read: ${failed.join('; ')}`.slice(0, 500));
   return { jobs, opps, leads, errors, failed, boards: due.length, sources: sources.length + due.length };
