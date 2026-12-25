@@ -37,12 +37,15 @@ export default function MobileMenu({ brand, children }: { brand: React.ReactNode
     return () => { document.body.style.overflow = prev; main?.removeAttribute('inert'); document.removeEventListener('keydown', onKey); };
   }, [open, close]);
 
+  // The drawer sits outside the bar: the bar's blur effect would otherwise trap the fixed panel inside it.
   return (
-    <div className={s.mobileBar}>
-      <div className={s.mobileBrand}>{brand}</div>
-      <button ref={button} type="button" className={s.menuBtn} aria-expanded={open} aria-controls="admin-drawer" onClick={() => setOpen(true)}>
-        <Icon name="menu" size={20} /><span>Menu</span>
-      </button>
+    <div className={s.mobileOnly}>
+      <div className={s.mobileBar}>
+        <div className={s.mobileBrand}>{brand}</div>
+        <button ref={button} type="button" className={s.menuBtn} aria-expanded={open} aria-controls="admin-drawer" onClick={() => setOpen(true)}>
+          <Icon name="menu" size={20} /><span>Menu</span>
+        </button>
+      </div>
       <div className={`${s.scrim} ${open ? s.scrimOn : ''}`} onClick={() => close(false)} aria-hidden="true" />
       <div id="admin-drawer" ref={panel} className={`${s.drawer} ${open ? s.drawerOn : ''}`} role="dialog" aria-modal="true" aria-label="Admin menu" hidden={!open}>
         <div className={s.drawerHead}>

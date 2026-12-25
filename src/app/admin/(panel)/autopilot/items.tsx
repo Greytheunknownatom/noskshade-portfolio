@@ -409,6 +409,7 @@ function StepsDetail({ l, back }: { l: Row; back: string }) {
         <Tag tone={byEmail ? 'green' : 'amber'}>{byEmail ? 'Has email' : 'Reach out yourself'}</Tag>
         {label.text && <Tag tone={label.tone}>{label.text}</Tag>}
       </DetailHead>
+      <BriefCard l={l} />
       <div className={u.detailGrid}>
         <aside className={u.detailSide}>
           <section className={u.card}>
@@ -430,7 +431,6 @@ function StepsDetail({ l, back }: { l: Row; back: string }) {
           <PitchCard l={l} />
         </aside>
         <div className={u.detailMain}>
-          <BriefCard l={l} />
           <section className={u.card}>
             <div className={u.cardHead}><h2>Outreach steps</h2><span className={u.why}>Each step waits for you</span></div>
             <ol className={u.steps}>

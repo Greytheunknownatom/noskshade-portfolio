@@ -336,8 +336,7 @@ a.b_danger, a.b_danger:hover, a.b_danger:visited { color: #b91c1c; }
 .brief dt { font-size: 12.5px; font-weight: 800; color: #0c1d3d; }
 .brief dd { margin: 0; font-size: 14px; line-height: 1.55; color: #334155; }
 .reach { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
-.states { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
-.states::-webkit-scrollbar { display: none; }
+.states { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 10px; }
 .states li { flex: 0 0 auto; min-height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 50px; font-size: 12.5px; font-weight: 700; background: #f1f5f9; color: #475569; }
 .states .stateDone { background: #dcfce7; color: #166534; }
 .states .stateNow { background: linear-gradient(135deg,#0ea5e9,#0284c7); color: #fff; }
