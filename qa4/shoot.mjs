@@ -26,7 +26,7 @@ for (const w of widths) {
     const bad = axe.violations.filter((x) => ['serious', 'critical'].includes(x.impact)).map((x) => `${x.id}(${x.nodes.length})`);
     report.push(`${v} @${w}: sideways scroll ${info.sx ? 'YES' : 'no'}; wide: ${info.wide.join(', ') || 'none'}; stacked 2-button pairs: ${info.stacked}; axe serious/critical: ${bad.join(' ') || 'none'}`);
     if (w < 900 && v === 'opps') try {
-      const btn = page.getByRole('button', { name: 'Menu' });
+      const btn = page.getByRole('button', { name: 'Menu', exact: true });
       const visible = await btn.isVisible();
       await btn.click(); await page.waitForTimeout(350);
       await page.screenshot({ path: `out/menu-open-${w}.png` });
@@ -42,7 +42,7 @@ for (const w of widths) {
       await page.waitForTimeout(800);
       report.push(`menu @${w}: button visible ${visible}; opens (aria-expanded=${expanded}); focus moves into menu ${focusIn}; page behind inert ${inert}; Escape closes ${hidden}; focus back on "${back}"; axe in menu: ${axeMenu.violations.filter((x) => ['serious', 'critical'].includes(x.impact)).map((x) => x.id).join(' ') || 'none'}`);
     } catch (e) { report.push(`menu @${w}: FAILED ${String(e.message).split('\n')[0]}`); await page.screenshot({ path: `out/menu-fail-${w}.png` }); }
-    if (w >= 900 && v === 'opps') report.push(`desktop @${w}: Menu button hidden ${!(await page.getByRole('button', { name: 'Menu' }).isVisible())}; side menu visible ${await page.locator('aside[aria-label="Admin"]').isVisible()}`);
+    if (w >= 900 && v === 'opps') report.push(`desktop @${w}: Menu button hidden ${!(await page.getByRole('button', { name: 'Menu', exact: true }).isVisible())}; side menu visible ${await page.locator('aside[aria-label="Admin"]').isVisible()}`);
   }
   await ctx.close();
 }
