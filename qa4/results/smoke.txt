@@ -1,0 +1,8 @@
+
+> noskshade-next@0.1.0 test:smoke
+> playwright test
+
+
+Running 17 tests using 1 worker
+·················
+  17 passed (9.5s)

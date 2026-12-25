@@ -1,0 +1,15 @@
+opps @1280: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+desktop @1280: Menu button hidden true; side menu visible true
+opp @1280: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+clients @1280: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+client @1280: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+opps @768: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+menu @768: button visible true; opens (aria-expanded=true); focus moves into menu true; page behind inert true; Escape closes true; focus back on "Menu"; axe in menu: none
+opp @768: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+clients @768: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+client @768: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+opps @390: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+menu @390: button visible true; opens (aria-expanded=true); focus moves into menu true; page behind inert true; Escape closes true; focus back on "Menu"; axe in menu: none
+opp @390: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+clients @390: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
+client @390: sideways scroll no; wide: none; stacked 2-button pairs: 0; axe serious/critical: none
