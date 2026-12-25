@@ -27,6 +27,9 @@ export const BOARDS = [
   { id: 'jooble', label: 'Jooble', note: 'Collects jobs from thousands of sites. Needs a free key (JOOBLE_API_KEY).', site: 'https://jooble.org' },
   { id: 'jobicy', label: 'Jobicy', note: 'Remote design jobs, worldwide ones kept.', site: 'https://jobicy.com' },
   { id: 'remoteok', label: 'Remote OK', note: 'Remote design jobs, worldwide ones kept.', site: 'https://remoteok.com' },
+  { id: 'jobgether', label: 'Jobgether', note: 'Remote jobs it posts for many companies, many open to Africa. Read through its public Lever careers page.', site: 'https://jobgether.com' },
+  { id: 'remotecom', label: 'Remote.com careers', note: 'Remote.com hires in many countries, Nigeria included. Its public Greenhouse careers page.', site: 'https://remote.com' },
+  { id: 'gitlab', label: 'GitLab careers', note: 'An all-remote company with regular product design roles. Its public Greenhouse careers page.', site: 'https://about.gitlab.com/jobs' },
   { id: 'wwr', label: 'We Work Remotely', note: 'Off by default: applying to more than a few jobs needs its paid Pro plan.', site: 'https://weworkremotely.com' },
   { id: 'dribbble', label: 'Dribbble', note: 'Dribbble’s design job board feed.', site: 'https://dribbble.com/jobs' },
   { id: 'jobspresso', label: 'Jobspresso', note: 'Searched for each of your roles.', site: 'https://jobspresso.co' },
@@ -377,10 +380,11 @@ export function companyBoard(url: string): { kind: 'greenhouse' | 'lever' | 'ash
   if (u.hostname === 'jobs.ashbyhq.com') return { kind: 'ashby', slug, api: `https://api.ashbyhq.com/posting-api/job-board/${slug}?includeCompensation=true` };
   return null;
 }
-export async function readCompanyBoard(url: string, label: string): Promise<FoundJob[]> {
+export async function readCompanyBoard(url: string, label: string, limit = 0): Promise<FoundJob[]> {
   const b = companyBoard(url); if (!b) return [];
   const name = label || b.slug;
-  const d: any = await get(b.api);
+  // Lever's public API takes a limit, which keeps very large boards (Jobgether) quick to read.
+  const d: any = await get(b.kind === 'lever' && limit ? `${b.api}&limit=${limit}` : b.api);
   if (b.kind === 'greenhouse') return (d?.jobs || []).map((j: any) => make({ title: j.title, company: name, url: j.absolute_url, board: `${name} careers`, location: j.location?.name || '', type: '', salary: '', posted: secs(j.first_published || j.updated_at), text: j.content || '' }));
   if (b.kind === 'lever') return (Array.isArray(d) ? d : []).map((j: any) => make({ title: j.text, company: name, url: j.hostedUrl, board: `${name} careers`,
     location: [j.workplaceType === 'remote' ? 'Remote' : '', j.categories?.location || '', j.country || ''].filter(Boolean).join(' · '), type: j.categories?.commitment || '', salary: '', posted: secs(j.createdAt), text: j.descriptionPlain || '' }));
@@ -400,12 +404,18 @@ export function companyJobOpen(location: string): boolean {
   return /\bremote\b/.test(l) && !/\b(us|usa|united states|canada|uk|united kingdom|europe|eu|germany|france|spain|india|latam|apac|australia|americas?|north america|est|pst|cet)\b/.test(l);
 }
 
+// Careers pages built in as boards. Their jobs are checked like a company's own page (plain "Remote" counts).
+const careers = (url: string, label: string, limit = 0) => async (): Promise<FoundJob[]> =>
+  (await readCompanyBoard(url, label, limit)).map((j) => ({ ...j, board: label }));
+/** Careers-page boards: a plain "Remote" counts there, as on any company's own page. */
+export const CAREERS_BOARDS: BoardId[] = ['jobgether', 'remotecom', 'gitlab'];
 export const READERS: Record<BoardId, (roles: RoleId[]) => Promise<FoundJob[]>> = {
+  jobgether: careers('https://jobs.lever.co/jobgether', 'Jobgether', 250), remotecom: careers('https://job-boards.greenhouse.io/remotecom', 'Remote.com'), gitlab: careers('https://job-boards.greenhouse.io/gitlab', 'GitLab'),
   himalayas, rwfa: () => rwfa('design'), workingnomads: () => workingnomads('design'), jooble: (roles) => jooble([...new Set(roles.flatMap((r) => QUERIES[r]))]),
   jobicy: () => jobicy(), remoteok: () => remoteok(), wwr: () => wwr(), remotive: () => remotive(), dribbble: () => dribbble(), jobspresso, hn: () => hn(),
 };
 // Real Work From Anywhere adds jobs once a day; Jooble's free key allows about 100 searches a day.
-export const MIN_GAP_HOURS: Record<BoardId, number> = { himalayas: 1, rwfa: 6, workingnomads: 3, jooble: 8, jobicy: 1, remoteok: 1, wwr: 1, remotive: 6, dribbble: 3, jobspresso: 3, hn: 12 };
+export const MIN_GAP_HOURS: Record<BoardId, number> = { jobgether: 3, remotecom: 6, gitlab: 6, himalayas: 1, rwfa: 6, workingnomads: 3, jooble: 8, jobicy: 1, remoteok: 1, wwr: 1, remotive: 6, dribbble: 3, jobspresso: 3, hn: 12 };
 /** Boards whose jobs are all open to any country, so no location check is needed. */
 export const OPEN_BOARDS: BoardId[] = ['himalayas', 'rwfa'];
 export const MAX_AGE_DAYS = 30;

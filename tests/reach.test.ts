@@ -177,3 +177,19 @@ describe('wider reach, round 4b', () => {
     expect(mergeSettings({ companyBoards: [1, 'https://jobs.lever.co/a'] } as never).companyBoards).toEqual(['https://jobs.lever.co/a']);
   });
 });
+
+describe('built-in careers boards', () => {
+  it('Jobgether is read through its public Lever page with a limit, and plain "Remote" counts there', async () => {
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', async (u: string) => { urls.push(String(u));
+      return new Response(JSON.stringify([{ text: 'Senior UI/UX Designer', hostedUrl: 'https://jobs.lever.co/jobgether/abc', workplaceType: 'remote', categories: { location: 'Africa', commitment: 'Full-time' }, createdAt: 1765000000000, descriptionPlain: 'Figma' }])); });
+    const l = await READERS.jobgether(['product']);
+    expect(urls[0]).toBe('https://api.lever.co/v0/postings/jobgether?mode=json&limit=250');
+    expect(l[0]).toMatchObject({ title: 'Senior UI/UX Designer', board: 'Jobgether', roles: ['product'] });
+    vi.unstubAllGlobals();
+  });
+  it('the board list has 14 sources and only We Work Remotely is off by default', () => {
+    expect(BOARD_IDS).toHaveLength(14);
+    expect(Object.entries(DEFAULT_SETTINGS.boards).filter(([, on]) => !on).map(([k]) => k)).toEqual(['wwr']);
+  });
+});

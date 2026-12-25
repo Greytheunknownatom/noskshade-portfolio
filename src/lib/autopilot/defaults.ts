@@ -19,7 +19,7 @@ export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 // Job search: which design roles, levels and job boards to use (labels live in jobsearch.ts).
 export const ROLE_IDS = ['product', 'engineer', 'brand', 'systems', 'visual'] as const;
 export const JOB_LEVEL_IDS = ['junior', 'mid', 'senior', 'lead'] as const;
-export const BOARD_IDS = ['himalayas', 'rwfa', 'workingnomads', 'jooble', 'jobicy', 'remoteok', 'remotive', 'dribbble', 'jobspresso', 'hn', 'wwr'] as const;
+export const BOARD_IDS = ['himalayas', 'rwfa', 'workingnomads', 'jooble', 'jobicy', 'remoteok', 'remotive', 'dribbble', 'jobspresso', 'hn', 'jobgether', 'remotecom', 'gitlab', 'wwr'] as const;
 
 export interface APSettings {
   tone: number; avoid: string; perWeek: number; days: Record<string, boolean>; postTime: string; utcOffsetHours: number;
@@ -50,7 +50,7 @@ export const DEFAULT_SETTINGS: APSettings = {
   minMatch: 60, signature: 'Philip Nosike, Product Designer', privacy: {},
   roles: { product: true, engineer: true, brand: true, systems: true, visual: false },
   levels: { junior: false, mid: true, senior: true, lead: true },
-  boards: { himalayas: true, rwfa: true, workingnomads: true, jooble: true, jobicy: true, remoteok: true, remotive: true, dribbble: true, jobspresso: true, hn: true, wwr: false },
+  boards: { himalayas: true, rwfa: true, workingnomads: true, jooble: true, jobicy: true, remoteok: true, remotive: true, dribbble: true, jobspresso: true, hn: true, jobgether: true, remotecom: true, gitlab: true, wwr: false },
   boardRuns: {}, boardStats: {}, learn: true, openUnknown: true, companyBoards: [], companyRuns: {},
   salary: '', notice: '', availability: 'Remote, West Africa Time (UTC+1)', linkedin: 'https://www.linkedin.com/in/philipnosike',
   postalAddress: '', cvName: 'Philip-Nosike-CV.pdf',

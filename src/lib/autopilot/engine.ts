@@ -13,7 +13,7 @@ import { canPublish, publish } from './platforms';
 import { toPurge, remindersDue, reminderEmail } from './trash';
 import { SITE_URL } from '../site';
 import { ROLE_IDS, BOARD_IDS } from './defaults';
-import { BOARDS, READERS, MIN_GAP_HOURS, MAX_AGE_DAYS, OPEN_BOARDS, LEARN_READERS, openToNigeria, companyBoard, readCompanyBoard, companyJobOpen, rolesOf, levelOf, scoreJob, summary, isLearnRole, learnScore, joobleReady, PAID_HINT, locationNotStated, boardsIn, type FoundJob } from './jobsearch';
+import { BOARDS, READERS, MIN_GAP_HOURS, MAX_AGE_DAYS, OPEN_BOARDS, CAREERS_BOARDS, LEARN_READERS, openToNigeria, companyBoard, readCompanyBoard, companyJobOpen, rolesOf, levelOf, scoreJob, summary, isLearnRole, learnScore, joobleReady, PAID_HINT, locationNotStated, boardsIn, type FoundJob } from './jobsearch';
 import { leadBrief, MIN_LEAD_FIT } from './leadbrief';
 
 // LEARN (Autopilot): the brain. Four jobs, all safe by default:
@@ -300,7 +300,7 @@ export async function scan(a: Auth) {
       runs[b] = new Date().toISOString(); count(b, 'read', list.length);
       // Himalayas is asked only for jobs open to Nigeria, and Real Work From Anywhere lists only work-from-anywhere
       // jobs; the others are checked here.
-      list.forEach((j) => keep(j, OPEN_BOARDS.includes(b) || openToNigeria(j.location), b));
+      list.forEach((j) => keep(j, OPEN_BOARDS.includes(b) || (CAREERS_BOARDS.includes(b) ? companyJobOpen(j.location) : openToNigeria(j.location)), b));
     } catch (e: any) { errors++; failed.push(`${BOARDS.find((x) => x.id === b)?.label || b} (${String(e?.message || e).slice(0, 80)})`); }
   }));
 
